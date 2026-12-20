@@ -509,3 +509,13 @@ body:not(.on-home) .reel > .panel{ padding-right:calc(var(--page-pad) + 34px) !i
 .rail .rp{ max-width:120px !important; font-size:10px !important; }
 /* the panel seam: the top clearance stays, the bottom padding goes */
 .reel > .panel{ padding-bottom:22px !important; }
+
+/* the hero reads as one block: the connector stops being a 132px hole */
+.conn{ position:relative !important; margin:12px 0 0 !important; width:104px !important; height:22px !important;
+  border:0 !important; overflow:visible !important; visibility:visible !important; }
+.conn svg{ display:none !important; }
+.conn::before{ content:''; position:absolute; left:0; top:0; width:1px; height:22px;
+  background:rgba(79,227,164,.9); box-shadow:0 0 10px rgba(79,227,164,.45); }
+.conn::after{ content:''; position:absolute; left:0; bottom:0; width:104px; height:1px;
+  background:rgba(79,227,164,.9); box-shadow:0 0 10px rgba(79,227,164,.45); }
+.sub{ margin-top:18px !important; }
