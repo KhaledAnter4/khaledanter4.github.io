@@ -496,7 +496,8 @@ function blockPlant(p,t){
     /* a rose: a compact domed bloom, about as tall as it is wide, on a thin
        stem one and a half times the bloom, with two small angled leaf blades
        and nothing thick at the base. */
-    var n=Math.max(7,Math.round((H*0.26)/u)), maxHW=Math.max(2,Math.round(n*0.4375));
+    var Hf=Math.max(u*4,Math.round((H*0.85)/u)*u);
+    var n=Math.max(7,Math.round((Hf*0.26)/u)), maxHW=Math.max(2,Math.round(n*0.4375));
     var bh=n*u, sh=Math.round((bh*1.5)/u)*u;
     blk(x-u/2,y-sh,u,sh,u,C.stem,A);
     var l1=y-Math.round(sh*0.50/u)*u, l2=y-Math.round(sh*0.68/u)*u;
