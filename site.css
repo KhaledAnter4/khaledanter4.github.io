@@ -11,81 +11,72 @@ html,body{margin:0;padding:0;background:var(--base);overflow-x:hidden}
 body{color:var(--ink);font-family:var(--font-text);-webkit-font-smoothing:antialiased}
 a{color:inherit}
 #stars{position:fixed;inset:0;width:100%;height:100%;z-index:var(--z-field);pointer-events:none}
-body::after{content:'';position:fixed;left:-12%;bottom:-22%;width:74vw;height:74vw;pointer-events:none;z-index:var(--z-field);
-  background:radial-gradient(closest-side,rgba(107,164,255,.11),rgba(107,164,255,0) 72%)}
-#veil{position:fixed;inset:0;z-index:var(--z-field);pointer-events:none;background:radial-gradient(120% 70% at 50% -8%,rgba(126,156,222,.20),rgba(126,156,222,0) 62%),var(--veil)}
+/* the light the page is read under: one soft source above the type, nothing behind it */
+#veil{position:fixed;inset:0;z-index:var(--z-field);pointer-events:none;
+  background:radial-gradient(72% 44% at 30% -12%,rgba(255,255,255,.085),rgba(255,255,255,0) 70%)}
 main{position:relative;z-index:var(--z-page)}
 .label{font-family:var(--font-mono);font-weight:500;font-size:var(--type-label);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--ink-3)}
 .pdot{width:var(--dot);height:var(--dot);border-radius:50%;background:var(--accent);display:inline-block;flex:0 0 auto}
 .wrap{padding:0 var(--page-pad)}
-.bloom{position:absolute;width:var(--bloom-size);height:var(--bloom-size);right:-240px;top:-300px;pointer-events:none;z-index:var(--z-field);
-  filter:grayscale(1) brightness(1.5);background:var(--bloom)}
+.bloom{display:none}
 ::selection{background:rgba(79,227,164,.24);color:var(--ink)}
 
 /* ============================================================
-   THE NAV — one fixed band: wordmark left, pill right, sheet on mobile.
+   THE NAV — no bar. The wordmark sits alone on the left, and one
+   control on the right says where you are and opens the index.
    ============================================================ */
 .nav{position:fixed;left:0;right:0;top:0;z-index:var(--z-nav);height:var(--nav-h);display:flex;align-items:center;
-  justify-content:space-between;padding:0 var(--page-pad);
-  transition:height var(--dur-3) var(--ease),background var(--dur-3) var(--ease);
-  border-bottom:var(--hairline) solid transparent;background:transparent;isolation:isolate}
-/* the band condenses into a floating capsule once the page moves */
-.nav.scrolled{height:var(--nav-h-stuck)}
-/* the capsule: one plate, inset from the edges, that carries the blur and the rim */
-.nav::before{content:'';position:absolute;left:var(--nav-cap-inset);right:var(--nav-cap-inset);
-  top:var(--nav-cap-top);bottom:var(--nav-cap-top);border-radius:18px;pointer-events:none;
-  background:linear-gradient(180deg,rgba(20,22,29,.78),rgba(12,13,18,.70));
-  -webkit-backdrop-filter:blur(22px) saturate(170%) brightness(1.06) url(#glassWarp);
-  backdrop-filter:blur(22px) saturate(170%) brightness(1.06) url(#glassWarp);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.08),
-    0 26px 60px -34px rgba(0,0,0,.95);
-  opacity:0;transform:translateY(-6px) scale(.995);
-  transition:opacity var(--dur-3) var(--ease),transform var(--dur-3) var(--ease)}
-.nav.scrolled::before{opacity:1;transform:none}
-/* the sheen: light that follows the pointer across the capsule */
-.nav::after{content:'';position:absolute;left:var(--nav-cap-inset);right:var(--nav-cap-inset);
-  top:var(--nav-cap-top);bottom:var(--nav-cap-top);border-radius:18px;pointer-events:none;opacity:0;
-  background:radial-gradient(320px 90px at var(--mx,50%) -20%,rgba(255,255,255,.16),transparent 72%);
-  transition:opacity var(--dur-2) var(--ease)}
-.nav.scrolled::after{opacity:1}
-.navglass{position:fixed;left:0;right:0;top:0;height:var(--glass-h);z-index:var(--z-glass);pointer-events:none;opacity:0;
-  transition:opacity var(--dur-2) var(--ease);
-  -webkit-backdrop-filter:var(--nav-blur);backdrop-filter:var(--nav-blur);
-  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,1) 0,rgba(0,0,0,1) var(--glass-solid),rgba(0,0,0,0) var(--glass-fade));
-  mask-image:linear-gradient(to bottom,rgba(0,0,0,1) 0,rgba(0,0,0,1) var(--glass-solid),rgba(0,0,0,0) var(--glass-fade))}
-.navglass.on{opacity:1;transition:none}
-/* how far down the page you are, a hairline across the very top */
+  justify-content:space-between;padding:0 var(--page-pad);pointer-events:none}
+.nav > *{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:var(--gap-s);text-decoration:none;color:var(--ink)}
+.brand svg{display:block}
+.wm svg{height:14px;width:auto;display:block;opacity:.92}
+.brand:focus-visible{outline:1px solid var(--accent);outline-offset:var(--r-xs)}
+
+/* the switcher: four squares, the page you are on, and the index behind it */
+.sw{position:relative}
+.sw-btn{display:flex;align-items:center;gap:11px;background:none;border:0;padding:9px 0;cursor:pointer;
+  font-family:var(--font-mono);font-weight:500;font-size:var(--type-label);letter-spacing:var(--track-nav);
+  text-transform:uppercase;color:var(--ink-2);transition:color var(--dur-1) var(--ease)}
+.sw-btn:hover,.sw.open .sw-btn{color:var(--ink)}
+.sw-btn:focus-visible{outline:1px solid var(--accent);outline-offset:6px;border-radius:2px}
+.sw-g{display:grid;grid-template-columns:5px 5px;grid-template-rows:5px 5px;gap:2px;
+  transition:transform var(--dur-3) cubic-bezier(.22,1,.36,1)}
+.sw-g i{display:block;background:var(--ink-3);transition:background var(--dur-2) var(--ease)}
+.sw-g i:first-child{background:var(--accent)}
+.sw-btn:hover .sw-g i,.sw.open .sw-g i{background:var(--accent)}
+.sw.open .sw-g{transform:rotate(90deg)}
+.sw-panel{position:absolute;right:0;top:calc(100% + 12px);width:252px;padding:6px;z-index:2;
+  background:rgba(7,8,11,.94);border:1px solid rgba(255,255,255,.13);border-radius:3px;
+  box-shadow:0 34px 80px -34px rgba(0,0,0,.98),inset 0 1px 0 rgba(255,255,255,.08);
+  -webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);
+  opacity:0;visibility:hidden;transform:translateY(-7px) scale(.992);transform-origin:top right;
+  transition:opacity var(--dur-2) var(--ease),transform .26s cubic-bezier(.22,1,.36,1),visibility 0s linear .26s}
+.sw.open .sw-panel{opacity:1;visibility:visible;transform:none;
+  transition:opacity var(--dur-2) var(--ease),transform .26s cubic-bezier(.22,1,.36,1),visibility 0s}
+.sw-panel a{display:flex;align-items:center;gap:14px;padding:12px 12px;text-decoration:none;color:var(--ink-2);
+  border-top:1px solid rgba(255,255,255,.07);opacity:0;transform:translateY(-4px);
+  transition:background var(--dur-1) var(--ease),color var(--dur-1) var(--ease)}
+.sw-panel a:first-child{border-top:0}
+.sw-panel a:hover{background:rgba(255,255,255,.05);color:var(--ink)}
+.sw-panel a:focus-visible{outline:1px solid var(--accent);outline-offset:-2px}
+.sw-panel .sw-n{font-family:var(--font-mono);font-size:var(--type-micro);letter-spacing:var(--track-tag);color:var(--ink-4)}
+.sw-panel .sw-l{font-size:var(--type-nav);letter-spacing:-.01em}
+.sw-panel a.on{color:var(--ink)}
+.sw-panel a.on .sw-n{color:var(--accent)}
+.sw-panel a.on .sw-l::after{content:'';display:inline-block;width:5px;height:5px;margin-left:9px;vertical-align:2px;background:var(--accent)}
+.sw.open .sw-panel a{opacity:1;transform:none;
+  transition:background var(--dur-1) var(--ease),color var(--dur-1) var(--ease),
+    opacity .24s var(--ease),transform .3s cubic-bezier(.22,1,.36,1);
+  transition-delay:0s,0s,calc(var(--i,0) * 34ms),calc(var(--i,0) * 34ms)}
+
+/* the hairline across the very top: how far down you are */
 .navprogress{position:fixed;left:0;right:0;top:0;height:2px;z-index:41;pointer-events:none;opacity:0;
   transition:opacity var(--dur-2) var(--ease)}
 .navprogress.on{opacity:1}
 .navprogress i{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(0);
   background:linear-gradient(90deg,rgba(79,227,164,.85),rgba(107,164,255,.85))}
-.brand{display:flex;align-items:center;gap:var(--gap-s);text-decoration:none;color:var(--ink);position:relative;z-index:2}
-.brand svg{display:block}
-.wm svg{height:14px;width:auto;display:block;opacity:.92}
-/* the links: no pill. one plate slides under whichever one you are on or over */
-.navlinks{position:relative;display:flex;align-items:center;gap:2px;padding:0;border-radius:var(--r-pill);z-index:2}
-.navlinks .plate{position:absolute;left:0;top:0;height:100%;width:0;border-radius:var(--r-pill);pointer-events:none;
-  background:rgba(255,255,255,.085);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.06);
-  transform:translateX(0);opacity:0;
-  transition:transform var(--plate-dur) cubic-bezier(.22,1,.36,1),width var(--plate-dur) cubic-bezier(.22,1,.36,1),opacity var(--dur-2) var(--ease)}
-.navlinks .plate.on{opacity:1}
-.navlinks .plate.live{transition:none}
-.navlinks a{position:relative;display:flex;align-items:center;padding:9px 15px;border-radius:999px;z-index:1;
-  font-size:var(--type-nav);color:var(--ink-2);text-decoration:none;
-  transition:color var(--dur-1) var(--ease)}
-.navlinks a:hover{color:var(--ink)}
-.navlinks a.on{color:var(--ink);font-weight:500}
-.navlinks a:focus-visible,.brand:focus-visible{outline:1px solid var(--accent);outline-offset:var(--r-xs)}
-/* the page you are on can be picked up and dragged onto another page */
-.navlinks a.on{cursor:grab}
-.navlinks.dragging a.on{cursor:grabbing}
-.navlinks.dragging .plate{opacity:0}
-.dragpill{position:fixed;z-index:41;pointer-events:none;border-radius:999px;
-  background:rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.08);
-  transition:transform .18s var(--ease),opacity .18s var(--ease)}
-.dragpill.live{transition:none}
-@media (prefers-reduced-motion: reduce){.navlinks a.on{cursor:pointer}}
+
 .menubtn{display:none;align-items:center;gap:var(--s-2);background:none;border:0;padding:8px 0;cursor:pointer;
   font-family:var(--font-mono);font-weight:500;font-size:var(--type-label);letter-spacing:var(--track-nav);text-transform:uppercase;color:var(--ink-2)}
 .menubtn span{display:block;width:16px;height:var(--hairline);background:currentColor;position:relative}
@@ -349,33 +340,20 @@ h1.line:focus-visible{outline:1px solid var(--accent);outline-offset:var(--s-3)}
 }
 
 /* ============================================================
-   the pointer: a lit ring with a tail, and it knows what it is over
+   THE POINTER — the arrow you know, drawn on a pixel grid.
    ============================================================ */
-.cursor{position:fixed;left:0;top:0;z-index:var(--z-cursor,200);pointer-events:none;opacity:0;
-  transition:opacity var(--dur-2) var(--ease);mix-blend-mode:screen;will-change:transform}
+.cursor{position:fixed;left:0;top:0;width:0;height:0;z-index:var(--z-cursor,200);pointer-events:none;opacity:0;
+  transition:opacity var(--dur-2) var(--ease);will-change:transform}
 .cursor.on{opacity:1}
-.cursor .ring{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;
-  border:1.5px solid rgba(255,255,255,.62);
-  box-shadow:0 0 18px rgba(255,255,255,.14),inset 0 0 12px rgba(255,255,255,.10);
-  transition:width .26s cubic-bezier(.22,1,.36,1),height .26s cubic-bezier(.22,1,.36,1),
-    margin .26s cubic-bezier(.22,1,.36,1),border-color .26s var(--ease),
-    background-color .26s var(--ease),box-shadow .26s var(--ease)}
-.cursor .dot{position:absolute;left:0;top:0;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;
-  background:var(--accent);box-shadow:0 0 10px rgba(79,227,164,.9);
-  transition:opacity .2s var(--ease)}
-.cursor .t{position:absolute;left:0;top:0;border-radius:50%;background:var(--accent);opacity:0;
-  transition:opacity .2s var(--ease)}
-.cursor.on .t{opacity:.5}
-.cursor.on .t2{opacity:.3}
-.cursor.on .t3{opacity:.15}
-.cursor.hot .ring{width:56px;height:56px;margin:-28px 0 0 -28px;border-color:var(--accent);
-  background-color:rgba(79,227,164,.10);box-shadow:0 0 26px rgba(79,227,164,.35),inset 0 0 18px rgba(79,227,164,.18)}
-.cursor.hot .dot{opacity:0}
-.cursor.hot .t{opacity:0}
-.cursor.down .ring{width:24px;height:24px;margin:-12px 0 0 -12px;background-color:rgba(79,227,164,.22)}
-.cursor.text .ring{width:2px;height:24px;margin:-12px 0 0 -1px;border-radius:2px;border-color:transparent;
-  background:rgba(255,255,255,.75);box-shadow:0 0 10px rgba(255,255,255,.35)}
-.cursor.text .dot,.cursor.text .t{opacity:0}
+.cursor .arw{position:absolute;left:0;top:0;display:block;image-rendering:pixelated;
+  filter:drop-shadow(0 0 .7px rgba(0,0,0,.95)) drop-shadow(0 1px 1px rgba(0,0,0,.55));
+  transition:transform .1s steps(2)}
+.cursor.down .arw{transform:translate(1.5px,1.5px)}
+.cursor .caret{position:absolute;left:0;top:0;width:2px;height:22px;margin:-11px 0 0 -1px;background:var(--accent);
+  box-shadow:0 0 9px rgba(79,227,164,.65);opacity:0;transition:opacity .16s var(--ease)}
+.cursor.text .arw{opacity:0}
+.cursor.text .caret{opacity:1;animation:caret-blink 1.06s steps(1) infinite}
+@keyframes caret-blink{0%,49%{opacity:1}50%,100%{opacity:.18}}
 html.cursor-on,html.cursor-on *{cursor:none !important}
 html.cursor-on input,html.cursor-on textarea,html.cursor-on select,html.cursor-on [contenteditable]{cursor:auto !important}
 @media (prefers-reduced-motion:reduce){.cursor{display:none}html.cursor-on,html.cursor-on *{cursor:auto !important}}
@@ -445,3 +423,56 @@ html.js main{animation:page-in .5s cubic-bezier(.22,1,.36,1) both}
 body.page-home .hero{min-height:calc(100vh - 132px);min-height:calc(100svh - 132px)}
 body.page-home .hero .tick{bottom:var(--s-7)}
 @media (max-width:760px){body.page-home .hero{min-height:0}}
+
+/* ============================================================
+   THE HOME PAGE IS ONE SCREEN. It does not scroll: the hero takes
+   what is left after the wordmark and the closing band, and the
+   copy is sized to end well above it.
+   ============================================================ */
+body.page-home{height:100svh;min-height:100svh;overflow:hidden;display:flex;flex-direction:column}
+body.page-home main{flex:1 1 auto;min-height:0;display:flex}
+body.page-home .hero{flex:1 1 auto;height:100%;min-height:0;box-sizing:border-box;display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(230px,var(--meta-w));
+  column-gap:var(--s-12);align-content:center;align-items:center;
+  padding:var(--nav-h) var(--page-pad) 0}
+body.page-home .heroL{position:static;left:auto;top:auto;width:auto;right:auto;max-width:none}
+body.page-home .meta{position:static;right:auto;top:auto;width:auto;align-self:center}
+body.page-home .foot{flex:0 0 auto;padding:var(--s-8) var(--page-pad)}
+body.page-home .hero .tick{display:none}
+body.page-home .hero .lab.tr{top:calc(var(--nav-h) + 4px)}
+body.page-home .hero .brk{display:none}
+/* the copy: one measure, quiet, and it ends above the band */
+.sub{margin-top:var(--s-7);max-width:46ch;font-size:var(--type-lead);line-height:1.62;color:var(--ink-2)}
+/* light on the type: lit from above, with a specular band that crosses it */
+h1.line .ln{
+  padding-right:.12em;margin-right:-.12em;
+  background-image:linear-gradient(180deg,#FFFFFF 0%,#EDEDEF 54%,#C4C4CF 100%),
+    linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.9) 50%,rgba(255,255,255,0) 100%);
+  background-size:100% 100%,240% 100%;
+  background-position:0 0,118% 0;
+  background-repeat:no-repeat;
+  background-blend-mode:lighten;
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;
+  animation:sheen 9s cubic-bezier(.45,0,.55,1) 4.2s infinite}
+@keyframes sheen{0%,10%{background-position:0 0,118% 0}62%,100%{background-position:0 0,-62% 0}}
+@media (prefers-reduced-motion:reduce){
+  h1.line .ln{animation:none;background-image:linear-gradient(180deg,#FFFFFF 0%,#EDEDEF 54%,#C4C4CF 100%);
+    background-size:100% 100%;background-position:0 0}
+}
+@media (max-width:1180px){
+  body.page-home .hero{grid-template-columns:minmax(0,1fr)}
+  body.page-home .hero{padding-top:calc(var(--nav-h-sm) + var(--s-10));padding-bottom:var(--s-8)}
+}
+@media (max-width:760px){
+  .sw{display:none}
+  body.page-home .hero{padding:calc(var(--nav-h-sm) + var(--s-8)) var(--page-pad-sm) var(--s-6)}
+  body.page-home .foot{padding:var(--s-6) var(--page-pad-sm)}
+  body.page-home .sub{font-size:var(--type-lead-sm);line-height:1.6;margin-top:var(--s-6);max-width:none}
+  body.page-home .conn{margin-top:var(--s-5)}
+  body.page-home .kick{margin-bottom:var(--s-2)}
+}
+
+/* the clock sits under the wordmark row, never behind the switcher */
+.lab.tr{top:calc(var(--nav-h) + 4px)}
+@media (max-width:760px){.lab.tr{top:calc(var(--nav-h-sm) + 4px)}}

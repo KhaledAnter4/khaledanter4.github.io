@@ -38,98 +38,30 @@ g._flares=[];
 
 g.drawField=function(ctx,variant,seed){
   var cfg=V[variant]||V.hero, rnd=mul(seed||20261220);
-  var i,j,x,y;
+  var i,x,y;
   var base=document.createElement('canvas'); base.width=W; base.height=H;
   var b=base.getContext('2d');
   var pts=[];
 
-  /* --- depth 1: a soft wash across the plate, so the black is never flat --- */
-  var wash=b.createLinearGradient(0,H*0.1,W*0.9,H);
-  wash.addColorStop(0,'rgba(126,156,216,'+(0.030*cfg.band).toFixed(4)+')');
-  wash.addColorStop(0.45,'rgba(196,210,238,'+(0.018*cfg.band).toFixed(4)+')');
-  wash.addColorStop(1,'rgba(255,255,255,0)');
-  b.fillStyle=wash;b.fillRect(0,0,W,H);
-
-  /* a wider ambient at the top, the light the page is read under */
-  var amb=b.createRadialGradient(W*0.5,-H*0.25,0,W*0.5,-H*0.25,H*1.05);
-  amb.addColorStop(0,'rgba(150,178,235,'+(0.085*cfg.band).toFixed(4)+')');
-  amb.addColorStop(0.55,'rgba(110,140,205,'+(0.030*cfg.band).toFixed(4)+')');
-  amb.addColorStop(1,'rgba(0,0,0,0)');
-  b.fillStyle=amb;b.fillRect(0,0,W,H);
-
-  /* --- depth 2: blurred discs, drawn first: they sit behind everything sharp --- */
-  var cs=[];
-  for(i=0;i<cfg.clusters;i++) cs.push({x:80+rnd()*(W-160),y:60+rnd()*(H-120),s:70+rnd()*130});
-  var discs=[];
-  for(i=0;i<cfg.discs;i++){
-    var c=cs[i%cs.length];
-    discs.push({x:c.x+gauss(rnd)*c.s*0.9,y:c.y+gauss(rnd)*c.s*0.9,
-      r:70+rnd()*105, a:0.020+rnd()*0.024, soft:0.34+rnd()*0.26, cool:i%2===1});
-  }
-  for(i=0;i<discs.length;i++){
-    var d=discs[i], gr=b.createRadialGradient(d.x,d.y,0,d.x,d.y,d.r);
-    var rgb=d.cool?'196,212,255':'250,250,253';
-    gr.addColorStop(0,'rgba('+rgb+','+d.a.toFixed(3)+')');
-    gr.addColorStop(d.soft*0.55,'rgba('+rgb+','+(d.a*0.90).toFixed(3)+')');
-    gr.addColorStop(d.soft,'rgba('+rgb+','+(d.a*0.42).toFixed(3)+')');
-    gr.addColorStop((d.soft+1)/2,'rgba('+rgb+','+(d.a*0.13).toFixed(3)+')');
-    gr.addColorStop(1,'rgba('+rgb+',0)');
-    b.fillStyle=gr;b.beginPath();b.arc(d.x,d.y,d.r,0,6.28318);b.fill();
+  /* the ground is black and stays black. Nothing is painted behind the type:
+     no wash, no ambient, no discs. Only the specks. */
+  var N = Math.round(260 * (cfg.n || 1));
+  b.fillStyle = '#FFFFFF';
+  for (i = 0; i < N; i++) {
+    x = rnd() * W; y = rnd() * H;
+    var r = 0.42 + rnd() * 0.78;
+    b.globalAlpha = 0.08 + Math.pow(rnd(), 2.4) * 0.52;
+    b.beginPath(); b.arc(x, y, r, 0, 6.28318); b.fill();
   }
 
-  /* --- depth 3: the points: a few genuinely bright, many mid, plenty tiny --- */
-  function place(){
-    var p=rnd(), px,py;
-    if(cfg.ramp){ var u=rnd(); px=W*(1-Math.pow(1-u,2.2)); }
-    else if(p<cfg.uniform){ px=rnd()*W; }
-    else { var c2=cs[Math.floor(rnd()*cs.length)]; px=c2.x+gauss(rnd)*c2.s; }
-    py=rnd()*H;
-    if(cfg.ramp&&rnd()<0.55) py=Math.min(H,Math.max(0,py+gauss(rnd)*120));
-    for(var k=0;k<cfg.voids.length;k++){ var v=cfg.voids[k],dx=px-v[0],dy=py-v[1];
-      if(dx*dx+dy*dy<v[2]*v[2]) return null; }
-    if(cfg.quiet&&px>60&&px<880&&py>270&&py<480&&rnd()<cfg.quiet) return null;
-    px=Math.max(3,Math.min(W-3,px)); py=Math.max(3,Math.min(H-3,py));
-    return [px,py];
+  /* a dozen a shade brighter: these are the ones that light when you click */
+  for (i = 0; i < 12; i++) {
+    var px = 30 + rnd() * (W - 60), py = 30 + rnd() * (H - 60), pr = 1.05 + rnd() * 0.7;
+    b.globalAlpha = 0.9;
+    b.beginPath(); b.arc(px, py, pr, 0, 6.28318); b.fill();
+    pts.push({ x: px, y: py, r: pr });
   }
-  function tier(n,rf,ra,rr,collect){
-    for(var q=0;q<n*cfg.n;q++){
-      var pt=place(); if(!pt) continue;
-      var r=rf[0]+rnd()*(rf[1]-rf[0]);
-      var a=ra[0]+rnd()*(ra[1]-ra[0]);
-      var gv=rr[0]+Math.floor(rnd()*(rr[1]-rr[0]));
-      var col=gv+','+gv+','+Math.min(255,gv+3);
-      var sp=star(r,col), sz=r*5;
-      b.globalAlpha=Math.min(1,a);
-      b.drawImage(sp,pt[0]-sz/2,pt[1]-sz/2,sz,sz);
-      if(collect) pts.push({x:pt[0],y:pt[1],r:r});
-    }
-  }
-  tier(22 ,[1.15,2.05],[0.80,1.00],[248,256],true);   // genuinely bright: these are the ones that light
-  tier(145,[0.68,1.15],[0.32,0.58],[238,252]);
-  tier(385,[0.34,0.68],[0.10,0.24],[228,246]);
-  tier(830,[0.17,0.34],[0.04,0.10],[214,238]);
-
-  /* glow under the brightest, so they read as light rather than dots */
-  b.globalAlpha=1;
-  for(i=0;i<Math.round(22*cfg.n);i++){
-    var pt=place(); if(!pt) continue;
-    var rr=5+rnd()*11, gr2=b.createRadialGradient(pt[0],pt[1],0,pt[0],pt[1],rr);
-    gr2.addColorStop(0,'rgba(255,255,255,0.072)');
-    gr2.addColorStop(1,'rgba(255,255,255,0)');
-    b.fillStyle=gr2;b.beginPath();b.arc(pt[0],pt[1],rr,0,6.28318);b.fill();
-  }
-
-  /* a short cross on the handful of brightest, the way a bright point blooms */
-  for(i=0;i<6;i++){
-    var bp=place(); if(!bp) continue;
-    var len=5+rnd()*6, a2=0.12+rnd()*0.12;
-    b.strokeStyle='rgba(255,255,255,'+a2.toFixed(3)+')';b.lineWidth=0.7;
-    b.beginPath();
-    b.moveTo(bp[0]-len,bp[1]);b.lineTo(bp[0]+len,bp[1]);
-    b.moveTo(bp[0],bp[1]-len);b.lineTo(bp[0],bp[1]+len);
-    b.stroke();
-  }
-  b.globalAlpha=1;
+  b.globalAlpha = 1;
 
   g._base=base; PTS.length=0; for(var q=0;q<pts.length;q++) PTS.push(pts[q]);
   g._ctx=ctx; g._canvas=ctx.canvas;
