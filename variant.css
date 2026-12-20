@@ -550,3 +550,33 @@ body:not(.on-home) .reel > .panel{ padding-right:calc(var(--page-pad) + 34px) !i
 /* a tile ends where its own content ends */
 .sk{ height:auto !important; align-self:start !important; }
 .skills,.skills--tiles{ align-items:start !important; }
+
+/* deeper black, and the two chromatic accents placed rather than washed */
+.gl-wash{ background:
+  radial-gradient(420px 300px at 12% 82%, color-mix(in srgb, var(--split-b) 9%, transparent), transparent 70%),
+  radial-gradient(460px 320px at 88% 18%, color-mix(in srgb, var(--split-r) 7%, transparent), transparent 72%),
+  radial-gradient(1150px 760px at 85% 10%, rgba(26,26,26,.80), rgba(14,14,14,.42) 34%, rgba(8,8,8,.18) 62%, rgba(4,4,4,.04) 82%, transparent 96%) !important; }
+
+/* the last panel clears the fixed bar by real space, at every width */
+.reel > .panel:last-child{ padding-bottom:132px !important; }
+@media (max-width:760px){ .reel > .panel:last-child{ padding-bottom:124px !important; } }/* stretched tiles need 16px more room at the bottom of the skills panel */
+.panel--sec:has(.skills--tiles){ padding-bottom:calc(var(--nav-h) + 56px) !important; }
+@media (max-width:760px){ .panel--sec:has(.skills--tiles){ padding-bottom:calc(var(--nav-h-sm) + 56px) !important; } }
+/* skills: packed columns, each card ends at its own content, no row edges */
+.skills.skills--tiles{ display:block !important; column-count:2; column-gap:10px; }
+.skills.skills--tiles .sk{ break-inside:avoid; page-break-inside:avoid; margin:0 0 10px !important;
+  height:auto !important; align-self:auto !important; display:flex; flex-direction:column; }
+.skills.skills--tiles .sk:last-child{ margin-bottom:0 !important; }
+@media (max-width:900px){ .skills.skills--tiles{ column-count:1; } }
+
+/* the header hides what passes under it */
+.nav{ transition:background .18s ease, backdrop-filter .18s ease, -webkit-backdrop-filter .18s ease; }
+body.scrolled .nav{ background:rgba(6,6,6,.80) !important;
+  backdrop-filter:blur(16px) saturate(115%); -webkit-backdrop-filter:blur(16px) saturate(115%);
+  border-bottom:1px solid rgba(255,255,255,.08); }
+body.scrolled .nav *{ text-shadow:none !important; }
+
+/* the role slot: one clip box, both roles slide inside it */
+#roles{ position:relative !important; overflow:hidden;
+  padding-left:20px; margin-left:-20px; padding-right:20px; margin-right:-20px; }
+#roles .grp{ display:inline-block; }

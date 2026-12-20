@@ -287,6 +287,13 @@
       window.__fs = FS.toFixed(1);
     }
 
+    /* the slot is sized to the tallest role, so the paragraph under it cannot move */
+    function reserve() {
+      var rh = 0;
+      LN.forEach(function (it) { rh = Math.max(rh, it.base.getBoundingClientRect().height); });
+      if (rh > 0) { lineEl.style.height = Math.ceil(rh) + 'px'; lineEl.style.minHeight = Math.ceil(rh) + 'px'; }
+    }
+
     function paint(i, o, split, sl) {
       var it = LN[i];
       if (!it) return;
@@ -325,6 +332,21 @@
       announce(idx);
     }
 
+    function slide(i, p, dir) {
+      var it = LN[i]; if (!it) return;
+      it.grp.style.position = 'absolute';
+      it.grp.style.left = '0'; it.grp.style.top = '0'; it.grp.style.width = '100%';
+      var H = lineEl.getBoundingClientRect().height || 0;
+      it.grp.style.transform = 'translate3d(0,' + ((dir < 0 ? -p : (1 - p)) * H).toFixed(2) + 'px,0)';
+      it.grp.style.opacity = 1;
+    }
+    function unslide() {
+      LN.forEach(function (it) {
+        it.grp.style.position = ''; it.grp.style.left = ''; it.grp.style.top = '';
+        it.grp.style.width = ''; it.grp.style.transform = '';
+      });
+    }
+
     function reset() {
       LN.forEach(function (it) {
         it.grp.style.opacity = 0;
@@ -332,12 +354,14 @@
         it.sl.forEach(function (n) { n.style.transform = ''; n.style.opacity = 0; });
       });
       lineEl.style.transform = '';
+      unslide();
     }
 
     function holdAt(i) {
       if (timer) { clearInterval(timer); timer = 0; }
       busy = false;
       cur = i; nextIdx = (i + 1) % 3; shown = i;
+      unslide();
       clearAll(); paint(cur, 1, 0, null);
       announce(cur);
       document.body.dataset.play = 'idle';
@@ -374,21 +398,27 @@
       cur = from; nextIdx = to;
       busy = true;
       document.body.dataset.play = 'run';
-      var t0 = from * STEP + HOLD, t1 = from * STEP + STEP, step = 1000 / 24, n = 0;
+      var t0 = from * STEP + HOLD, t1 = from * STEP + STEP, step = 1000 / 24, n = 0, span = t1 - t0;
       var tick = function () {
         var t = t0 + n * step; n++;
         if (t >= t1) { holdAt(to); return; }
-        setT(t, from, to);
+        var p = Math.min(1, Math.max(0, (t - t0) / span));
+        var k = Math.max(0, Math.min(NSTEP - 1, Math.round(p * NSTEP)));
+        paint(from, 1, SEQ[k].s, SEQ[k].sl);
+        paint(to, 1, SEQ[k].s, SEQ[k].sl);
+        slide(from, p, -1); slide(to, p, 1);
       };
       reset();
-      setT(t0, from, to); tick(); timer = setInterval(tick, step);
+      paint(from, 1, 0, null); paint(to, 1, 0, null);
+      slide(from, 0, -1); slide(to, 0, 1);
+      tick(); timer = setInterval(tick, step);
     }
 
     var QS = new URLSearchParams(location.search);
     var FREEZE = QS.get('t') !== null;
 
     function boot() {
-      measure();
+      measure(); reserve();
       if (FREEZE) {
         var fz = parseFloat(QS.get('t'));
         cur = Math.min(Math.floor(fz / STEP), 2); nextIdx = (cur + 1) % 3; shown = cur;
@@ -403,12 +433,16 @@
 
     (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(boot);
 
+    var onScroll = function () { document.body.classList.toggle('scrolled', window.scrollY > 24); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
     lineEl.addEventListener('click', advance);
     lineEl.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); advance(); }
     });
     window.addEventListener('resize', function () {
-      measure();
+      measure(); reserve();
       if (!FREEZE && !busy) { clearAll(); paint(cur, 1, 0, null); }
     });
   })();
