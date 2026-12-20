@@ -228,9 +228,9 @@ function build(){
      spread in loose clusters rather than a grid */
   dust=[];
   if(V===3){
-    var ND=Math.round(Math.min(58,(W*H)/26000)), NCL=4, cc=[];
+    var ND=Math.round(Math.min(41,(W*H)/37000)), NCL=4, cc=[];
     for(var ci=0;ci<NCL;ci++) cc.push([W*h('dc'+ci), H*h('dy'+ci)]);
-    var PAL=['255,255,255','255,255,255','255,255,255','255,255,255','255,255,255','248,248,250','236,236,240','255,255,255','244,244,247'];
+    var PAL=['233,233,233','212,212,212','255,255,255','190,190,190','233,233,233','170,170,170','212,212,212','160,160,160','190,190,190'];
     for(var di=0;di<ND;di++){
       var h1=h('dx'+di), h2=h('dy2'+di), h3=h('dr'+di), h4=h('da'+di), h5=h('dk'+di);
       var dxp,dyp;
@@ -243,13 +243,14 @@ function build(){
       if(blocked(R2,dxp,dyp,16)) continue;
       /* patchy focus: a slow field decides which patches are out of focus */
       var zone=Math.sin(dxp*0.0019+2.1)*Math.cos(dyp*0.0015+0.7)+0.35*Math.sin((dxp+dyp)*0.0007);
-      var kind=zone>0.12?0:(h3<0.16?2:1);
+      var kind=zone>0.12?0:(h3<0.30?2:1);
       dust.push({
         x:dxp, y:dyp,
-        r:kind===0?(0.45+0.75*h4):(kind===1?(0.8+1.1*h4):(5.0+8.0*h4)),
-        a:kind===0?(0.16+0.22*h4):(kind===1?(0.07+0.10*h4):(0.020+0.030*h4)),
+        r:kind===0?(0.40+0.55*h4):(kind===1?((h('dz'+di)<0.30?1.9:0.55)+1.0*h4):(5.5+9.0*h4)),
+        a:kind===0?(0.20+0.34*h4):(kind===1?(0.08+0.12*h4):(0.026+0.038*h4)),
         c:PAL[Math.floor(h('dc3'+di)*PAL.length)],
-        soft:kind>0, ph:h3*6.28
+        soft:kind>0, ph:h3*6.28,
+        ch:kind===1&&h('dch'+di)<0.14
       });
     }
   }
@@ -298,8 +299,8 @@ function box(x,y,w,h,r,fill,alpha){
 }
 var C={
   trunk:'#5E3E29', trunkLit:'#82583A',
-  leaf:'#3F8A4C', leafLit:'#63B26C', leafDeep:'#2A6B38', leafDeepest:'#1F5129',
-  stem:'#3F8A4C',
+  leaf:'#86D4BA', leafLit:'#9BE0C8', leafDeep:'#5AA88A', leafDeepest:'#4A8C73',
+  stem:'#5AA88A',
   red:'#8E1F2A', redDark:'#6B1520', redLit:'#B8404B',
   white:'#E6DED2', whiteDark:'#C3B9AB', whiteLit:'#FBF7F0',
   centre:'#3A1016', stamen:'#E3C169',
@@ -382,7 +383,7 @@ function plant(p,t){
       cvs.beginPath(); cvs.moveTo(x+sway*0.4,by2); cvs.quadraticCurveTo(x+bl*0.55,by2-bl*0.10,x+bl*0.92,by2-bl*0.30); cvs.stroke();
     }
     cvs.globalAlpha=1;
-    var GT=[['#2A6B38','#3F8A4C','#63B26C'],['#235C31','#357B43','#54A05F'],['#2E7540','#4A9A57','#74C07B']][p.tint||0];
+    var GT=[['#5AA88A','#86D4BA','#9BE0C8'],['#4A8C73','#74BFA6','#8FD9C1'],['#54997F','#7FC9B0','#A2E4CE']][p.tint||0];
     var R=Math.max(10,hh*0.33)*s, tiers=5;
     for(var ti=0;ti<tiers;ti++){
       var f=ti/(tiers-1);
@@ -470,7 +471,7 @@ function blockPlant(p,t){
     pool.addColorStop(1,'rgba(150,190,240,0)');
     cvs.fillStyle=pool; cvs.beginPath(); cvs.arc(x,y,(30+near*LIGHT.glow*0.85)*s,0,6.28318); cvs.fill();
   }
-  var GT=[['#2A6B38','#3F8A4C','#63B26C'],['#235C31','#357B43','#54A05F'],['#2E7540','#4A9A57','#74C07B']][p.tint||0];
+  var GT=[['#5AA88A','#86D4BA','#9BE0C8'],['#4A8C73','#74BFA6','#8FD9C1'],['#54997F','#7FC9B0','#A2E4CE']][p.tint||0];
 
   if(p.kind===0){
     /* a conifer: a one-block trunk, then a stepped canopy, widest at the foot */
@@ -489,19 +490,34 @@ function blockPlant(p,t){
     }
     blk(x-u/2,y-th-rows*Math.round(H*0.115/u)*u-u,u,u,u,GT[2],A*0.9);
   } else if(p.kind===1){
-    /* a flower: one-block stem, two leaf blocks, a stepped bloom */
-    var sh=Math.round(H*0.60/u)*u;
+    /* a rose: a bloom built from stacked block rows, the way the rose emoji
+       reads. Dark at the rim and the base, lit across the top, one deep fold
+       down the middle, and a thin stem about one and a half times the bloom. */
+    var bh=Math.max(u*6, Math.round((H*0.30)/u)*u);
+    var sh=Math.round((bh*1.5)/u)*u;
     blk(x-u/2,y-sh,u,sh,u,C.stem,A);
-    blk(x-u*1.5,y-Math.round(sh*0.55/u)*u,u,u,u,C.leaf,A*0.9);
-    blk(x+u*0.5,y-Math.round(sh*0.72/u)*u,u,u,u,C.leafLit,A*0.85);
+    blk(x-u*1.5,y-Math.round(sh*0.44/u)*u,u,u,u,C.leaf,A*0.9);
+    blk(x+u*0.5,y-Math.round(sh*0.66/u)*u,u,u,u,C.leafLit,A*0.85);
     var isW=p.tone===1;
-    var bDark=isW?C.whiteDark:C.redDark, bMid=isW?C.white:C.red, bLit=isW?C.whiteLit:C.redLit;
-    var bw=u*3, bh=u*2, top=y-sh-bh;
-    blk(x-bw/2,top,bw,bh,u,bDark,A*0.96);
-    blk(x-bw/2+u,top,bw-2*u,u,u,bMid,A);
-    blk(x-bw/2+u,top+u,u,u,u,C.centre,A);
-    blk(x-bw/2,top,u,u,u,bLit,A*0.85);
-  } else {
+    var bDk=isW?'#8E8880':C.redDark,
+        bMd=isW?C.whiteDark:C.red,
+        bLt=isW?C.whiteLit:C.redLit,
+        bHi=isW?'#FFFFFF':'#E24B58',
+        bFd=isW?'#6F6A64':C.centre;
+    var rows=Math.max(6,Math.round(bh/u)), rtop=y-sh-bh, cx=x-u/2;
+    for(var r=0;r<rows;r++){
+      var f=rows>1?r/(rows-1):0;
+      var hw=f<0.30?Math.round(2.0+2.0*(f/0.30)):(f<0.74?4:Math.round(4-2.6*((f-0.74)/0.26)));
+      hw=Math.max(2,Math.min(4,hw));
+      for(var i=-hw;i<=hw;i++){
+        var tone;
+        if(f>0.86||Math.abs(i)===hw) tone=bDk;
+        else if(f<0.34) tone=(i===0?bHi:bLt);
+        else if(f<0.62) tone=(i===0?bFd:(Math.abs(i)===1?bLt:bMd));
+        else tone=(i===0?bFd:bMd);
+        blk(cx+i*u,rtop+r*u,u,u,u,tone,A*(f>0.86?0.96:1));
+      }
+    }
     /* a shrub: three stepped tufts, two blocks wide */
     for(var b=0;b<3;b++){
       var bh=Math.max(u,Math.round(H*(0.16+0.12*h('g'+b+p.x))/u)*u);
@@ -635,6 +651,15 @@ function draw(t){
       cvs.globalAlpha=Math.min(1,d0.a*tw0);
       cvs.drawImage(sp0,d0.x-R0,d0.y-R0,R0*2,R0*2);
       cvs.globalAlpha=1;
+    } else if(d0.ch){
+      /* a few points carry the chromatic split: a hair of red left, cyan right */
+      var off1=Math.max(0.6,d0.r*0.7);
+      cvs.fillStyle='rgba(255,64,72,'+(d0.a*tw0*0.55).toFixed(3)+')';
+      cvs.beginPath(); cvs.arc(d0.x-off1,d0.y,d0.r,0,6.28318); cvs.fill();
+      cvs.fillStyle='rgba(64,190,255,'+(d0.a*tw0*0.55).toFixed(3)+')';
+      cvs.beginPath(); cvs.arc(d0.x+off1,d0.y,d0.r,0,6.28318); cvs.fill();
+      cvs.fillStyle='rgba('+d0.c+','+(d0.a*tw0).toFixed(3)+')';
+      cvs.beginPath(); cvs.arc(d0.x,d0.y,d0.r,0,6.28318); cvs.fill();
     } else {
       cvs.fillStyle='rgba('+d0.c+','+(d0.a*tw0).toFixed(3)+')';
       cvs.beginPath(); cvs.arc(d0.x,d0.y,d0.r,0,6.28318); cvs.fill();
