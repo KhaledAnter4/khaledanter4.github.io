@@ -361,7 +361,7 @@
       return { grp: g, base: el, r: r, b: b, sl: sl };
     }
     var LN = LINES.map(build);
-    var narrow = function () { return window.matchMedia('(max-width:760px)').matches; };
+    var narrow = function () { return window.matchMedia('(max-width:760px),(max-height:520px)').matches; };
 
     function measure() {
       if (narrow()) {

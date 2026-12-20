@@ -141,14 +141,6 @@ function blocked(rects,x,y,pad){
   }
   return false;
 }
-function freeY(rects,x,y0,y1,dir){
-  var y=y0,step=6;
-  while((dir<0&&y>=y1)||(dir>0&&y<=y1)){
-    if(!blocked(rects,x,y,2)) return y;
-    y+=dir*step;
-  }
-  return null;
-}
 function controlRects(){
   var out=[],sel=['.gl-plus','.gl-form','header','.nav','.bar','.corner','.gl-dock'];
   for(var i=0;i<sel.length;i++){
@@ -160,14 +152,6 @@ function controlRects(){
   }
   return out;
 }
-function keepOut(){
-  var el=document.getElementById('roles')||document.querySelector('h1');
-  if(!el) return null;
-  var r=el.getBoundingClientRect();
-  if(!r.width) return null;
-  return {x0:r.left-18,y0:r.top-16,x1:r.right+18,y1:r.bottom+16};
-}
-
 function build(){
   var B=bands(),R2=textRects(),n=notes.length,ctrlRects=controlRects();
   var pad=W<600?22:56, span=W-pad*2;
@@ -246,7 +230,7 @@ function build(){
   if(V===3){
     var ND=Math.round(Math.min(58,(W*H)/26000)), NCL=4, cc=[];
     for(var ci=0;ci<NCL;ci++) cc.push([W*h('dc'+ci), H*h('dy'+ci)]);
-    var PAL=['255,255,255','255,255,255','255,255,255','255,255,255','214,236,255','255,226,180','170,210,255','150,240,205','255,170,200'];
+    var PAL=['255,255,255','255,255,255','255,255,255','255,255,255','255,255,255','248,248,250','236,236,240','255,255,255','244,244,247'];
     for(var di=0;di<ND;di++){
       var h1=h('dx'+di), h2=h('dy2'+di), h3=h('dr'+di), h4=h('da'+di), h5=h('dk'+di);
       var dxp,dyp;
@@ -259,11 +243,11 @@ function build(){
       if(blocked(R2,dxp,dyp,16)) continue;
       /* patchy focus: a slow field decides which patches are out of focus */
       var zone=Math.sin(dxp*0.0019+2.1)*Math.cos(dyp*0.0015+0.7)+0.35*Math.sin((dxp+dyp)*0.0007);
-      var kind=zone>0.12?0:(h3<0.5?1:2);
+      var kind=zone>0.12?0:(h3<0.16?2:1);
       dust.push({
         x:dxp, y:dyp,
-        r:kind===0?(0.6+1.3*h4):(kind===1?(1.6+2.6*h4):(5.0+9.0*h4)),
-        a:kind===0?(0.30+0.50*h4):(kind===1?(0.10+0.20*h4):(0.035+0.065*h4)),
+        r:kind===0?(0.45+0.75*h4):(kind===1?(0.8+1.1*h4):(5.0+8.0*h4)),
+        a:kind===0?(0.16+0.22*h4):(kind===1?(0.07+0.10*h4):(0.020+0.030*h4)),
         c:PAL[Math.floor(h('dc3'+di)*PAL.length)],
         soft:kind>0, ph:h3*6.28
       });
@@ -285,13 +269,13 @@ function build(){
   /* colour and light, scattered: a few soft pools of tinted light */
   spots=[];
   if(V===3){
-    var HUES=['120,190,255','79,227,164','240,186,110','214,120,150','164,140,240','96,210,200'];
+    var HUES=['255,255,255','240,242,246','222,225,231','250,250,252','232,234,239','255,255,255'];
     for(var sm=0;sm<7;sm++){
       var hs=h('sp'+sm), hs2=h('sq'+sm), hs3=h('sr'+sm), hs4=h('st'+sm);
       var px2=W*(0.06+0.88*hs), py2=H*(0.10+0.72*hs2);
       if(blocked(R2,px2,py2,70)){ px2=W*(0.10+0.80*hs3); py2=H*(0.16+0.60*hs4); }
       spots.push({x:px2,y:py2,r:(110+150*hs3)*(W<600?0.55:1),c:HUES[sm%HUES.length],
-        a:0.05+0.055*hs4,ph:hs*6.28});
+        a:0.035+0.040*hs4,ph:hs*6.28});
     }
   }
   empty.hidden = n>0;
@@ -312,10 +296,6 @@ function rr(x,y,w,h,r){
 function box(x,y,w,h,r,fill,alpha){
   cvs.globalAlpha=alpha; rr(x,y,w,h,r); cvs.fillStyle=fill; cvs.fill(); cvs.globalAlpha=1;
 }
-function boxLine(x,y,w,h,r,stroke,alpha,lw){
-  cvs.globalAlpha=alpha; rr(x,y,w,h,r); cvs.strokeStyle=stroke; cvs.lineWidth=lw; cvs.stroke(); cvs.globalAlpha=1;
-}
-
 var C={
   trunk:'#5E3E29', trunkLit:'#82583A',
   leaf:'#3F8A4C', leafLit:'#63B26C', leafDeep:'#2A6B38', leafDeepest:'#1F5129',
@@ -649,6 +629,8 @@ function draw(t){
   for(var du=0;du<dust.length;du++){
     var d0=dust[du], tw0=0.72+0.28*Math.sin(t*0.0011+d0.ph);
     if(d0.soft){
+      /* no chromatic fringe in the field: on a soft mass it reads as colour, and
+         the sky is black and white only */
       var sp0=spriteFor(d0.c), R0=d0.r*4.2;
       cvs.globalAlpha=Math.min(1,d0.a*tw0);
       cvs.drawImage(sp0,d0.x-R0,d0.y-R0,R0*2,R0*2);
@@ -696,18 +678,18 @@ function draw(t){
   cvs.globalCompositeOperation='source-over';
 
   /* ground cover, behind everything */
-  /* the hedge, block built: square chunks on a grid, no curves */
-  for(var gg2=0;gg2<ground.length;gg2++){
-    var gt=ground[gg2], gs=gt.s, u=Math.max(3,Math.round(4*gs)), gh=gt.h*gs;
-    for(var gb=0;gb<3;gb++){
-      var bh=gh*(0.5+0.5*((gb+gt.tone)%1)), rows=Math.max(1,Math.round(bh/u));
-      var bx=Math.round((gt.x+(gb-1)*u*1.6)/u)*u;
-      for(var r2=0;r2<rows;r2++){
-        cvs.globalAlpha=r2===rows-1?0.40:0.32;
-        cvs.fillStyle=gb===1?C.leafDeep:C.leafDeepest;
-        var wide=(r2<rows-1)?u*2:u;
-        cvs.fillRect(bx, Math.round((B.groundY-r2*u)/u)*u-u, wide, u);
-      }
+  /* grass along the bottom edge: single short blades, one at a time, with
+     irregular bare gaps between them. Minecraft blocks, never in clumps. */
+  var gu=4;
+  for(var gx=gu*2; gx<W; gx+=gu*6){
+    var hsh=Math.abs(((gx*7.13+13)|0))%100;
+    if(hsh<24) continue;                        /* irregular bare gaps, no clumps */
+    var rows=hsh>82?2:1;                        /* short: one block, sometimes two */
+    var bx=Math.round(gx/gu)*gu;
+    for(var r2=0;r2<rows;r2++){
+      cvs.globalAlpha=r2===rows-1?0.34:0.24;
+      cvs.fillStyle=r2===rows-1?C.leafDeep:C.leafDeepest;
+      cvs.fillRect(bx, Math.round((B.groundY-r2*gu)/gu)*gu-gu, gu, gu);
     }
   }
   cvs.globalAlpha=1;

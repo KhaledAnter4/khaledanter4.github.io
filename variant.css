@@ -1,211 +1,74 @@
 /* the site keeps its own surfaces. the field only adds light. */
-:root{ --red-deep:#F2565C; }
-#stars,#life,#veil{ display:none !important; }
-.pf input{ border-color:rgba(255,255,255,.30) !important; }
-.kick .label,.meta .k,.navbar .nbi .l{ font-size:11.5px; }
-.gl{ background:none; }
-
-/* ---- the layer ---- */
-.gl{ position:fixed; inset:0; pointer-events:none; z-index:4; }
-.gl-cv{ position:fixed; inset:0; display:block; z-index:1; pointer-events:none; }
-.gl-wash{ position:fixed; inset:0; z-index:1; pointer-events:none; mix-blend-mode:screen; }
-main,.reel,.nav,.foot{ position:relative; z-index:2; }
-.gl-empty{ position:fixed; z-index:3; margin:0; font-family:var(--font-mono); font-size:11px; letter-spacing:.18em;
-  text-transform:uppercase; color:rgba(206,224,244,.55); pointer-events:none; }
-.gl-empty[hidden]{ display:none; }
-
-.gl-plus{ position:fixed; z-index:6; pointer-events:auto; display:flex; align-items:center; justify-content:center; gap:10px;
+:root{ --red-deep:#F2565C; }#stars,#life,#veil{ display:none !important; }.pf input{ border-color:rgba(255,255,255,.30) !important; }.kick .label,.meta .k,.navbar .nbi .l{ font-size:11.5px; }.gl{ background:none; }/* ---- the layer ---- */
+.gl{ position:fixed; inset:0; pointer-events:none; z-index:4; }.gl-cv{ position:fixed; inset:0; display:block; z-index:1; pointer-events:none; }.gl-wash{ position:fixed; inset:0; z-index:1; pointer-events:none; mix-blend-mode:screen; }main,.reel,.nav,.foot{ position:relative; z-index:2; }.gl-empty{ position:fixed; z-index:3; margin:0; font-family:var(--font-mono); font-size:11px; letter-spacing:.18em;
+  text-transform:uppercase; color:rgba(206,224,244,.55); pointer-events:none; }.gl-empty[hidden]{ display:none; }.gl-plus{ position:fixed; z-index:6; pointer-events:auto; display:flex; align-items:center; justify-content:center; gap:10px;
   font-family:var(--font-mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:#EAF2FF;
   background:rgba(10,14,20,.55); border:1px solid rgba(200,225,255,.26); cursor:pointer;
   opacity:0; transform:translateY(8px); transition:opacity .5s ease, transform .5s ease, border-color .2s;
-  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
-.gl.ready .gl-plus{ opacity:1; transform:none; }
-.gl-plus:hover{ border-color:rgba(210,232,255,.55); }
-.gl-plus-g{ font-family:var(--font-display,inherit); font-size:20px; line-height:1; font-weight:300; transition:transform .3s ease; }
-.gl-plus-l{ display:none; }
-.gl-plus[aria-expanded="true"] .gl-plus-g{ transform:rotate(45deg); }
-
-.gl-form{ position:fixed; z-index:7; pointer-events:auto; display:none; gap:12px;
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }.gl.ready .gl-plus{ opacity:1; transform:none; }.gl-plus:hover{ border-color:rgba(210,232,255,.55); }.gl-plus-g{ font-family:var(--font-display,inherit); font-size:20px; line-height:1; font-weight:300; transition:transform .3s ease; }.gl-plus-l{ display:none; }.gl-plus[aria-expanded="true"] .gl-plus-g{ transform:rotate(45deg); }.gl-form{ position:fixed; z-index:7; pointer-events:auto; display:none; gap:12px;
   background:#080B0F; border:1px solid rgba(190,220,255,.24); padding:16px;
-  box-shadow:0 24px 70px rgba(0,0,0,.72); }
-.gl-form.on{ display:grid; }
-.gl-fhead{ display:flex; align-items:center; justify-content:space-between; font-family:var(--font-mono);
-  font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:rgba(220,234,248,.8); }
-.gl-x{ background:none; border:0; color:rgba(200,220,240,.6); font-family:var(--font-mono); font-size:10px;
-  letter-spacing:.16em; text-transform:uppercase; cursor:pointer; padding:2px 0; }
-.gl-x:hover{ color:#EAF2FF; }
-.gl-f{ display:grid; gap:6px; }
-.gl-f span{ font-family:var(--font-mono); font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:rgba(190,210,230,.75); }
-.gl-f em{ font-style:normal; opacity:.6; }
-.gl-f input{ background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.30); color:#F2F6FA;
-  font-family:var(--font-text,inherit); font-size:14px; padding:9px 11px; width:100%; box-sizing:border-box; }
-.gl-f input::placeholder{ color:rgba(190,205,220,.45); }
-.gl-f input:focus{ outline:none; border-color:rgba(79,227,164,.75); }
-.gl-priv{ margin:0; font-size:11.5px; line-height:1.5; color:rgba(180,198,216,.7); }
-.gl-frow{ display:flex; align-items:center; gap:12px; }
-.gl-send{ background:rgba(79,227,164,.14); border:1px solid rgba(79,227,164,.55); color:#DFF9EC;
-  font-family:var(--font-mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase; padding:9px 16px; cursor:pointer; }
-.gl-send:hover{ background:rgba(79,227,164,.22); }
-.gl-say{ font-size:11.5px; color:rgba(200,220,238,.85); }
-.gl-say.bad{ color:#FFB4B8; }
-
-.gl-pop{ position:fixed; z-index:8; width:290px; padding:14px 16px 12px; pointer-events:auto;
+  box-shadow:0 24px 70px rgba(0,0,0,.72); }.gl-form.on{ display:grid; }.gl-fhead{ display:flex; align-items:center; justify-content:space-between; font-family:var(--font-mono);
+  font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:rgba(220,234,248,.8); }.gl-x{ background:none; border:0; color:rgba(200,220,240,.6); font-family:var(--font-mono); font-size:10px;
+  letter-spacing:.16em; text-transform:uppercase; cursor:pointer; padding:2px 0; }.gl-x:hover{ color:#EAF2FF; }.gl-f{ display:grid; gap:6px; }.gl-f span{ font-family:var(--font-mono); font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:rgba(190,210,230,.75); }.gl-f em{ font-style:normal; opacity:.6; }.gl-f input{ background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.30); color:#F2F6FA;
+  font-family:var(--font-text,inherit); font-size:14px; padding:9px 11px; width:100%; box-sizing:border-box; }.gl-f input::placeholder{ color:rgba(190,205,220,.45); }.gl-f input:focus{ outline:none; border-color:rgba(79,227,164,.75); }.gl-priv{ margin:0; font-size:11.5px; line-height:1.5; color:rgba(180,198,216,.7); }.gl-frow{ display:flex; align-items:center; gap:12px; }.gl-send{ background:rgba(79,227,164,.14); border:1px solid rgba(79,227,164,.55); color:#DFF9EC;
+  font-family:var(--font-mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase; padding:9px 16px; cursor:pointer; }.gl-send:hover{ background:rgba(79,227,164,.22); }.gl-say{ font-size:11.5px; color:rgba(200,220,238,.85); }.gl-say.bad{ color:#FFB4B8; }.gl-pop{ position:fixed; z-index:8; width:290px; padding:14px 16px 12px; pointer-events:auto;
   background:rgba(8,10,14,.94); border:1px solid rgba(190,220,255,.18);
-  -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); }
-.gl-pop[hidden]{ display:none; }
-.gl-pop .gl-x{ position:absolute; right:10px; top:10px; }
-.gl-pn{ display:block; font-size:13px; letter-spacing:.02em; color:#F2F6FA; }
-.gl-pw{ display:block; margin-top:2px; font-family:var(--font-mono); font-size:10px; letter-spacing:.16em;
-  text-transform:uppercase; color:rgba(180,200,220,.6); }
-.gl-pm{ margin:10px 0 0; font-size:14px; line-height:1.5; color:rgba(226,236,246,.92); }
-.gl-pm:empty{ display:none; }
-.gl-pact{ display:flex; gap:14px; margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,.08); }
-.gl-pact button{ background:none; border:0; padding:0; cursor:pointer; font-family:var(--font-mono); font-size:10px;
-  letter-spacing:.18em; text-transform:uppercase; color:rgba(190,212,234,.7); }
-.gl-pact button:hover{ color:#EAF2FF; }
-
-/* ---- variant 1: starlight, a horizon at the foot of every page ---- */
+  -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); }.gl-pop[hidden]{ display:none; }.gl-pop .gl-x{ position:absolute; right:10px; top:10px; }.gl-pn{ display:block; font-size:13px; letter-spacing:.02em; color:#F2F6FA; }.gl-pw{ display:block; margin-top:2px; font-family:var(--font-mono); font-size:10px; letter-spacing:.16em;
+  text-transform:uppercase; color:rgba(180,200,220,.6); }.gl-pm{ margin:10px 0 0; font-size:14px; line-height:1.5; color:rgba(226,236,246,.92); }.gl-pm:empty{ display:none; }.gl-pact{ display:flex; gap:14px; margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,.08); }.gl-pact button{ background:none; border:0; padding:0; cursor:pointer; font-family:var(--font-mono); font-size:10px;
+  letter-spacing:.18em; text-transform:uppercase; color:rgba(190,212,234,.7); }.gl-pact button:hover{ color:#EAF2FF; }/* ---- variant 1: starlight, a horizon at the foot of every page ---- */
 [data-variant="1"] .gl-wash{ background:
   radial-gradient(540px 400px at 20% 16%, rgba(150,190,240,.06), transparent 70%),
   radial-gradient(720px 440px at 80% 40%, rgba(120,170,225,.05), transparent 72%),
-  radial-gradient(980px 320px at 50% 98%, rgba(120,170,225,.055), transparent 75%); }
-[data-variant="1"] .gl-plus{ right:26px; bottom:136px; width:44px; height:44px; border-radius:50%; }
-[data-variant="1"] .gl-form{ right:26px; bottom:196px; width:322px; grid-template-columns:1fr; }
-[data-variant="1"] .gl-empty{ left:50%; transform:translateX(-50%); bottom:86px; }
-
-/* ---- variant 2: the clearing, the garden is the bottom third ---- */
+  radial-gradient(980px 320px at 50% 98%, rgba(120,170,225,.055), transparent 75%); }[data-variant="1"] .gl-plus{ right:26px; bottom:136px; width:44px; height:44px; border-radius:50%; }[data-variant="1"] .gl-form{ right:26px; bottom:196px; width:322px; grid-template-columns:1fr; }[data-variant="1"] .gl-empty{ left:50%; transform:translateX(-50%); bottom:86px; }/* ---- variant 2: the clearing, the garden is the bottom third ---- */
 [data-variant="2"] .gl-wash{ background:
   radial-gradient(1200px 520px at 50% 100%, rgba(96,136,176,.18), transparent 72%),
-  radial-gradient(700px 260px at 50% 88%, rgba(150,190,225,.08), transparent 70%); }
-[data-variant="2"] .gl-plus{ left:50%; transform:translateX(-50%) translateY(8px); bottom:20px; height:46px;
-  padding:0 24px; border-radius:999px; }
-[data-variant="2"] .gl.ready .gl-plus{ transform:translateX(-50%); }
-[data-variant="2"] .gl-plus-l{ display:inline; }
-[data-variant="2"] .gl-form{ left:50%; transform:translateX(-50%); bottom:calc(var(--band) + 34px); width:min(600px,calc(100% - 28px));
-  grid-template-columns:1fr 1.25fr; }
-[data-variant="2"] .gl-form .gl-fhead,[data-variant="2"] .gl-form .gl-priv,[data-variant="2"] .gl-form .gl-frow{ grid-column:1 / -1; }
-[data-variant="2"] .gl-empty{ left:50%; transform:translateX(-50%); bottom:52px; }
-
-/* ---- variant 3: the field in perspective, the garden is the whole viewport ---- */
+  radial-gradient(700px 260px at 50% 88%, rgba(150,190,225,.08), transparent 70%); }[data-variant="2"] .gl-plus{ left:50%; transform:translateX(-50%) translateY(8px); bottom:20px; height:46px;
+  padding:0 24px; border-radius:999px; }[data-variant="2"] .gl.ready .gl-plus{ transform:translateX(-50%); }[data-variant="2"] .gl-plus-l{ display:inline; }[data-variant="2"] .gl-form{ left:50%; transform:translateX(-50%); bottom:calc(var(--band) + 34px); width:min(600px,calc(100% - 28px));
+  grid-template-columns:1fr 1.25fr; }[data-variant="2"] .gl-form .gl-fhead,[data-variant="2"] .gl-form .gl-priv,[data-variant="2"] .gl-form .gl-frow{ grid-column:1 / -1; }[data-variant="2"] .gl-empty{ left:50%; transform:translateX(-50%); bottom:52px; }/* ---- variant 3: the field in perspective, the garden is the whole viewport ---- */
 [data-variant="3"] .gl-wash{ background:
-  radial-gradient(760px 520px at 50% 56%, rgba(150,186,224,.08), transparent 72%),
-  linear-gradient(180deg, rgba(70,100,140,.10), transparent 46%); }
-[data-variant="3"] .gl-plus{ left:26px; bottom:26px; width:58px; height:58px; border-radius:50%; }
-[data-variant="3"] .gl-form{ left:26px; bottom:100px; width:min(340px,calc(100% - 52px)); grid-template-columns:1fr; }
-[data-variant="3"] .gl-empty{ left:50%; transform:translateX(-50%); bottom:64px; }
-[data-variant="3"] .heroL{ max-width:660px; }
-[data-variant="3"] .meta{ opacity:.92; }
-[data-variant="3"] .panel--hero{ padding-bottom:120px; }
+  radial-gradient(760px 520px at 50% 56%, rgba(255,255,255,.045), transparent 72%); }[data-variant="3"] .gl-plus{ left:26px; bottom:26px; width:58px; height:58px; border-radius:50%; }[data-variant="3"] .gl-form{ left:26px; bottom:100px; width:min(340px,calc(100% - 52px)); grid-template-columns:1fr; }[data-variant="3"] .gl-empty{ left:50%; transform:translateX(-50%); bottom:64px; }[data-variant="3"] .heroL{ max-width:660px; }[data-variant="3"] .meta{ opacity:.92; }[data-variant="3"] .panel--hero{ padding-bottom:120px; }
 
-@media (max-width:760px){
-  .gl-plus{ right:16px !important; left:auto !important; bottom:96px !important; transform:none !important; width:44px; height:44px; border-radius:50%; }
-  /* on a phone the labelled pill has nowhere to sit clear of the copy: it becomes the corner + */
-  [data-variant="2"] .gl-plus-l{ display:none; }
-  .gl-form{ left:12px !important; right:12px !important; width:auto !important; transform:none !important;
-    bottom:150px !important; grid-template-columns:1fr !important; }
-  [data-variant="2"] .gl-form{ bottom:80px !important; }
-  .gl-empty{ left:50% !important; right:auto !important; transform:translateX(-50%) !important; bottom:64px !important;
-    width:calc(100% - 40px); text-align:center; }
-  .gl-pop{ width:calc(100% - 24px); left:12px !important; }
-}
-
-/* ---- reserved bands: stars in the sky strip, plants in the ground strip ---- */
-:root{ --band:150px; }
-.foot{ height:var(--band) !important; align-items:flex-start !important; padding-top:6px !important;
-  background:none !important; border-top-color:rgba(255,255,255,.10) !important; }
-.foot .in{ align-items:flex-start !important; }
-.panel{ padding-bottom:calc(var(--band) + 12px) !important; padding-top:calc(var(--nav-h) + 74px) !important; }
-.hero{ padding-bottom:var(--band); }
-@media (max-width:760px){ :root{ --band:120px; } .panel{ padding-bottom:calc(var(--band) + 8px) !important; } }
-
-/* ---- the empty space, one use per variant ---- */
-.gl-side,.gl-live,.gl-index{ display:none; }
-.gl-k{ display:block; font-family:var(--font-mono); font-size:10px; letter-spacing:.2em; text-transform:uppercase;
-  color:rgba(170,192,214,.72); }
-.gl-side p{ margin:6px 0 0; }
-.gl-side .gl-v{ font-size:16px; line-height:1.45; color:rgba(226,236,246,.9); max-width:24ch; }
-.gl-side .gl-m{ font-family:var(--font-mono); font-size:11px; letter-spacing:.08em; color:rgba(180,200,220,.7); }
-.gl-side a,.gl-index a{ display:inline-block; margin-top:14px; font-family:var(--font-mono); font-size:10px;
+@media (max-width:760px){.gl-plus{ right:16px !important; left:auto !important; bottom:96px !important; transform:none !important; width:44px; height:44px; border-radius:50%; }/* on a phone the labelled pill has nowhere to sit clear of the copy: it becomes the corner + */
+  [data-variant="2"] .gl-plus-l{ display:none; }.gl-form{ left:12px !important; right:12px !important; width:auto !important; transform:none !important;
+    bottom:150px !important; grid-template-columns:1fr !important; }[data-variant="2"] .gl-form{ bottom:80px !important; }.gl-empty{ left:50% !important; right:auto !important; transform:translateX(-50%) !important; bottom:64px !important;
+    width:calc(100% - 40px); text-align:center; }.gl-pop{ width:calc(100% - 24px); left:12px !important; }}/* ---- reserved bands: stars in the sky strip, plants in the ground strip ---- */
+:root{ --band:150px; }.foot{ height:var(--band) !important; align-items:flex-start !important; padding-top:6px !important;
+  background:none !important; border-top-color:rgba(255,255,255,.10) !important; }.foot .in{ align-items:flex-start !important; }.panel{ padding-bottom:calc(var(--band) + 12px) !important; padding-top:calc(var(--nav-h) + 74px) !important; }.hero{ padding-bottom:calc(var(--band) + 16px); }
+@media (max-width:760px){:root{ --band:120px; }.panel{ padding-bottom:calc(var(--band) + 8px) !important; }}/* ---- the empty space, one use per variant ---- */
+.gl-side,.gl-live,.gl-index{ display:none; }.gl-k{ display:block; font-family:var(--font-mono); font-size:10px; letter-spacing:.2em; text-transform:uppercase;
+  color:rgba(170,192,214,.72); }.gl-side p{ margin:6px 0 0; }.gl-side .gl-v{ font-size:16px; line-height:1.45; color:rgba(226,236,246,.9); max-width:24ch; }.gl-side .gl-m{ font-family:var(--font-mono); font-size:11px; letter-spacing:.08em; color:rgba(180,200,220,.7); }.gl-side a,.gl-index a{ display:inline-block; margin-top:14px; font-family:var(--font-mono); font-size:10px;
   letter-spacing:.2em; text-transform:uppercase; color:rgba(79,227,164,.9); text-decoration:none;
-  border-bottom:1px solid rgba(79,227,164,.35); padding-bottom:2px; pointer-events:auto; }
-.gl-side a:hover,.gl-index a:hover{ color:#DFF9EC; border-bottom-color:rgba(79,227,164,.9); }
-.gl-index ol{ list-style:none; margin:10px 0 0; padding:0; }
-.gl-index li{ display:flex; gap:14px; align-items:baseline; padding:4px 0; border-top:1px solid rgba(255,255,255,.07);
-  font-size:14px; color:rgba(226,236,246,.9); }
-.gl-index li b{ font-family:var(--font-mono); font-size:10px; font-weight:400; letter-spacing:.14em; color:rgba(170,192,214,.6); }
-.gl-live{ margin:0; font-family:var(--font-mono); font-size:10px; letter-spacing:.18em; text-transform:uppercase;
-  color:rgba(170,192,214,.72); text-align:right; }
-.gl-live b{ font-weight:400; color:rgba(226,236,246,.92); letter-spacing:.1em; }
-.gl-live .gl-k{ display:inline; margin-right:10px; }
-
-[data-variant="1"] .gl-side{ display:block; position:fixed; right:var(--page-pad); top:152px; width:262px; z-index:3; }
-[data-variant="2"] .gl-live{ display:block; position:fixed; right:var(--page-pad); bottom:calc(var(--band) - 26px); z-index:3; }
-[data-variant="3"] .gl-index{ display:block; position:fixed; right:var(--page-pad); top:120px; width:250px; z-index:3; }
-[data-variant="2"] .gl.is-empty .gl-empty{ display:none; }
-@media (max-width:1180px){
-  [data-variant="1"] .gl-side,[data-variant="3"] .gl-index{ width:220px; top:118px; }
-}
-@media (max-width:760px){
-  [data-variant="1"] .gl-side,[data-variant="3"] .gl-index{ display:none; }
-  /* the footer line and the band leave no room for both on a phone: the pill carries it */
-  [data-variant="2"] .gl-live{ display:none; }
-  [data-variant="2"] .gl-form{ bottom:calc(var(--band) + 34px) !important; }
-}
-
-/* while the composer is open it owns the corner: the empty-space block steps aside */
-.gl.editing .gl-side,.gl.editing .gl-index,.gl.editing .gl-live{ opacity:0; pointer-events:none; }
-.gl-side,.gl-index,.gl-live{ transition:opacity .25s ease; }
-
-/* the composer is a small modal: the page behind it dims, so nothing reads as crossed type */
-.gl.editing::after{ content:''; position:fixed; inset:0; z-index:5; background:rgba(5,6,9,.66); }
-.gl-form{ z-index:9; }
-.gl-plus{ z-index:9; }
-.gl-pop{ z-index:10; }
-
-/* the type stays Inter Tight: thin and clean, worked through weight and tracking only */
-h1.line,.phead h1,.sechead h2,.row h3{ font-weight:300; letter-spacing:-.021em; }
-.sub,.lede,.row p{ font-weight:350; letter-spacing:.004em; }
-
-/* ---- V3 this round: darker page, no glow in the sky, the facts table at the far right ---- */
-html[data-variant="3"]{ --base:#05060A; }
-[data-variant="3"] .gl-wash{ background:none; }
-[data-variant="3"] .meta{ right:0; width:392px; }
-[data-variant="3"] .meta .row{ padding-right:26px; }
-[data-variant="3"] .meta .row--clock{ justify-content:center; gap:9px; padding-right:0;
+  border-bottom:1px solid rgba(79,227,164,.35); padding-bottom:2px; pointer-events:auto; }.gl-side a:hover,.gl-index a:hover{ color:#DFF9EC; border-bottom-color:rgba(79,227,164,.9); }.gl-index ol{ list-style:none; margin:10px 0 0; padding:0; }.gl-index li{ display:flex; gap:14px; align-items:baseline; padding:4px 0; border-top:1px solid rgba(255,255,255,.07);
+  font-size:14px; color:rgba(226,236,246,.9); }.gl-index li b{ font-family:var(--font-mono); font-size:10px; font-weight:400; letter-spacing:.14em; color:rgba(170,192,214,.6); }.gl-live{ margin:0; font-family:var(--font-mono); font-size:10px; letter-spacing:.18em; text-transform:uppercase;
+  color:rgba(170,192,214,.72); text-align:right; }.gl-live b{ font-weight:400; color:rgba(226,236,246,.92); letter-spacing:.1em; }.gl-live .gl-k{ display:inline; margin-right:10px; }[data-variant="1"] .gl-side{ display:block; position:fixed; right:var(--page-pad); top:152px; width:262px; z-index:3; }[data-variant="2"] .gl-live{ display:block; position:fixed; right:var(--page-pad); bottom:calc(var(--band) - 26px); z-index:3; }[data-variant="3"] .gl-index{ display:block; position:fixed; right:var(--page-pad); top:120px; width:250px; z-index:3; }[data-variant="2"] .gl.is-empty .gl-empty{ display:none; }
+@media (max-width:1180px){[data-variant="1"] .gl-side,[data-variant="3"] .gl-index{ width:220px; top:118px; }}
+@media (max-width:760px){[data-variant="1"] .gl-side,[data-variant="3"] .gl-index{ display:none; }/* the footer line and the band leave no room for both on a phone: the pill carries it */
+  [data-variant="2"] .gl-live{ display:none; }[data-variant="2"] .gl-form{ bottom:calc(var(--band) + 34px) !important; }}/* while the composer is open it owns the corner: the empty-space block steps aside */
+.gl.editing .gl-side,.gl.editing .gl-index,.gl.editing .gl-live{ opacity:0; pointer-events:none; }.gl-side,.gl-index,.gl-live{ transition:opacity .25s ease; }/* the composer is a small modal: the page behind it dims, so nothing reads as crossed type */
+.gl.editing::after{ content:''; position:fixed; inset:0; z-index:5; background:rgba(5,6,9,.66); }.gl-form{ z-index:9; }.gl-plus{ z-index:9; }.gl-pop{ z-index:10; }/* the type stays Inter Tight: thin and clean, worked through weight and tracking only */
+h1.line,.phead h1,.sechead h2,.row h3{ font-weight:300; letter-spacing:-.021em; }.sub,.lede,.row p{ font-weight:350; letter-spacing:.004em; }/* ---- V3 this round: darker page, no glow in the sky, the facts table at the far right ---- */
+html[data-variant="3"]{ --base:#060607; }[data-variant="3"] .gl-wash{ background:none; }[data-variant="3"] .meta{ right:0; width:392px; }[data-variant="3"] .meta .row{ padding-right:26px; }[data-variant="3"] .meta .row--clock{ justify-content:center; gap:9px; padding-right:0;
   font-family:var(--font-mono); font-size:var(--type-label); letter-spacing:var(--track-nav);
-  color:var(--ink-2); }
-[data-variant="3"] .meta .row--clock b{ font-weight:400; color:var(--ink-2);
-  font-variant-numeric:tabular-nums; letter-spacing:inherit; }
-[data-variant="3"] .meta .row--clock .tz{ opacity:.5; }
-@media (max-width:1180px){ [data-variant="3"] .meta{ width:300px; } }
-/* below the desktop breakpoint the facts table folds away, but the clock stays */
+  color:var(--ink-2); }[data-variant="3"] .meta .row--clock b{ font-weight:400; color:var(--ink-2);
+  font-variant-numeric:tabular-nums; letter-spacing:inherit; }[data-variant="3"] .meta .row--clock .tz{ opacity:.5; }
+@media (max-width:1180px){[data-variant="3"] .meta{ width:300px; }}/* below the desktop breakpoint the facts table folds away, but the clock stays */
 @media (max-width:1180px){
   [data-variant="3"] .meta{ display:block; right:var(--page-pad-md); top:var(--top-tr); width:auto; }
   [data-variant="3"] .meta .row{ display:none; }
   [data-variant="3"] .meta .row--clock{ display:flex; border-top:0; padding:0; }
 }
-@media (max-width:760px){
-  /* the clock sits under the nav on a phone, clear of the copy */
-  [data-variant="3"] .meta{ position:fixed; top:62px; right:var(--page-pad-sm); left:auto; width:auto; }
-}
-/* the copy lifts a little (the home hero is a centred grid, so lift by transform) */
+@media (max-width:760px){/* the clock sits under the nav on a phone, clear of the copy */
+  [data-variant="3"] .meta{ position:fixed; top:62px; right:var(--page-pad-sm); left:auto; width:auto; }}/* the copy lifts a little (the home hero is a centred grid, so lift by transform) */
 [data-variant="3"] body.page-home .heroL,
 [data-variant="3"] body.page-home .meta{ transform:translateY(-26px); }
-@media (max-width:760px){
-  [data-variant="3"] body.page-home .heroL{ transform:translateY(-12px); }
-  [data-variant="3"] body.page-home .meta{ transform:none; }
-}
-
-/* ---- short windows: the closing band has a fixed height, so on a laptop the
+@media (max-width:760px){[data-variant="3"] body.page-home .heroL{ transform:translateY(-12px); }[data-variant="3"] body.page-home .meta{ transform:none; }}/* ---- short windows: the closing band has a fixed height, so on a laptop the
    hero copy lifts by the height it is short of, and clears the footer ---- */
-@media (min-width:761px) and (max-height:900px){
+@media (min-width:761px) and (min-height:521px) and (max-height:900px){
   [data-variant="3"] body.page-home .hero{ overflow:visible; }
   [data-variant="3"] body.page-home .heroL{
-    transform:translateY(calc(-26px - (900px - 100vh) * .5));
+    transform:translateY(max(-140px, calc(-26px - (900px - 100vh) * .5)));
   }
-}
-
-/* ---- round two: the reference language ----
+}/* ---- round two: the reference language ----
    the nav is a rectangle with one cell per page, the clock and the table sit at
    the far right, the hero is bracketed, the dust is denser, and the ground band
    is shorter and lighter so the type owns the screen */
@@ -215,24 +78,12 @@ html[data-variant="3"]{ --base:#05060A; }
   gap:0; padding:0; border-radius:0;
   border:1px solid rgba(255,255,255,.15);
   background:rgba(9,11,15,.55); box-shadow:none;
-}
-[data-variant="3"] .navbar .nbi{
+}[data-variant="3"] .navbar .nbi{
   border-radius:0; padding:9px 20px; border-left:1px solid rgba(255,255,255,.15);
   color:rgba(210,224,240,.60); font-size:10px; letter-spacing:.22em;
-}
-[data-variant="3"] .navbar .nbi:first-child{ border-left:0; }
-[data-variant="3"] .navbar .nbi .n{ display:none; }
-[data-variant="3"] .navbar .nbi:hover{ background:rgba(255,255,255,.05); color:#EAF2FA; }
-[data-variant="3"] .navbar .nbi.on{ background:rgba(255,255,255,.09); color:#F4F8FC; }
-
-/* the clock sits above the table, at the far right edge */
-[data-variant="3"] .meta .row--clock{ justify-content:flex-end; gap:8px; padding:0 0 20px; border-top:0; }
-[data-variant="3"] .meta .row--clock b{ font-weight:400; color:rgba(226,238,250,.9); }
-[data-variant="3"] .meta .row--clock .tz{ opacity:.45; }
-
-/* bracket marks around the copy, the way the reference frames its type */
-[data-variant="3"] body.page-home .heroL{ position:relative; }
-[data-variant="3"] body.page-home .heroL::before{
+}[data-variant="3"] .navbar .nbi:first-child{ border-left:0; }[data-variant="3"] .navbar .nbi .n{ display:none; }[data-variant="3"] .navbar .nbi:hover{ background:rgba(255,255,255,.05); color:#EAF2FA; }[data-variant="3"] .navbar .nbi.on{ background:rgba(255,255,255,.09); color:#F4F8FC; }/* the clock sits above the table, at the far right edge */
+[data-variant="3"] .meta .row--clock{ justify-content:flex-end; gap:8px; padding:0 0 20px; border-top:0; }[data-variant="3"] .meta .row--clock b{ font-weight:400; color:rgba(226,238,250,.9); }[data-variant="3"] .meta .row--clock .tz{ opacity:.45; }/* bracket marks around the copy, the way the reference frames its type */
+[data-variant="3"] body.page-home .heroL{ position:relative; }[data-variant="3"] body.page-home .heroL::before{
   content:''; position:absolute; inset:-16px -26px -14px -26px; pointer-events:none; z-index:0;
   background:
     linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,.24)) left top/1px 18px no-repeat,
@@ -243,21 +94,64 @@ html[data-variant="3"]{ --base:#05060A; }
     linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,.24)) left bottom/18px 1px no-repeat,
     linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,.24)) right bottom/1px 18px no-repeat,
     linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,.24)) right bottom/18px 1px no-repeat;
-}
-
-/* the facts table keeps the reference's little green lamp on every label */
-[data-variant="3"] .meta .k::before{ background:var(--accent); box-shadow:0 0 6px rgba(79,227,164,.55); }
-
-/* a shorter, lighter ground band: the planting is a low hedge, not a fence */
+}/* the facts table keeps the reference's little green lamp on every label */
+[data-variant="3"] .meta .k::before{ background:var(--accent); box-shadow:0 0 6px rgba(79,227,164,.55); }/* a shorter, lighter ground band: the planting is a low hedge, not a fence */
 :root{ --band:112px; }
-@media (max-width:760px){ :root{ --band:96px; } }
-/* the brackets need room the phone does not have */
-@media (max-width:760px){ [data-variant="3"] body.page-home .heroL::before{ display:none; } }
-/* the connector is out of sight: hidden rather than deleted, because the hero's
+@media (max-width:760px){:root{ --band:96px; }}/* the brackets need room the phone does not have */
+@media (max-width:760px){ [data-variant="3"] body.page-home .heroL::before{ display:none; } }/* the connector is out of sight: hidden rather than deleted, because the hero's
    columns are laid out around it and taking the element out moved the facts
    table off the right edge */
-[data-variant="3"] body.page-home .conn{ visibility:hidden; }
-
-/* the section tick cluster reads as stray marks under a subtitle, and the rail
+[data-variant="3"] body.page-home .conn{ visibility:hidden; }/* the section tick cluster reads as stray marks under a subtitle, and the rail
    already carries the page's position, so it comes off the body entirely */
-[data-variant="3"] .tick,[data-variant="3"] .ticklab{ display:none; }
+[data-variant="3"] .tick,[data-variant="3"] .ticklab{ display:none; }/* the glitch headline: no chromatic split may touch type at any width.
+   the copies were sized for 96px desktop type and turn a phone headline into mush */
+[data-variant="3"] .line .ca,[data-variant="3"] .line .slice{ display:none !important; }/* ------------------------------------------------------------------
+   SHORT AND SMALL SCREENS. The home page is one screen only when one
+   screen can hold it. Below 760px wide or 700px tall the closing band
+   stops being fixed and the page scrolls, so the band can never sit on
+   top of the copy. This is where the band used to cross the paragraph
+   on phones and the facts table on short laptops.
+   ------------------------------------------------------------------ */
+@media (max-width:760px),(max-height:700px){
+  body.page-home{ height:auto; min-height:100svh; overflow:visible; }
+  body.page-home .foot{ position:static; }
+  body.page-home .hero{ min-height:0; height:auto; }
+}
+/* the home page is one screen and never snapped. The reel pages snap panel to
+   panel; on home the nav sits in the flow, so a mandatory snap pulled the page
+   down by the height of the nav on load and hid it. */
+html:has(body.page-home){ scroll-snap-type:none; }
+
+/* the nav stays fixed: it sits above the canvas layer for stacking, but it must
+   not be part of the scroll. In the flow it pushed every snapping panel down and
+   the page loaded already scrolled past it. */
+.nav{ position:fixed !important; left:0; right:0; top:0; }
+/* the first panel starts 20px down the document; snap it at the top so the reel
+   pages also load unscrolled */
+.reel > .panel:first-child{ scroll-margin-top:20px; }
+
+/* ------------------------------------------------------------------
+   A panel is one screen only when one screen can hold it. Below 760px
+   wide or 700px tall the panel grows with its content instead of
+   clipping it: the skills lists on About were cut off mid-list on a
+   phone, and the hero headline was clipped away in phone landscape.
+   ------------------------------------------------------------------ */
+@media (max-width:760px),(max-height:700px){
+  .panel{ height:auto; min-height:100svh; max-height:none; }
+  html{ scroll-snap-type:none; }
+}
+@media (max-width:760px),(max-height:700px){
+  /* the hero grows with its copy instead of centring it out of the panel */
+  body.page-home .hero{ height:auto; min-height:0; align-content:start; overflow:visible; }
+}
+
+/* a phone held sideways is 844 wide and 390 tall: the width test calls that a
+   desktop, and 96px type cannot fit a 390px screen. Below 520px of height the
+   headline takes the phone size and wraps. */
+@media (max-height:520px){
+  h1.line{ font-size:var(--type-hero-sm); line-height:var(--lh-hero-sm); white-space:normal; letter-spacing:-.03em; }
+  .line .ln{ line-height:var(--lh-hero-sm); white-space:normal; }
+  body.page-home .hero{ padding-top:calc(var(--nav-h-sm) + 2px); }
+  .sub{ margin-top:var(--s-5); font-size:var(--type-lead-sm); }
+  body.page-home .row--clock{ display:none; }
+}
