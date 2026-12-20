@@ -44,15 +44,44 @@ g.drawField=function(ctx,variant,seed){
   var pts=[];
 
   /* the ground is black and stays black. Nothing is painted behind the type:
-     no wash, no ambient, no discs. Only the specks. */
-  var N = Math.round(260 * (cfg.n || 1));
+     no wash, no ambient, no discs. Only the specks, and a few crystals. */
+  var N = Math.round(520 * (cfg.n || 1));
   b.fillStyle = '#FFFFFF';
   for (i = 0; i < N; i++) {
     x = rnd() * W; y = rnd() * H;
-    var r = 0.42 + rnd() * 0.78;
-    b.globalAlpha = 0.08 + Math.pow(rnd(), 2.4) * 0.52;
+    var r = 0.4 + rnd() * 0.85;
+    b.globalAlpha = 0.06 + Math.pow(rnd(), 2.2) * 0.5;
     b.beginPath(); b.arc(x, y, r, 0, 6.28318); b.fill();
   }
+  /* a second pass of very fine dust, so the scatter has depth */
+  for (i = 0; i < N * 0.8; i++) {
+    x = rnd() * W; y = rnd() * H;
+    b.globalAlpha = 0.05 + rnd() * 0.16;
+    b.fillRect(x, y, 0.7, 0.7);
+  }
+
+  /* crystals: small faceted points that catch the light. They sit away from
+     the copy so nothing competes with the type. */
+  function crystal(cx, cy, s, a) {
+    b.save(); b.translate(cx, cy); b.globalAlpha = a;
+    b.beginPath(); b.moveTo(0, -s); b.lineTo(s * 0.6, 0); b.lineTo(0, s); b.lineTo(-s * 0.6, 0); b.closePath();
+    b.fillStyle = 'rgba(255,255,255,0.9)'; b.fill();
+    b.beginPath(); b.moveTo(0, -s); b.lineTo(s * 0.6, 0); b.lineTo(0, s); b.closePath();
+    b.fillStyle = 'rgba(176,190,210,0.55)'; b.fill();
+    b.beginPath(); b.moveTo(0, -s * 0.55); b.lineTo(s * 0.28, 0); b.lineTo(0, s * 0.2); b.lineTo(-s * 0.28, 0); b.closePath();
+    b.fillStyle = 'rgba(255,255,255,0.98)'; b.fill();
+    if (s > 3.4) {
+      b.globalAlpha = a * 0.5; b.strokeStyle = 'rgba(255,255,255,0.85)'; b.lineWidth = 0.55;
+      b.beginPath(); b.moveTo(-s * 2.1, 0); b.lineTo(s * 2.1, 0); b.moveTo(0, -s * 2.1); b.lineTo(0, s * 2.1); b.stroke();
+    }
+    b.restore();
+  }
+  for (i = 0; i < 15; i++) {
+    var gx = rnd() * W, gy = rnd() * H;
+    if (gx > W * 0.16 && gx < W * 0.62 && gy > H * 0.28 && gy < H * 0.72) { gx = (gx + W * 0.55) % W; }
+    crystal(gx, gy, 1.9 + rnd() * 3.4, 0.5 + rnd() * 0.45);
+  }
+  b.globalAlpha = 1;
 
   /* a dozen a shade brighter: these are the ones that light when you click */
   for (i = 0; i < 12; i++) {

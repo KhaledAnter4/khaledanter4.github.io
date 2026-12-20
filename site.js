@@ -1,27 +1,23 @@
 /* Khaled Anter — site script.
-   nav states and the draggable page pill, the background field, the clock and
-   tick, the headline sequence and the pointer. Everything is guarded, so one
-   file serves every page. */
+   The switcher, the pointer, the field, the clock, the strip that indexes a
+   page, the rail that says where you are in the reel, the headline sequence
+   and the wall's neighbours. Everything is guarded, so one file serves every
+   page. */
 (function () {
   'use strict';
 
   var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var smooth = !(reduce && reduce.matches);
 
   /* ---------- nav ---------- */
   var nav = document.getElementById('nav');
-  var glass = document.getElementById('navglass');
-  var head = document.querySelector('.hero') || document.querySelector('.phead');
-
   if (nav) {
     var prog = document.querySelector('.navprogress');
     var progFill = prog ? prog.querySelector('i') : null;
     var onScroll = function () {
       var y = window.scrollY || 0;
-      var h = head ? head.offsetHeight : window.innerHeight;
       var room = document.documentElement.scrollHeight - window.innerHeight;
-      nav.classList.toggle('stuck', y > h - 96);
       nav.classList.toggle('scrolled', y > 2);
-      if (glass) glass.classList.toggle('on', y > 2);
       if (prog) {
         prog.classList.toggle('on', room > 24);
         if (progFill && room > 0) progFill.style.transform = 'scaleX(' + Math.min(1, y / room).toFixed(4) + ')';
@@ -30,18 +26,11 @@
     addEventListener('scroll', onScroll, { passive: true });
     addEventListener('resize', onScroll);
     onScroll();
-
-    /* the sheen follows the pointer across the capsule */
-    nav.addEventListener('pointermove', function (e) {
-      var r = nav.getBoundingClientRect();
-      nav.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
-    }, { passive: true });
   }
 
   /* the switcher: one control that says where you are and opens the index */
   var sw = document.getElementById('sw');
   var swBtn = document.getElementById('swBtn');
-  var swPanel = document.getElementById('swPanel');
   var swTimer = 0;
   function swSet(on) {
     if (!sw || !swBtn) return;
@@ -55,6 +44,7 @@
     sw.addEventListener('focusin', function () { clearTimeout(swTimer); swSet(true); });
     sw.addEventListener('focusout', function (e) { if (!sw.contains(e.relatedTarget)) swSet(false); });
     addEventListener('click', function (e) { if (sw && !sw.contains(e.target)) swSet(false); });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape') swSet(false); });
   }
   var menuBtn = document.getElementById('menuBtn');
   var sheet = document.getElementById('sheet');
@@ -87,34 +77,103 @@
   var swOn = document.querySelector('.sw-panel a.on');
   if (swCur && swOn) swCur.textContent = swOn.querySelector('.sw-l').textContent;
 
-  /* ---------- the pointer: the arrow you know, on a pixel grid ---------- */
+  /* ---------- the pointer: the arrow you know, on a pixel grid ----------
+     One bitmap, drawn twice: white arrow with a black edge on the dark
+     ground, black arrow with a white edge over anything light. The tip is
+     the hotspot, so nothing shifts when it changes. */
   (function () {
-    if (!window.matchMedia || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
-    if (reduce && reduce.matches) return;
-    var B = ['X..........','XX.........','XXX........','XXXX.......','XXXXX......','XXXXXX.....',
-             'XXXXXXX....','XXXXXXXX...','XXXXXXXXX..','XXXXXXXXXX.','XXXXXXXXXXX','XXXXXXX....',
-             'XXX.XXXX...','XX..XXXX...','X....XXX...','.....XXX...','......XX...','......XX...'];
-    var CW = 11, CH = B.length, K = 1.5;
-    var el = document.createElement('div');
-    el.className = 'cursor';
-    el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = '<canvas class="arw" width="' + CW + '" height="' + CH + '"></canvas><u class="caret"></u>';
-    document.body.appendChild(el);
-    document.documentElement.classList.add('cursor-on');
+    var el = document.getElementById('pxcursor');
+    if (!el) return;
+    var fine = window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches;
+    if (!fine || (reduce && reduce.matches)) { el.parentNode.removeChild(el); return; }
+
+    var CW = 12, CH = 19, K = 1.4;
+    var POLY = [[0.6, 0], [0.6, 16.2], [4.3, 12.4], [6.7, 18.2], [8.9, 17.3], [6.4, 11.4], [11.2, 11.4]];
+    var grid = [], x, y;
+    function inside(px, py) {
+      var c = false, i, j, xi, yi, xj, yj;
+      for (i = 0, j = POLY.length - 1; i < POLY.length; j = i++) {
+        xi = POLY[i][0]; yi = POLY[i][1]; xj = POLY[j][0]; yj = POLY[j][1];
+        if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi)) c = !c;
+      }
+      return c;
+    }
+    for (y = 0; y < CH; y++) { grid[y] = []; for (x = 0; x < CW; x++) grid[y][x] = inside(x + 0.5, y + 0.5) ? 'W' : '.'; }
+    for (y = 0; y < CH; y++) for (x = 0; x < CW; x++) {
+      if (grid[y][x] !== '.') continue;
+      var near = false;
+      for (var dy = -1; dy <= 1 && !near; dy++) for (var dx = -1; dx <= 1; dx++) {
+        var ny = y + dy, nx = x + dx;
+        if (ny < 0 || nx < 0 || ny >= CH || nx >= CW) continue;
+        if (grid[ny][nx] === 'W') { near = true; break; }
+      }
+      if (near) grid[y][x] = 'O';
+    }
+
     var cv = el.querySelector('.arw'), cx2 = cv.getContext('2d');
+    cv.width = CW; cv.height = CH;
     cv.style.width = (CW * K) + 'px';
     cv.style.height = (CH * K) + 'px';
-    function paint(col) {
+
+    var dark = true;
+    function paint(isDark) {
+      dark = isDark;
       cx2.clearRect(0, 0, CW, CH);
-      cx2.fillStyle = col;
-      for (var yy = 0; yy < CH; yy++) for (var xx = 0; xx < CW; xx++) if (B[yy].charAt(xx) === 'X') cx2.fillRect(xx, yy, 1, 1);
+      for (var yy = 0; yy < CH; yy++) for (var xx = 0; xx < CW; xx++) {
+        var c = grid[yy][xx];
+        if (c === '.') continue;
+        cx2.fillStyle = c === 'W' ? (isDark ? '#FFFFFF' : '#000000') : (isDark ? '#000000' : '#FFFFFF');
+        cx2.fillRect(xx, yy, 1, 1);
+      }
     }
-    paint('#F4F7F6');
-    var hot = false, x = -100, y = -100, live = false;
+    paint(true);
+
+    /* is the page under this point light or dark? */
+    var cacheEl = null, cacheVal = true;
+    function luminance(r, g, b) { return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; }
+    function lightUnder(px, py) {
+      var t = document.elementFromPoint(px, py);
+      if (!t) return false;
+      if (t === cacheEl) return cacheVal;
+      var node = t, steps = 0, found = false, col = null;
+      while (node && node.nodeType === 1 && steps++ < 14) {
+        var bg = getComputedStyle(node).backgroundColor || '';
+        var m = bg.match(/rgba?\(([^)]+)\)/);
+        if (m) {
+          var p = m[1].split(',').map(parseFloat);
+          var a = p.length > 3 ? p[3] : 1;
+          if (a > 0.55) { col = p; found = true; break; }
+        }
+        node = node.parentElement;
+      }
+      var light = false;
+      if (found && col) light = luminance(col[0], col[1], col[2]) > 0.55;
+      else if (t.closest && t.closest('[data-light]')) light = true;
+      cacheEl = t; cacheVal = light;
+      return light;
+    }
+
+    var hot = false, live = false;
+    function place(px, py) { el.style.transform = 'translate3d(' + px + 'px,' + py + 'px,0)'; }
+    function theme(px, py) {
+      var light = lightUnder(px, py);
+      if (light === dark) paint(!light);
+    }
+
+    /* the pointer is already where it was on the page you came from */
+    var sx = -1, sy = -1;
+    try {
+      var last = sessionStorage.getItem('px');
+      if (last) { var a = last.split(','); sx = +a[0]; sy = +a[1]; }
+    } catch (e) {}
+    if (sx >= 0) { place(sx, sy); el.classList.add('on'); }
+
     addEventListener('pointermove', function (e) {
-      x = e.clientX; y = e.clientY;
+      var px = e.clientX, py = e.clientY;
       if (!live) { live = true; el.classList.add('on'); }
-      el.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+      place(px, py);
+      theme(px, py);
+      try { sessionStorage.setItem('px', px + ',' + py); } catch (e2) {}
     }, { passive: true });
     addEventListener('pointerdown', function () { el.classList.add('down'); });
     addEventListener('pointerup', function () { el.classList.remove('down'); });
@@ -123,11 +182,9 @@
       var t = e.target;
       if (!t || !t.closest) return;
       var field = t.closest('input,textarea,select,[contenteditable]');
-      var h = t.closest('a,button,[role="button"],h1.line,.brand,.pcard,.conn .cl');
-      var nowHot = !!(h && !field);
       el.classList.toggle('text', !!field);
-      if (nowHot !== hot) { hot = nowHot; paint(hot ? '#4FE3A4' : '#F4F7F6'); }
     });
+    addEventListener('blur', function () { el.classList.remove('on'); live = false; });
   })();
 
   /* ---------- the field behind the page ---------- */
@@ -148,7 +205,6 @@
     var t;
     addEventListener('resize', function () { clearTimeout(t); t = setTimeout(paint, 180); });
 
-    /* the field sits a little behind the page: it drifts against the pointer */
     if (reduce && reduce.matches) return;
     var tx = 0, ty = 0, cx = 0, cy = 0, moving = false;
     addEventListener('pointermove', function (e) {
@@ -164,26 +220,84 @@
     }
   })();
 
-  /* ---------- clock and tick ---------- */
+  /* ---------- the clock, on a twelve hour day ---------- */
   (function () {
     var c = document.getElementById('clock');
-    if (c) {
-      var clock = function () {
-        var d = new Date();
-        c.textContent = d.toLocaleTimeString('en-GB', { hour12: false, timeZone: 'Africa/Cairo' });
-      };
-      clock(); setInterval(clock, 1000);
-    }
-    var tk = document.getElementById('tick');
-    if (tk) {
-      var h = '', used = 0, rr = 20261220;
-      function n() { rr = (rr * 1103515245 + 12345) & 0x7fffffff; return rr / 0x7fffffff; }
-      while (used < 190) {
-        var w = 1 + Math.floor(n() * 3), gap = 1 + Math.floor(n() * 2), hh = 4 + Math.floor(n() * 8);
-        h += '<i style="width:' + w + 'px;height:' + hh + 'px;margin-right:' + gap + 'px"></i>'; used += w + gap;
-      }
-      tk.innerHTML = h;
-    }
+    if (!c) return;
+    var clock = function () {
+      var d = new Date();
+      var s = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true, timeZone: 'Africa/Cairo' });
+      c.textContent = s.replace(/\s?(AM|PM)$/i, function (m, p) { return ' ' + p.toUpperCase(); });
+    };
+    clock(); setInterval(clock, 1000);
+  })();
+
+  /* ---------- the strip under the title: everything on the page, indexed ----------
+     One bar per item, in reading order. Hover a bar to read what it is, click
+     it to go there, and the bar of whatever you are looking at lights. */
+  (function () {
+    var tick = document.getElementById('tick');
+    var lab = document.getElementById('ticklab');
+    if (!tick) return;
+    var items = [].slice.call(document.querySelectorAll('[data-t]'));
+    if (!items.length) { tick.parentNode.removeChild(tick); if (lab) lab.parentNode.removeChild(lab); return; }
+    var bars = [], rr = 20261220;
+    function n() { rr = (rr * 1103515245 + 12345) & 0x7fffffff; return rr / 0x7fffffff; }
+    items.forEach(function (item, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tb';
+      b.setAttribute('aria-label', item.getAttribute('data-t'));
+      var bar = document.createElement('i');
+      bar.style.setProperty('--h', (5 + Math.floor(n() * 14)) + 'px');
+      b.appendChild(bar);
+      b.addEventListener('mouseenter', function () { if (lab) { lab.textContent = item.getAttribute('data-t'); lab.classList.add('on'); } });
+      b.addEventListener('focus', function () { if (lab) { lab.textContent = item.getAttribute('data-t'); lab.classList.add('on'); } });
+      b.addEventListener('mouseleave', function () { if (lab) lab.classList.remove('on'); });
+      b.addEventListener('blur', function () { if (lab) lab.classList.remove('on'); });
+      b.addEventListener('click', function () {
+        item.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' });
+      });
+      tick.appendChild(b);
+      bars.push(b);
+    });
+    if (!window.IntersectionObserver) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var i = items.indexOf(en.target);
+        if (i < 0) return;
+        if (en.isIntersecting) bars.forEach(function (b, k) { b.classList.toggle('on', k === i); });
+      });
+    }, { threshold: 0.6, rootMargin: '-10% 0px -10% 0px' });
+    items.forEach(function (it) { io.observe(it); });
+  })();
+
+  /* ---------- the rail: where you are in the reel, on the right ---------- */
+  (function () {
+    var rail = document.getElementById('rail');
+    var panels = [].slice.call(document.querySelectorAll('.panel'));
+    if (!rail || panels.length < 2) { if (rail) rail.parentNode.removeChild(rail); return; }
+    var segs = panels.map(function (p, i) {
+      var b = document.createElement('b');
+      b.setAttribute('role', 'button');
+      b.setAttribute('tabindex', '0');
+      var name = p.getAttribute('data-label') || ('Screen ' + (i + 1));
+      b.setAttribute('aria-label', name);
+      b.title = name;
+      b.addEventListener('click', function () { p.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' }); });
+      b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); p.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' }); } });
+      rail.appendChild(b);
+      return b;
+    });
+    if (!window.IntersectionObserver) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var i = panels.indexOf(en.target);
+        if (i < 0 || !en.isIntersecting) return;
+        segs.forEach(function (s, k) { s.classList.toggle('on', k === i); });
+      });
+    }, { threshold: 0.55 });
+    panels.forEach(function (p) { io.observe(p); });
   })();
 
   /* ---------- the headline: three roles, one of them showing ---------- */
@@ -193,7 +307,7 @@
 
     var LINES = [].slice.call(document.querySelectorAll('.line .ln'));
     if (!LINES.length) return;
-    var KICKS = [].slice.call(document.querySelectorAll('.vk .v'));
+    var VW = [].slice.call(document.querySelectorAll('.vw i'));
     var heroEl = document.querySelector('.hero');
     var HOLD = 1000, SD = 1000 / 24, NSTEP = 12, STEP = HOLD + NSTEP * SD, TOTAL = 2 * STEP + HOLD;
     var COLCSS = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hero-col')) || 740;
@@ -230,7 +344,7 @@
       });
       return { grp: g, base: el, r: r, b: b, sl: sl };
     }
-    var LN = LINES.map(build), KC = KICKS.map(build);
+    var LN = LINES.map(build);
     var narrow = function () { return window.matchMedia('(max-width:760px)').matches; };
 
     function measure() {
@@ -248,44 +362,23 @@
       LINES.forEach(function (l) { need = Math.max(need, l.getBoundingClientRect().width); });
       FS = Math.min(96, 96 * COL / need);
       lineEl.style.fontSize = FS.toFixed(2) + 'px';
-      var hb = heroEl.getBoundingClientRect(), lb = lineEl.getBoundingClientRect();
-      var pad = parseFloat(getComputedStyle(heroEl).paddingLeft) || 80;
-      var maxRight = Math.max.apply(null, LINES.map(function (l) { return l.getBoundingClientRect().width; }));
-      var top = lb.top - hb.top + 6, bot = lb.bottom - hb.top - 14;
-      var brks = [].slice.call(document.querySelectorAll('.brk'));
-      if (brks.length === 4) {
-        brks[0].style.left = (pad - 16) + 'px'; brks[2].style.left = (pad - 16) + 'px';
-        var right = heroEl.clientWidth - (pad + maxRight) - 16;
-        brks[1].style.right = right + 'px'; brks[3].style.right = right + 'px';
-        brks[0].style.top = top + 'px'; brks[1].style.top = top + 'px';
-        brks[2].style.top = (bot - 14) + 'px'; brks[3].style.top = (bot - 14) + 'px';
-        brks.forEach(function (b) {
-          b.style.borderTopWidth = '1px'; b.style.borderBottomWidth = '1px';
-          b.style.borderLeftWidth = (b.classList.contains('a') || b.classList.contains('c')) ? '1px' : '0';
-          brks.forEach(function (x) { });
-          b.style.borderRightWidth = (b.classList.contains('b') || b.classList.contains('d')) ? '1px' : '0';
-        });
-      }
       window.__fs = FS.toFixed(1);
     }
 
     function paint(i, o, split, sl) {
-      [[LN[i], A], [KC[i], KA]].forEach(function (pair) {
-        var it = pair[0], amp = pair[1];
-        if (!it) return;
-        var s = split * amp, v = VERT * Math.sign(split) * Math.min(1, Math.abs(split));
-        it.grp.style.opacity = o;
-        it.r.style.transform = 'translate3d(' + (-s).toFixed(2) + 'px,' + (-v).toFixed(2) + 'px,0)';
-        it.b.style.transform = 'translate3d(' + (s).toFixed(2) + 'px,' + (v).toFixed(2) + 'px,0)';
-        /* at rest the copies sit under the type and would only fringe its edge */
-        it.r.style.opacity = it.b.style.opacity = split ? 1 : 0;
-        it.sl.forEach(function (n, k) {
-          var off = sl ? sl[k] : 0;
-          n.style.transform = 'translate3d(' + off + 'px,0,0)'; n.style.opacity = sl ? 1 : 0;
-        });
+      var it = LN[i];
+      if (!it) return;
+      var s = split * A, v = VERT * Math.sign(split) * Math.min(1, Math.abs(split));
+      it.grp.style.opacity = o;
+      it.r.style.transform = 'translate3d(' + (-s).toFixed(2) + 'px,' + (-v).toFixed(2) + 'px,0)';
+      it.b.style.transform = 'translate3d(' + (s).toFixed(2) + 'px,' + (v).toFixed(2) + 'px,0)';
+      it.r.style.opacity = it.b.style.opacity = split ? 1 : 0;
+      it.sl.forEach(function (n, k) {
+        var off = sl ? sl[k] : 0;
+        n.style.transform = 'translate3d(' + off + 'px,0,0)'; n.style.opacity = sl ? 1 : 0;
       });
     }
-    function clearAll() { LN.concat(KC).forEach(function (it) { it.grp.style.opacity = 0; }); }
+    function clearAll() { LN.forEach(function (it) { it.grp.style.opacity = 0; }); }
 
     var cur = 0, nextIdx = 1, timer = 0, bootT = 0, busy = false, shown = 0, said = -1;
 
@@ -296,10 +389,9 @@
         if (k === i) el.removeAttribute('aria-hidden');
         else el.setAttribute('aria-hidden', 'true');
       });
+      VW.forEach(function (w, k) { w.classList.toggle('on', k === i); });
     }
 
-    /* t is the time inside the sequence. from is the role leaving, to the role
-       arriving, so a hold always shows the role that belongs to it. */
     function setT(t, from, to) {
       var i0 = Math.min(Math.floor(t / STEP), 2), local = t - i0 * STEP;
       clearAll();
@@ -312,10 +404,9 @@
     }
 
     function reset() {
-      LN.concat(KC).forEach(function (it) {
+      LN.forEach(function (it) {
         it.grp.style.opacity = 0;
-        it.r.style.transform = '';
-        it.b.style.transform = '';
+        it.r.style.transform = ''; it.b.style.transform = '';
         it.sl.forEach(function (n) { n.style.transform = ''; n.style.opacity = 0; });
       });
       lineEl.style.transform = '';
@@ -330,7 +421,6 @@
       document.body.dataset.play = 'idle';
     }
 
-    /* the intro: role 0 holds, becomes 1, 1 holds, becomes 2, 2 holds. */
     function play() {
       if (timer) { clearInterval(timer); timer = 0; }
       if (bootT) { clearTimeout(bootT); bootT = 0; }
@@ -348,9 +438,6 @@
       setT(0, 0, 1); tick(); timer = setInterval(tick, step);
     }
 
-    /* one step forward, on a click or the keyboard. A click during the intro
-       takes it over instead of being dropped: it steps from whatever role is
-       on screen right now. */
     function advance() {
       if (timer) { clearInterval(timer); timer = 0; }
       if (bootT) { clearTimeout(bootT); bootT = 0; }
@@ -397,29 +484,12 @@
       if (!FREEZE && !busy) { clearAll(); paint(cur, 1, 0, null); }
     });
   })();
-  /* ---------- what arrives as you scroll, and the bar that says there is more ---------- */
+
+  /* ---------- what arrives as you move ---------- */
   (function () {
-    var bar = document.getElementById('scrollbar');
-    var thumb = bar ? bar.querySelector('i') : null;
-    var lastY = window.scrollY || 0;
-
-    function progress() {
-      var room = document.documentElement.scrollHeight - window.innerHeight;
-      var can = room > 24;
-      if (bar) bar.classList.toggle('on', can);
-      if (!can || !thumb) return;
-      var p = Math.min(1, Math.max(0, (window.scrollY || 0) / room));
-      var travel = Math.max(0, bar.clientHeight - thumb.offsetHeight);
-      thumb.style.setProperty('--p', (p * travel).toFixed(1) + 'px');
-    }
-    addEventListener('scroll', progress, { passive: true });
-    addEventListener('resize', progress);
-    progress();
-
-    /* every block arrives when it comes into view, from above or below */
     if (reduce && reduce.matches) return;
     var els = [].slice.call(document.querySelectorAll(
-      '.sec, .sechead, .row, .pcard, .sk, .lister .it, .links a, .links .static, .prose, .cvrow, .phead h1, .phead .lede, .foot .in'
+      '.sechead, .row, .pcard, .sk, .lister .it, .links a, .links .static, .prose, .cvrow, .phead h1, .phead .lede, .foot .in, .notes'
     ));
     if (!els.length || !window.IntersectionObserver) return;
     els.forEach(function (el, i) {
@@ -433,7 +503,6 @@
       });
     }, { threshold: 0, rootMargin: '0px 0px -4% 0px' });
     els.forEach(function (el) { io.observe(el); });
-    addEventListener('resize', function () { progress(); });
   })();
 
   /* ---------- clicking the dots and the lines lights them ---------- */
@@ -455,14 +524,10 @@
       else window.field.flareAt(f.x, f.y, false);
     }, { passive: true });
 
-    /* the connector: each branch and each of its three dots */
     var lines = document.querySelectorAll('.conn .cl');
     [].forEach.call(lines, function (g) {
       var dot = g.querySelector('circle');
-      var clear = function () {
-        g.classList.remove('lit');
-        if (dot) dot.classList.remove('lit');
-      };
+      var clear = function () { g.classList.remove('lit'); if (dot) dot.classList.remove('lit'); };
       var light = function () {
         g.classList.add('lit');
         if (dot) dot.classList.add('lit');
