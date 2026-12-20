@@ -131,7 +131,11 @@
   (function () {
     /* every header that carries a tick strip gets its own bars: the page has more
        than one, and an id lookup only ever reached the first of them */
-    var ticks = [].slice.call(document.querySelectorAll('.tick'));
+    var ticks = [].slice.call(document.querySelectorAll('.tick')).filter(function (t) {
+      /* the strip is switched off in the current variant: do not build 33 bars per
+         header, or watch them, for a control nobody can see */
+      return getComputedStyle(t).display !== 'none';
+    });
     if (!ticks.length) return;
     var items = [].slice.call(document.querySelectorAll('[data-t]'));
     if (!items.length) {
@@ -196,6 +200,7 @@
         groupEl.className = 'rg';
         groupEl.href = '#' + p.id;
         groupEl.textContent = group;
+        groupEl.style.setProperty('white-space','nowrap','important');
         groupEl.addEventListener('click', function (e) { e.preventDefault(); go(p); });
         rail.appendChild(groupEl);
         groups[group] = groupEl;
@@ -205,6 +210,7 @@
       a.className = 'rp';
       a.href = '#' + p.id;
       a.textContent = name;
+      a.style.setProperty('white-space','nowrap','important');
       a.setAttribute('aria-label', group + ': ' + name);
       a.addEventListener('click', function (e) { e.preventDefault(); go(p); });
       rail.appendChild(a);
@@ -309,7 +315,7 @@
     }
     function clearAll() { LN.forEach(function (it) { it.grp.style.opacity = 0; }); }
 
-    var cur = 0, nextIdx = 1, timer = 0, bootT = 0, autoT = 0, busy = false, shown = 0, said = -1;
+    var cur = 0, nextIdx = 1, timer = 0, bootT = 0, autoT = 0, busy = false, runId = 0, shown = 0, said = -1;
 
     function announce(i) {
       if (said === i) return;
@@ -386,7 +392,10 @@
         var from = Math.min(Math.floor(t / STEP), 2);
         setT(t, from, Math.min(from + 1, 2));
       };
+      var myRun = ++runId;
       setT(0, 0, 1); tick(); timer = setInterval(tick, step);
+      /* a throttled tab must still land on a role, not on a blank frame */
+      setTimeout(function () { if (busy && myRun === runId) holdAt(2); }, TOTAL + 400);
     }
 
     function advance() {
@@ -408,10 +417,12 @@
         paint(to, 1, SEQ[k].s, SEQ[k].sl);
         slide(from, p, -1); slide(to, p, 1);
       };
+      var myRun = ++runId;
       reset();
       paint(from, 1, 0, null); paint(to, 1, 0, null);
       slide(from, 0, -1); slide(to, 0, 1);
       tick(); timer = setInterval(tick, step);
+      setTimeout(function () { if (busy && myRun === runId) holdAt(to); }, (t1 - t0) + 400);
     }
 
     var QS = new URLSearchParams(location.search);
@@ -431,7 +442,32 @@
       bootT = setTimeout(play, 260);
     }
 
+    /* the first role is on screen at once: the headline must not wait for a font
+       or for the sequence to start, so the largest paint is the first paint */
+    measure(); reserve(); holdAt(0);
+    if (autoT) { clearTimeout(autoT); autoT = 0; }   /* the sequence starts on its own once fonts are ready */
+
     (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(boot);
+
+    /* the kicker holds two legible lines on a phone, and the chip stays beside it */
+    var kickFit = function () {
+      var k = document.querySelector('.kick .label');
+      if (!k) return;
+      if (window.matchMedia('(max-width:760px)').matches) {
+        k.style.setProperty('font-size', '9.5px', 'important');
+        k.style.setProperty('letter-spacing', '.05em', 'important');
+        k.style.setProperty('white-space', 'normal', 'important');
+        k.style.setProperty('line-height', '1.5', 'important');
+        k.style.setProperty('max-width', 'calc(100% - 92px)', 'important');
+        k.style.setProperty('display', 'inline-block', 'important');
+        var chip = document.querySelector('.kick .vw');
+        if (chip) chip.style.setProperty('margin-left', 'auto', 'important');
+      } else {
+        ['font-size','letter-spacing','white-space','line-height','max-width','display'].forEach(function (p) { k.style.removeProperty(p); });
+      }
+    };
+    kickFit();
+    window.addEventListener('resize', kickFit);
 
     var onScroll = function () { document.body.classList.toggle('scrolled', window.scrollY > 24); };
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -440,6 +476,10 @@
     lineEl.addEventListener('click', advance);
     lineEl.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); advance(); }
+    });
+    /* a throttled or backgrounded tab must never come back to a blank headline */
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden && busy) holdAt(nextIdx);
     });
     window.addEventListener('resize', function () {
       measure(); reserve();
@@ -460,11 +500,20 @@
     });
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
+        /* reveal once and stay revealed: a row that is already in view must never paint faded */
         if (en.isIntersecting) en.target.classList.add('in');
-        else en.target.classList.remove('in');
       });
-    }, { threshold: 0, rootMargin: '0px 0px -4% 0px' });
+    }, { threshold: 0, rootMargin: '0px 0px -2% 0px' });
     els.forEach(function (el) { io.observe(el); });
+    /* settle: anything in view at load or after a snap jump reveals even if the observer missed it */
+    var settle = function () {
+      els.forEach(function (el) {
+        var b = el.getBoundingClientRect();
+        if (b.bottom > 0 && b.top < window.innerHeight) el.classList.add('in');
+      });
+    };
+    [80, 400, 900, 1600].forEach(function (d) { setTimeout(settle, d); });
+    addEventListener('scroll', function () { clearTimeout(window.__rvT); window.__rvT = setTimeout(settle, 120); }, { passive: true });
   })();
 
   /* ---------- clicking the dots and the lines lights them ---------- */
@@ -559,6 +608,24 @@
       });
     }, { threshold: [0, 0.35, 0.7] });
     io.observe(top);
+  })();
+
+
+  /* ---------- the name panel: one composer, one entry point ----------
+     The inline form here was dead (its script is not loaded). The panel keeps a
+     real button that opens the garden composer, which is the only form. */
+  (function () {
+    var open = document.getElementById('openName');
+    if (!open) return;
+    open.addEventListener('click', function () {
+      var plus = document.querySelector('.gl-plus');
+      if (!plus) return;
+      plus.click();
+      setTimeout(function () {
+        var f = document.querySelector('#gl-form input[name="name"]');
+        if (f) f.focus();
+      }, 80);
+    });
   })();
 
 })();

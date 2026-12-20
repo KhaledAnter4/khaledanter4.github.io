@@ -45,8 +45,8 @@
 @media (max-width:760px){[data-variant="1"] .gl-side,[data-variant="3"] .gl-index{ display:none; }/* the footer line and the band leave no room for both on a phone: the pill carries it */
   [data-variant="2"] .gl-live{ display:none; }[data-variant="2"] .gl-form{ bottom:calc(var(--band) + 34px) !important; }}/* while the composer is open it owns the corner: the empty-space block steps aside */
 .gl.editing .gl-side,.gl.editing .gl-index,.gl.editing .gl-live{ opacity:0; pointer-events:none; }.gl-side,.gl-index,.gl-live{ transition:opacity .25s ease; }/* the composer is a small modal: the page behind it dims, so nothing reads as crossed type */
-.gl.editing::after{ content:''; position:fixed; inset:0; z-index:5; background:rgba(5,6,9,.66); }.gl-form{ z-index:9; }.gl-plus{ z-index:9; }.gl-pop{ z-index:10; }/* the type stays Inter Tight: thin and clean, worked through weight and tracking only */
-h1.line,.phead h1,.sechead h2,.row h3{ font-weight:300; letter-spacing:-.021em; }.sub,.lede,.row p{ font-weight:350; letter-spacing:.004em; }/* ---- V3 this round: darker page, no glow in the sky, the facts table at the far right ---- */
+.gl.editing::after{ content:''; position:fixed; inset:0; z-index:5; background:rgba(5,6,9,.66); }.gl-form{ z-index:9; }.gl-plus{ z-index:9; }.gl-pop{ z-index:10; }/* the type is Unbounded for display, Inter for body, JetBrains Mono for labels */
+h1.line,.phead h1,.phead h2,.sechead h2,.row h3{ font-weight:300; letter-spacing:-.021em; }.sub,.lede,.row p{ font-weight:350; letter-spacing:.004em; }/* ---- V3 this round: darker page, no glow in the sky, the facts table at the far right ---- */
 html[data-variant="3"]{ --base:#000000; }[data-variant="3"] .gl-wash{ background:radial-gradient(1150px 760px at 85% 10%, rgba(38,38,38,.80), rgba(22,22,22,.42) 34%, rgba(13,13,13,.18) 62%, rgba(6,6,6,.04) 82%, transparent 96%); }[data-variant="3"] .meta{ right:0; width:392px; }[data-variant="3"] .meta .row{ padding-right:26px; }[data-variant="3"] .meta .row--clock{ justify-content:center; gap:9px; padding-right:0;
   font-family:var(--font-mono); font-size:var(--type-label); letter-spacing:var(--track-nav);
   color:var(--ink-2); }[data-variant="3"] .meta .row--clock b{ font-weight:400; color:var(--ink-2);
@@ -553,8 +553,6 @@ body:not(.on-home) .reel > .panel{ padding-right:calc(var(--page-pad) + 34px) !i
 
 /* deeper black, and the two chromatic accents placed rather than washed */
 .gl-wash{ background:
-  radial-gradient(420px 300px at 12% 82%, color-mix(in srgb, var(--split-b) 9%, transparent), transparent 70%),
-  radial-gradient(460px 320px at 88% 18%, color-mix(in srgb, var(--split-r) 7%, transparent), transparent 72%),
   radial-gradient(1150px 760px at 85% 10%, rgba(26,26,26,.80), rgba(14,14,14,.42) 34%, rgba(8,8,8,.18) 62%, rgba(4,4,4,.04) 82%, transparent 96%) !important; }
 
 /* the last panel clears the fixed bar by real space, at every width */
@@ -580,3 +578,85 @@ body.scrolled .nav *{ text-shadow:none !important; }
 #roles{ position:relative !important; overflow:hidden;
   padding-left:20px; margin-left:-20px; padding-right:20px; margin-right:-20px; }
 #roles .grp{ display:inline-block; }
+/* neutral: the page carries no hue except the accent and the kicker split */
+.gl-wash{ mix-blend-mode:normal !important; }
+html,body{ background:#000 !important; }
+@media (max-width:760px){ .kick .label{ font-size:clamp(7.4px,2.15vw,9px) !important; letter-spacing:.06em !important; white-space:nowrap !important; } }
+/* the rail group label holds one line */
+.rail .rg{ white-space:nowrap !important; letter-spacing:.1em !important; font-size:9px !important; }
+/* flat black: nothing painted behind the page at all */
+.gl-wash{ background:none !important; }
+.gl{ background:none !important; }
+
+/* colour lives in exactly two places: the scroll indicator, and the edges */
+.navprogress i{ background:linear-gradient(90deg,var(--split-b),var(--accent) 45%,var(--split-r)) !important; height:2px; box-shadow:0 0 10px color-mix(in srgb, var(--accent) 45%, transparent); }
+.foot{ border-top-color:color-mix(in srgb, var(--accent) 34%, transparent) !important; }
+.foot .in{ border-color:color-mix(in srgb, var(--accent) 22%, transparent) !important; }
+.panel{ border-color:color-mix(in srgb, var(--accent) 18%, transparent) !important; }
+.pcard,.sk,.links a,.links .static,.cvrow,.row,.meta .row,.two-up .it,.wall,.note,.garden,.pform input,.pf input{
+  border-color:color-mix(in srgb, var(--accent) 26%, transparent) !important; }
+.sechead .r{ background:linear-gradient(90deg,color-mix(in srgb, var(--accent) 55%, transparent),color-mix(in srgb, var(--split-b) 30%, transparent)) !important; }
+.rail .rp{ border-left-color:color-mix(in srgb, var(--accent) 28%, transparent) !important; }
+.rail .rg{ color:color-mix(in srgb, var(--accent) 70%, #ffffff) !important; }
+.rail .rp.on{ border-left-color:var(--accent) !important; }
+/* the display face reads as itself at 400 */
+.line,.line .ln,.line .ca,.line .slice,.sechead h2,.phead h1,.phead h1.line{ font-weight:400 !important; }
+@media (max-width:760px){ .line,.line .ln,.line .ca,.line .slice{ letter-spacing:-.03em !important; } }
+/* snap: one screen per section on wide screens, proximity on the phone */
+@media (min-width:761px){
+  html{ scroll-snap-type:y mandatory !important; }
+  .reel > .panel{ scroll-snap-align:start !important; scroll-snap-stop:always !important; min-height:100svh; }
+}
+@media (max-width:760px){
+  html{ scroll-snap-type:y proximity !important; }
+  .reel > .panel{ scroll-snap-align:start !important; scroll-snap-stop:normal !important; }
+  .reel > .panel:last-child{ padding-bottom:150px !important; }
+}
+/* nothing paints behind the page: #veil was the white radial cloud in the hero */
+#veil{ display:none !important; background:none !important; }
+/* 390: skills and links compressed to fit one screen */
+@media (max-width:760px){
+  .skills.skills--tiles{ column-count:2 !important; column-gap:8px !important; }
+  .skills.skills--tiles .sk{ margin:0 0 8px !important; padding:5px 8px 6px !important; gap:2px !important; }
+  .skills.skills--tiles .sk .n{ display:none !important; }
+  .skills.skills--tiles .sk h3{ font-size:12px !important; line-height:1.15 !important; }
+  .skills.skills--tiles .sk ul.plain{ margin:5px 0 0 !important; }
+  .skills.skills--tiles .sk ul.plain li{ font-size:9px !important; line-height:1.16 !important; margin-bottom:1px !important; }
+  .links a,.links .static{ padding:6px 0 !important; gap:2px 8px !important; }
+  .links a .v{ font-size:12px !important; }
+  .cvrow{ padding:10px 0 !important; gap:8px !important; }
+  .cvrow h3{ font-size:14px !important; }
+  .cvrow p{ font-size:11px !important; }
+  .panel--sec:has(.skills--tiles),.panel--sec:has(.links--grid){ padding-bottom:calc(var(--nav-h-sm) + 90px) !important; }
+}
+@media (max-width:760px){
+  .skills.skills--tiles .sk ul.plain li{ line-height:1.12 !important; margin-bottom:0 !important; }
+  .skills.skills--tiles .sk{ padding:4px 7px 5px !important; }
+  .links a,.links .static{ padding:4px 0 !important; }
+  .cvrow{ padding:6px 0 !important; }
+  #certs .row{ padding:7px 0 !important; }
+  #certs .row h3{ font-size:12px !important; }
+  #certs .row .side{ font-size:8.5px !important; }
+}
+@media (max-width:760px){
+  .skills.skills--tiles .sk{ overflow:visible !important; }
+  .skills.skills--tiles .sk ul.plain li{ white-space:normal !important; overflow-wrap:anywhere !important; word-break:normal !important; }
+}
+@media (max-width:760px){
+  .links a,.links .static{ padding:2px 0 !important; }
+  .links--grid{ gap:4px !important; }
+  .cvrow{ padding:4px 0 !important; margin-top:4px !important; }
+  #links .sechead{ margin-bottom:10px !important; }
+}
+/* every panel is exactly one screen */
+.reel > .panel{ height:100svh !important; max-height:100svh !important; min-height:100svh !important; overflow:hidden !important; }
+html{ scroll-snap-type:y mandatory !important; }
+@media (max-width:760px){ html{ scroll-snap-type:y proximity !important; } }
+@media (max-width:760px){
+  #ptest .pcard{ padding:8px 10px !important; }
+  #ptest .pcard h3{ font-size:13px !important; }
+  #ptest .pc-body{ font-size:10.5px !important; line-height:1.3 !important; }
+  #ptest .pc-note,#ptest .note{ font-size:9.5px !important; }
+  #ptest .pgrid{ gap:6px !important; }
+  #ptest .sechead{ margin-bottom:8px !important; }
+}
