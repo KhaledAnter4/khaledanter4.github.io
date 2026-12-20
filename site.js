@@ -302,7 +302,7 @@
     }
     function clearAll() { LN.forEach(function (it) { it.grp.style.opacity = 0; }); }
 
-    var cur = 0, nextIdx = 1, timer = 0, bootT = 0, busy = false, shown = 0, said = -1;
+    var cur = 0, nextIdx = 1, timer = 0, bootT = 0, autoT = 0, busy = false, shown = 0, said = -1;
 
     function announce(i) {
       if (said === i) return;
@@ -341,6 +341,11 @@
       clearAll(); paint(cur, 1, 0, null);
       announce(cur);
       document.body.dataset.play = 'idle';
+      /* the reel keeps turning: after the hold, advance on its own */
+      if (autoT) { clearTimeout(autoT); autoT = 0; }
+      if (!FREEZE && !(reduce && reduce.matches)) {
+        autoT = setTimeout(function () { autoT = 0; advance(); }, 2600);
+      }
     }
 
     function play() {
@@ -362,6 +367,7 @@
 
     function advance() {
       if (timer) { clearInterval(timer); timer = 0; }
+      if (autoT) { clearTimeout(autoT); autoT = 0; }
       if (bootT) { clearTimeout(bootT); bootT = 0; }
       var from = shown, to = (from + 1) % 3;
       if (reduce && reduce.matches) { holdAt(to); return; }
