@@ -503,3 +503,9 @@ body:not(.on-home) .reel > .panel{ padding-right:calc(var(--page-pad) + 34px) !i
 .meta{ right:200px !important; }
 @media (max-width:1179px){ .meta{ right:104px !important; } }
 @media (max-width:760px){ .meta{ right:20px !important; } }
+
+/* the rail sits clear of the viewport edge and its longest label wraps inside it */
+.rail{ right:24px !important; }
+.rail .rp{ max-width:120px !important; font-size:10px !important; }
+/* the panel seam: the top clearance stays, the bottom padding goes */
+.reel > .panel{ padding-bottom:8px !important; }
