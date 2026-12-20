@@ -100,7 +100,7 @@ var overflowN=0,W=0,H=0,DPR=1,g=null,stars=[],plants=[],animals=[],spots=[],dust
 var cvs=cv.getContext('2d');
 
 function measure(){
-  DPR=Math.min(2,window.devicePixelRatio||1);
+  DPR=Math.min(3,window.devicePixelRatio||1);
   W=window.innerWidth; H=window.innerHeight;
   cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
   cv.style.width=W+'px'; cv.style.height=H+'px';
