@@ -2,7 +2,7 @@
    One file, one place for every value. Components read from here and never
    re-type a colour, a size or a duration. Load this before any component. */
 
-@font-face{font-family:'Inter Tight';src:url('./InterTight-Variable.woff2') format('woff2');font-weight:100 900;font-display:block}@font-face{font-family:'Inter';src:url('./Inter-Variable.woff2') format('woff2');font-weight:100 900;font-display:block}@font-face{font-family:'JetBrains Mono';src:url('./JetBrainsMono-Variable.woff2') format('woff2');font-weight:100 800;font-display:block}:root{
+@font-face{font-family:'Unbounded';src:url('./Unbounded-Variable.woff2') format('woff2');font-weight:300 800;font-display:block}@font-face{font-family:'Inter';src:url('./Inter-Variable.woff2') format('woff2');font-weight:100 900;font-display:swap}@font-face{font-family:'JetBrains Mono';src:url('./JetBrainsMono-Variable.woff2') format('woff2');font-weight:100 800;font-display:swap}:root{
   /* ---------- ground ---------- */
   --base:#0B0C12;          /* the page. about 75% of any view */
   --raised:#111219;
@@ -30,7 +30,7 @@
   --split-b:#22D3EE;       /* glitch copy, cyan */
 
   /* ---------- type ---------- */
-  --font-display:'Inter Tight',system-ui,sans-serif;
+  --font-display:'Unbounded','Inter',system-ui,sans-serif;
   --font-text:'Inter',system-ui,sans-serif;
   --font-mono:'JetBrains Mono',ui-monospace,monospace;
 
