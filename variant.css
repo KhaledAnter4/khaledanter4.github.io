@@ -195,3 +195,69 @@ html[data-variant="3"]{ --base:#05060A; }
   [data-variant="3"] body.page-home .heroL{ transform:translateY(-12px); }
   [data-variant="3"] body.page-home .meta{ transform:none; }
 }
+
+/* ---- short windows: the closing band has a fixed height, so on a laptop the
+   hero copy lifts by the height it is short of, and clears the footer ---- */
+@media (min-width:761px) and (max-height:900px){
+  [data-variant="3"] body.page-home .hero{ overflow:visible; }
+  [data-variant="3"] body.page-home .heroL{
+    transform:translateY(calc(-26px - (900px - 100vh) * .5));
+  }
+}
+
+/* ---- round two: the reference language ----
+   the nav is a rectangle with one cell per page, the clock and the table sit at
+   the far right, the hero is bracketed, the dust is denser, and the ground band
+   is shorter and lighter so the type owns the screen */
+
+[data-variant="3"] .navbar{
+  left:auto; right:var(--page-pad); top:15px; transform:none;
+  gap:0; padding:0; border-radius:0;
+  border:1px solid rgba(255,255,255,.15);
+  background:rgba(9,11,15,.55); box-shadow:none;
+}
+[data-variant="3"] .navbar .nbi{
+  border-radius:0; padding:9px 20px; border-left:1px solid rgba(255,255,255,.15);
+  color:rgba(210,224,240,.60); font-size:10px; letter-spacing:.22em;
+}
+[data-variant="3"] .navbar .nbi:first-child{ border-left:0; }
+[data-variant="3"] .navbar .nbi .n{ display:none; }
+[data-variant="3"] .navbar .nbi:hover{ background:rgba(255,255,255,.05); color:#EAF2FA; }
+[data-variant="3"] .navbar .nbi.on{ background:rgba(255,255,255,.09); color:#F4F8FC; }
+
+/* the clock sits above the table, at the far right edge */
+[data-variant="3"] .meta .row--clock{ justify-content:flex-end; gap:8px; padding:0 0 20px; border-top:0; }
+[data-variant="3"] .meta .row--clock b{ font-weight:400; color:rgba(226,238,250,.9); }
+[data-variant="3"] .meta .row--clock .tz{ opacity:.45; }
+
+/* bracket marks around the copy, the way the reference frames its type */
+[data-variant="3"] body.page-home .heroL{ position:relative; }
+[data-variant="3"] body.page-home .heroL::before{
+  content:''; position:absolute; inset:-16px -26px -14px -26px; pointer-events:none; z-index:0;
+  background:
+    linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,.24)) left top/1px 18px no-repeat,
+    linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,.24)) left top/18px 1px no-repeat,
+    linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,.24)) right top/1px 18px no-repeat,
+    linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,.24)) right top/18px 1px no-repeat,
+    linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,.24)) left bottom/1px 18px no-repeat,
+    linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,.24)) left bottom/18px 1px no-repeat,
+    linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,.24)) right bottom/1px 18px no-repeat,
+    linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,.24)) right bottom/18px 1px no-repeat;
+}
+
+/* the facts table keeps the reference's little green lamp on every label */
+[data-variant="3"] .meta .k::before{ background:var(--accent); box-shadow:0 0 6px rgba(79,227,164,.55); }
+
+/* a shorter, lighter ground band: the planting is a low hedge, not a fence */
+:root{ --band:112px; }
+@media (max-width:760px){ :root{ --band:96px; } }
+/* the brackets need room the phone does not have */
+@media (max-width:760px){ [data-variant="3"] body.page-home .heroL::before{ display:none; } }
+/* the connector is out of sight: hidden rather than deleted, because the hero's
+   columns are laid out around it and taking the element out moved the facts
+   table off the right edge */
+[data-variant="3"] body.page-home .conn{ visibility:hidden; }
+
+/* the section tick cluster reads as stray marks under a subtitle, and the rail
+   already carries the page's position, so it comes off the body entirely */
+[data-variant="3"] .tick,[data-variant="3"] .ticklab{ display:none; }

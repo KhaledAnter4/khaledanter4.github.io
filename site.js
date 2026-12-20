@@ -91,28 +91,38 @@
        pixel per device pixel, so it is sharp at any pixel ratio and never
        gets scaled up into a blur. */
     var CW = 16, CH = 24, DPR = Math.max(1, Math.min(window.devicePixelRatio || 1, 3));
-    var S = 24 / 19;
-    var POLY = [[0.6, 0], [0.6, 16.2], [4.3, 12.4], [6.7, 18.2], [8.9, 17.3], [6.4, 11.4], [11.2, 11.4]]
-      .map(function (q) { return [q[0] * S, q[1] * S]; });
+    /* the pointer from the game: a hard pixel arrow, one black edge, no curve */
+    var SPRITE = [
+      'B...............',
+      'BB..............',
+      'BWB.............',
+      'BWWB............',
+      'BWWWB...........',
+      'BWWWWB..........',
+      'BWWWWWB.........',
+      'BWWWWWWB........',
+      'BWWWWWWWB.......',
+      'BWWWWWWWWB......',
+      'BWWWWWWWWWB.....',
+      'BWWWWWWB........',
+      'BWWWWBB.........',
+      'BWWBWWB.........',
+      'BWB.BWWB........',
+      'BB..BWWB........',
+      'B....BWWB.......',
+      '.....BWWB.......',
+      '......BWWB......',
+      '......BWWB......',
+      '.......BB.......'
+    ];
     var grid = [], x, y;
-    function inside(px, py) {
-      var c = false, i, j, xi, yi, xj, yj;
-      for (i = 0, j = POLY.length - 1; i < POLY.length; j = i++) {
-        xi = POLY[i][0]; yi = POLY[i][1]; xj = POLY[j][0]; yj = POLY[j][1];
-        if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi)) c = !c;
+    for (y = 0; y < CH; y++) {
+      grid[y] = [];
+      var row = SPRITE[y] || '';
+      for (x = 0; x < CW; x++) {
+        var ch = row.charAt(x) || '.';
+        grid[y][x] = ch === 'B' ? 'O' : (ch === 'W' ? 'W' : '.');
       }
-      return c;
-    }
-    for (y = 0; y < CH; y++) { grid[y] = []; for (x = 0; x < CW; x++) grid[y][x] = inside(x + 0.5, y + 0.5) ? 'W' : '.'; }
-    for (y = 0; y < CH; y++) for (x = 0; x < CW; x++) {
-      if (grid[y][x] !== '.') continue;
-      var near = false;
-      for (var dy = -1; dy <= 1 && !near; dy++) for (var dx = -1; dx <= 1; dx++) {
-        var ny = y + dy, nx = x + dx;
-        if (ny < 0 || nx < 0 || ny >= CH || nx >= CW) continue;
-        if (grid[ny][nx] === 'W') { near = true; break; }
-      }
-      if (near) grid[y][x] = 'O';
     }
 
     var cv = el.querySelector('.arw'), cx2 = cv.getContext('2d');

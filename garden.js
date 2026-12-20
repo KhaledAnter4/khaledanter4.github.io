@@ -114,7 +114,7 @@ function bands(){
   var navH=parseFloat(cs.getPropertyValue('--nav-h'))||88;
   var skyTop=Math.max(46,navH-30);
   var skyBottom=Math.min(H*0.36, skyTop+Math.max(96,H*0.22));
-  return {band:B,groundY:H-6,skyTop:skyTop,skyBottom:skyBottom,maxH:Math.max(34,B-58)};
+  return {band:B,groundY:H-6,skyTop:skyTop,skyBottom:skyBottom,maxH:Math.max(96,Math.round(B*1.6))};
 }
 
 function textRects(){
@@ -182,7 +182,7 @@ function build(){
       /* flat 2D: one row, one baseline, one scale. no depth rows, no back row. */
       p.z=1; p.s=1;
       p.x=pad+span*slot+(b-0.5)*(span/Math.max(10,shown*1.6));
-      p.hgt=Math.min(B.maxH,(54+54*c));
+      p.hgt=Math.min(B.maxH,(78+96*c));
       p.tint=Math.floor(h('gr'+c)*3);
     }else{
       p.x=pad+span*slot+(b-0.5)*(span/Math.max(8,shown*1.7));
@@ -225,7 +225,7 @@ function build(){
       if(!blocked(R2,sx1,sy1,12)){ stars.push({x:sx1,y:sy1,r:0.7+1.3*dd,ph:dd*6.28,e:e2,pi:0}); done=true; }
     }
   }
-  var na=V===3?1:(V===2?3:2);
+  var na=V===3?0:(V===2?3:2);
   for(var m=0;m<na;m++){
     var dz=h('a'+m), ds=h('b'+m);
     var ax=pad+span*(0.1+0.8*dz);
@@ -244,7 +244,7 @@ function build(){
      spread in loose clusters rather than a grid */
   dust=[];
   if(V===3){
-    var ND=Math.round(Math.min(130,(W*H)/13500)), NCL=5, cc=[];
+    var ND=Math.round(Math.min(58,(W*H)/26000)), NCL=4, cc=[];
     for(var ci=0;ci<NCL;ci++) cc.push([W*h('dc'+ci), H*h('dy'+ci)]);
     var PAL=['255,255,255','255,255,255','255,255,255','255,255,255','214,236,255','255,226,180','170,210,255','150,240,205','255,170,200'];
     for(var di=0;di<ND;di++){
@@ -257,11 +257,13 @@ function build(){
       var tries=0;
       while(blocked(R2,dxp,dyp,16)&&tries<4){ dxp=(dxp+W*0.37)%W; dyp=(dyp+H*0.29)%H; tries++; }
       if(blocked(R2,dxp,dyp,16)) continue;
-      var kind=h3<0.60?0:(h3<0.90?1:2);
+      /* patchy focus: a slow field decides which patches are out of focus */
+      var zone=Math.sin(dxp*0.0019+2.1)*Math.cos(dyp*0.0015+0.7)+0.35*Math.sin((dxp+dyp)*0.0007);
+      var kind=zone>0.12?0:(h3<0.5?1:2);
       dust.push({
         x:dxp, y:dyp,
-        r:kind===0?(0.6+1.5*h4):(kind===1?(1.5+2.2*h4):(3.2+5.0*h4)),
-        a:kind===0?(0.32+0.55*h4):(kind===1?(0.13+0.26*h4):(0.055+0.10*h4)),
+        r:kind===0?(0.6+1.3*h4):(kind===1?(1.6+2.6*h4):(5.0+9.0*h4)),
+        a:kind===0?(0.30+0.50*h4):(kind===1?(0.10+0.20*h4):(0.035+0.065*h4)),
         c:PAL[Math.floor(h('dc3'+di)*PAL.length)],
         soft:kind>0, ph:h3*6.28
       });
@@ -272,9 +274,9 @@ function build(){
      when the wall is nearly empty, so the page never looks broken. */
   ground=[];
   if(V===3){
-    var NG=Math.max(8,Math.round(W/150));
+    var NG=Math.max(8,Math.round(W/190));
     for(var gi=0;gi<NG;gi++){
-      var gx=pad+span*((gi+0.35+h('gx'+gi)*0.3)/NG), gh=16+26*h('gh'+gi);
+      var gx=pad+span*((gi+0.35+h('gx'+gi)*0.3)/NG), gh=8+12*h('gh'+gi);
       if(blocked(ctrlRects,gx,B.groundY-6,26)) continue;
       ground.push({x:gx,h:gh,s:0.8+0.5*h('gs'+gi),tone:h('gt'+gi)});
     }
@@ -464,6 +466,72 @@ function plant(p,t){
   cvs.fillStyle=rg; cvs.beginPath(); cvs.arc(x,y,24*s,0,6.28318); cvs.fill();
 }
 
+
+/* the planting, block built: square chunks on a grid, stepped silhouettes,
+   no curves anywhere. same palette, same cursor response as the rest. */
+function blk(px,py,w,h,u,color,alpha){
+  if(w<=0||h<=0) return;
+  cvs.globalAlpha=alpha; cvs.fillStyle=color;
+  cvs.fillRect(Math.round(px/u)*u, Math.round(py/u)*u, Math.max(u,Math.round(w/u)*u), Math.max(u,Math.round(h/u)*u));
+  cvs.globalAlpha=1;
+}
+
+function blockPlant(p,t){
+  var s=p.s, u=Math.max(3,Math.round(4*s));
+  var x=Math.round(p.x/u)*u, y=Math.round(p.y/u)*u;
+  var H=Math.max(u*4, Math.round(p.hgt/u)*u);
+  var near=mouse.on?Math.max(0,1-Math.hypot(mouse.x-x,mouse.y-(y-H*0.4))/LIGHT.glow):0;
+  near=near*near*(3-2*near);
+  var lit=0.16+2.1*near;
+  var A=Math.min(1,0.42+0.58*lit);
+  if(near>0.02){
+    var pool=cvs.createRadialGradient(x,y,0,x,y,(30+near*LIGHT.glow*0.85)*s);
+    pool.addColorStop(0,'rgba(198,226,255,'+(0.10*near*LIGHT.pool)+')');
+    pool.addColorStop(1,'rgba(150,190,240,0)');
+    cvs.fillStyle=pool; cvs.beginPath(); cvs.arc(x,y,(30+near*LIGHT.glow*0.85)*s,0,6.28318); cvs.fill();
+  }
+  var GT=[['#2A6B38','#3F8A4C','#63B26C'],['#235C31','#357B43','#54A05F'],['#2E7540','#4A9A57','#74C07B']][p.tint||0];
+
+  if(p.kind===0){
+    /* a conifer: a one-block trunk, then a stepped canopy, widest at the foot */
+    var th=Math.round(H*0.46/u)*u;
+    blk(x-u/2,y-th,u,th,u,C.trunk,A);
+    blk(x-u/2,y-th,u,th*0.5,u,C.trunkLit,A*0.45);
+    var rows=4, baseW=Math.round(H*0.46/u)*u;
+    for(var r=0;r<rows;r++){
+      var w=Math.round(baseW*(1-r*0.20)/u)*u;
+      var ry=y-th-r*Math.round(H*0.115/u)*u;
+      var tone=r===0?GT[0]:(r<3?GT[1]:GT[2]);
+      blk(x-w/2,ry-u,w,u,u,tone,A);
+      blk(x-w/2-u,ry-u,u,u,u,tone,A*0.8);
+      blk(x+w/2,ry-u,u,u,u,tone,A*0.8);
+      if(r<rows-1) blk(x-w/2+u,ry-2*u,w-2*u,u,u,tone,A*0.92);
+    }
+    blk(x-u/2,y-th-rows*Math.round(H*0.115/u)*u-u,u,u,u,GT[2],A*0.9);
+  } else if(p.kind===1){
+    /* a flower: one-block stem, two leaf blocks, a stepped bloom */
+    var sh=Math.round(H*0.60/u)*u;
+    blk(x-u/2,y-sh,u,sh,u,C.stem,A);
+    blk(x-u*1.5,y-Math.round(sh*0.55/u)*u,u,u,u,C.leaf,A*0.9);
+    blk(x+u*0.5,y-Math.round(sh*0.72/u)*u,u,u,u,C.leafLit,A*0.85);
+    var isW=p.tone===1;
+    var bDark=isW?C.whiteDark:C.redDark, bMid=isW?C.white:C.red, bLit=isW?C.whiteLit:C.redLit;
+    var bw=u*3, bh=u*2, top=y-sh-bh;
+    blk(x-bw/2,top,bw,bh,u,bDark,A*0.96);
+    blk(x-bw/2+u,top,bw-2*u,u,u,bMid,A);
+    blk(x-bw/2+u,top+u,u,u,u,C.centre,A);
+    blk(x-bw/2,top,u,u,u,bLit,A*0.85);
+  } else {
+    /* a shrub: three stepped tufts, two blocks wide */
+    for(var b=0;b<3;b++){
+      var bh=Math.max(u,Math.round(H*(0.16+0.12*h('g'+b+p.x))/u)*u);
+      var bx=x+(b-1)*u*2;
+      blk(bx,y-bh,u*2,bh,u,b===1?C.leafDeep:C.leafDeepest,A*0.9);
+      blk(bx+u,y-bh-u,u,u,u,C.leaf,A*0.75);
+    }
+  }
+}
+
 /* one brown bear, drawn with the same curve language as the planting:
    soft quadratic sides, one lit edge, no hard corners. It walks the ground band. */
 function animal(a,t,groundY,scale){
@@ -537,6 +605,21 @@ function animal(a,t,groundY,scale){
   cvs.fillStyle=sg; cvs.beginPath(); cvs.arc(x,y-2,28*s,0,6.28318); cvs.fill();
 }
 
+
+/* one soft sprite per colour, built once: a radial gradient per mote per frame
+   was the most expensive thing on the page */
+var SPRI={};
+function spriteFor(c){
+  if(SPRI[c]) return SPRI[c];
+  var s=document.createElement('canvas'); s.width=s.height=64;
+  var x2=s.getContext('2d'), gr=x2.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0,'rgba('+c+',1)');
+  gr.addColorStop(0.45,'rgba('+c+',0.35)');
+  gr.addColorStop(1,'rgba('+c+',0)');
+  x2.fillStyle=gr; x2.fillRect(0,0,64,64);
+  SPRI[c]=s; return s;
+}
+
 function draw(t){
   var B=bands();
   cvs.clearRect(0,0,W,H);
@@ -566,11 +649,10 @@ function draw(t){
   for(var du=0;du<dust.length;du++){
     var d0=dust[du], tw0=0.72+0.28*Math.sin(t*0.0011+d0.ph);
     if(d0.soft){
-      var dg=cvs.createRadialGradient(d0.x,d0.y,0,d0.x,d0.y,d0.r*3.4);
-      dg.addColorStop(0,'rgba('+d0.c+','+(d0.a*tw0).toFixed(3)+')');
-      dg.addColorStop(0.45,'rgba('+d0.c+','+(d0.a*tw0*0.35).toFixed(3)+')');
-      dg.addColorStop(1,'rgba('+d0.c+',0)');
-      cvs.fillStyle=dg; cvs.beginPath(); cvs.arc(d0.x,d0.y,d0.r*3.4,0,6.28318); cvs.fill();
+      var sp0=spriteFor(d0.c), R0=d0.r*4.2;
+      cvs.globalAlpha=Math.min(1,d0.a*tw0);
+      cvs.drawImage(sp0,d0.x-R0,d0.y-R0,R0*2,R0*2);
+      cvs.globalAlpha=1;
     } else {
       cvs.fillStyle='rgba('+d0.c+','+(d0.a*tw0).toFixed(3)+')';
       cvs.beginPath(); cvs.arc(d0.x,d0.y,d0.r,0,6.28318); cvs.fill();
@@ -614,13 +696,21 @@ function draw(t){
   cvs.globalCompositeOperation='source-over';
 
   /* ground cover, behind everything */
+  /* the hedge, block built: square chunks on a grid, no curves */
   for(var gg2=0;gg2<ground.length;gg2++){
-    var gt=ground[gg2], gs=gt.s;
+    var gt=ground[gg2], gs=gt.s, u=Math.max(3,Math.round(4*gs)), gh=gt.h*gs;
     for(var gb=0;gb<3;gb++){
-      tier(gt.x+(gb-1)*3.2*gs,B.groundY,gt.h*0.13*gs,gt.h*(0.75+0.35*((gb+gt.tone)%1))*gs,
-        -0.30+(gb-1)*0.22,gb===1?C.leafDeep:C.leafDeepest,0.44,0);
+      var bh=gh*(0.5+0.5*((gb+gt.tone)%1)), rows=Math.max(1,Math.round(bh/u));
+      var bx=Math.round((gt.x+(gb-1)*u*1.6)/u)*u;
+      for(var r2=0;r2<rows;r2++){
+        cvs.globalAlpha=r2===rows-1?0.40:0.32;
+        cvs.fillStyle=gb===1?C.leafDeep:C.leafDeepest;
+        var wide=(r2<rows-1)?u*2:u;
+        cvs.fillRect(bx, Math.round((B.groundY-r2*u)/u)*u-u, wide, u);
+      }
     }
   }
+  cvs.globalAlpha=1;
 
   /* animals behind the near plants, in front of the far ones */
   for(var a2=0;a2<animals.length;a2++){
@@ -630,7 +720,7 @@ function draw(t){
   }
   /* plants, far to near */
   var order=plants.slice().sort(function(a,b){return (a.z||1)-(b.z||1);});
-  for(var k2=0;k2<order.length;k2++) plant(order[k2],t);
+  for(var k2=0;k2<order.length;k2++){ if(V===3) blockPlant(order[k2],t); else plant(order[k2],t); }
 }
 
 function step(){
@@ -663,6 +753,10 @@ function step(){
     else if(sp>0) a.x+=a.dir*sp*0.35;
     if(a.x>W-40){a.dir=-1;} if(a.x<40){a.dir=1;}
   }
+  /* the field is ambient: 30fps is invisible on dust, and it halves the work.
+     hover and selection still draw every frame. */
+  if(hover<0&&sel<0&&now-(step._last||0)<32){ if(!reduce&&!document.hidden) requestAnimationFrame(step); return; }
+  step._last=now;
   draw(now);
   if(!reduce&&!document.hidden) requestAnimationFrame(step);
 }
