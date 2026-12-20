@@ -493,29 +493,44 @@ function blockPlant(p,t){
     /* a rose: a bloom built from stacked block rows, the way the rose emoji
        reads. Dark at the rim and the base, lit across the top, one deep fold
        down the middle, and a thin stem about one and a half times the bloom. */
-    var bh=Math.max(u*6, Math.round((H*0.30)/u)*u);
+    var bh=Math.max(u*6, Math.round((H*0.24)/u)*u);
     var sh=Math.round((bh*1.5)/u)*u;
     blk(x-u/2,y-sh,u,sh,u,C.stem,A);
-    blk(x-u*1.5,y-Math.round(sh*0.44/u)*u,u,u,u,C.leaf,A*0.9);
-    blk(x+u*0.5,y-Math.round(sh*0.66/u)*u,u,u,u,C.leafLit,A*0.85);
+    blk(x-u*1.5,y-Math.round(sh*0.56/u)*u,u,u,u,C.leaf,A*0.9);
+    blk(x+u*0.5,y-Math.round(sh*0.74/u)*u,u,u,u,C.leafLit,A*0.85);
     var isW=p.tone===1;
-    var bDk=isW?'#8E8880':C.redDark,
-        bMd=isW?C.whiteDark:C.red,
+    var bDk=isW?'#B8AC9C':C.redDark,
+        bMd=isW?C.white:C.red,
         bLt=isW?C.whiteLit:C.redLit,
         bHi=isW?'#FFFFFF':'#E24B58',
-        bFd=isW?'#6F6A64':C.centre;
-    var rows=Math.max(6,Math.round(bh/u)), rtop=y-sh-bh, cx=x-u/2;
+        bFd=isW?'#9A8D7C':C.centre;
+    /* the petals carry more of their own light than the foliage, so the cream
+       bloom still reads as a bloom and not as a grey blob at rest */
+    var PA=Math.min(1,A*1.3);
+    /* the bloom is a rosette: as wide as it is tall, a stepped round silhouette,
+       dark round the rim, lit across the crown, a fold down the middle. */
+    var rows=Math.max(7,Math.round(bh/u)), rtop=y-sh-bh, cx=x-u/2;
+    var prof=[[0,2],[0.10,4],[0.26,6],[0.42,7],[0.60,7],[0.74,6],[0.88,4],[1,3]];
+    function hwAt(f){
+      for(var k=1;k<prof.length;k++){
+        if(f<=prof[k][0]){
+          var f0=prof[k-1][0],f1=prof[k][0],v0=prof[k-1][1],v1=prof[k][1];
+          var t2=(f-f0)/Math.max(0.0001,f1-f0);
+          return Math.max(2,Math.round(v0+(v1-v0)*t2));
+        }
+      }
+      return 3;
+    }
     for(var r=0;r<rows;r++){
-      var f=rows>1?r/(rows-1):0;
-      var hw=f<0.30?Math.round(2.0+2.0*(f/0.30)):(f<0.74?4:Math.round(4-2.6*((f-0.74)/0.26)));
-      hw=Math.max(2,Math.min(4,hw));
+      var f=rows>1?r/(rows-1):0, hw=hwAt(f);
       for(var i=-hw;i<=hw;i++){
-        var tone;
-        if(f>0.86||Math.abs(i)===hw) tone=bDk;
-        else if(f<0.34) tone=(i===0?bHi:bLt);
-        else if(f<0.62) tone=(i===0?bFd:(Math.abs(i)===1?bLt:bMd));
-        else tone=(i===0?bFd:bMd);
-        blk(cx+i*u,rtop+r*u,u,u,u,tone,A*(f>0.86?0.96:1));
+        var ax=Math.abs(i)/Math.max(1,hw), tone;
+        if(f>=0.92||ax>0.86) tone=bDk;
+        else if(f<0.26) tone=(ax<0.34?bHi:bLt);
+        else if(f<0.55) tone=(i===0?bFd:(ax<0.62?bLt:bMd));
+        else if(f<0.80) tone=(i===0?bFd:bMd);
+        else tone=(ax<0.42?bMd:bDk);
+        blk(cx+i*u,rtop+r*u,u,u,u,tone,PA*(f>=0.92?0.96:1));
       }
     }
     /* a shrub: three stepped tufts, two blocks wide */
