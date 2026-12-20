@@ -10,7 +10,7 @@
   box-shadow:0 24px 70px rgba(0,0,0,.72); }.gl-form.on{ display:grid; }.gl-fhead{ display:flex; align-items:center; justify-content:space-between; font-family:var(--font-mono);
   font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:rgba(220,234,248,.8); }.gl-x{ background:none; border:0; color:rgba(200,220,240,.6); font-family:var(--font-mono); font-size:10px;
   letter-spacing:.16em; text-transform:uppercase; cursor:pointer; padding:2px 0; }.gl-x:hover{ color:#EAF2FF; }.gl-f{ display:grid; gap:6px; }.gl-f span{ font-family:var(--font-mono); font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:rgba(190,210,230,.75); }.gl-f em{ font-style:normal; opacity:.6; }.gl-f input{ background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.30); color:#F2F6FA;
-  font-family:var(--font-text,inherit); font-size:14px; padding:9px 11px; width:100%; box-sizing:border-box; }.gl-f input::placeholder{ color:rgba(190,205,220,.45); }.gl-f input:focus{ outline:none; border-color:rgba(79,227,164,.75); }.gl-priv{ margin:0; font-size:11.5px; line-height:1.5; color:rgba(180,198,216,.7); }.gl-frow{ display:flex; align-items:center; gap:12px; }.gl-send{ background:rgba(79,227,164,.14); border:1px solid rgba(79,227,164,.55); color:#DFF9EC;
+  font-family:var(--font-text,inherit); font-size:14px; padding:9px 11px; width:100%; box-sizing:border-box; }.gl-f input::placeholder{ color:rgba(190,205,220,.45); }.gl-f input:focus{ outline:none; border-color:color-mix(in srgb, var(--accent) 75%, transparent); }.gl-priv{ margin:0; font-size:11.5px; line-height:1.5; color:rgba(180,198,216,.7); }.gl-frow{ display:flex; align-items:center; gap:12px; }.gl-send{ background:rgba(79,227,164,.14); border:1px solid rgba(79,227,164,.55); color:#DFF9EC;
   font-family:var(--font-mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase; padding:9px 16px; cursor:pointer; }.gl-send:hover{ background:rgba(79,227,164,.22); }.gl-say{ font-size:11.5px; color:rgba(200,220,238,.85); }.gl-say.bad{ color:#FFB4B8; }.gl-pop{ position:fixed; z-index:8; width:290px; padding:14px 16px 12px; pointer-events:auto;
   background:rgba(8,10,14,.94); border:1px solid rgba(190,220,255,.18);
   -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); }.gl-pop[hidden]{ display:none; }.gl-pop .gl-x{ position:absolute; right:10px; top:10px; }.gl-pn{ display:block; font-size:13px; letter-spacing:.02em; color:#F2F6FA; }.gl-pw{ display:block; margin-top:2px; font-family:var(--font-mono); font-size:10px; letter-spacing:.16em;
@@ -37,8 +37,8 @@
 @media (max-width:760px){:root{ --band:150px; }.panel{ padding-bottom:calc(var(--band) + 8px) !important; }}/* ---- the empty space, one use per variant ---- */
 .gl-side,.gl-live,.gl-index{ display:none; }.gl-k{ display:block; font-family:var(--font-mono); font-size:10px; letter-spacing:.2em; text-transform:uppercase;
   color:rgba(170,192,214,.72); }.gl-side p{ margin:6px 0 0; }.gl-side .gl-v{ font-size:16px; line-height:1.45; color:rgba(226,236,246,.9); max-width:24ch; }.gl-side .gl-m{ font-family:var(--font-mono); font-size:11px; letter-spacing:.08em; color:rgba(180,200,220,.7); }.gl-side a,.gl-index a{ display:inline-block; margin-top:14px; font-family:var(--font-mono); font-size:10px;
-  letter-spacing:.2em; text-transform:uppercase; color:rgba(79,227,164,.9); text-decoration:none;
-  border-bottom:1px solid rgba(79,227,164,.35); padding-bottom:2px; pointer-events:auto; }.gl-side a:hover,.gl-index a:hover{ color:#DFF9EC; border-bottom-color:rgba(79,227,164,.9); }.gl-index ol{ list-style:none; margin:10px 0 0; padding:0; }.gl-index li{ display:flex; gap:14px; align-items:baseline; padding:4px 0; border-top:1px solid rgba(255,255,255,.07);
+  letter-spacing:.2em; text-transform:uppercase; color:color-mix(in srgb, var(--accent) 90%, transparent); text-decoration:none;
+  border-bottom:1px solid rgba(79,227,164,.35); padding-bottom:2px; pointer-events:auto; }.gl-side a:hover,.gl-index a:hover{ color:#DFF9EC; border-bottom-color:color-mix(in srgb, var(--accent) 90%, transparent); }.gl-index ol{ list-style:none; margin:10px 0 0; padding:0; }.gl-index li{ display:flex; gap:14px; align-items:baseline; padding:4px 0; border-top:1px solid rgba(255,255,255,.07);
   font-size:14px; color:rgba(226,236,246,.9); }.gl-index li b{ font-family:var(--font-mono); font-size:10px; font-weight:400; letter-spacing:.14em; color:rgba(170,192,214,.6); }.gl-live{ margin:0; font-family:var(--font-mono); font-size:10px; letter-spacing:.18em; text-transform:uppercase;
   color:rgba(170,192,214,.72); text-align:right; }.gl-live b{ font-weight:400; color:rgba(226,236,246,.92); letter-spacing:.1em; }.gl-live .gl-k{ display:inline; margin-right:10px; }[data-variant="1"] .gl-side{ display:block; position:fixed; right:var(--page-pad); top:152px; width:262px; z-index:3; }[data-variant="2"] .gl-live{ display:block; position:fixed; right:var(--page-pad); bottom:calc(var(--band) - 26px); z-index:3; }[data-variant="3"] .gl-index{ display:block; position:fixed; right:var(--page-pad); top:120px; width:250px; z-index:3; }[data-variant="2"] .gl.is-empty .gl-empty{ display:none; }
 @media (max-width:1180px){[data-variant="1"] .gl-side,[data-variant="3"] .gl-index{ width:220px; top:118px; }}
@@ -462,3 +462,121 @@ body:not(.on-home) .reel > .panel{ padding-right:calc(var(--page-pad) + 34px) !i
   background:rgba(10,12,14,.42);
   -webkit-backdrop-filter:blur(18px) saturate(1.15); backdrop-filter:blur(18px) saturate(1.15); }
 @media (max-width:760px){ .foot{ left:12px; right:12px; bottom:10px; padding:8px 10px !important; } }
+
+/* ---- rail clearance, footer box, panel seams, one navigation ---- */
+.secindex{ display:none !important; }
+
+/* panels clear the rail and stop double-padding the seam between two panels */
+.reel > .panel{ padding-top:74px !important; padding-bottom:40px !important; padding-right:200px !important; }
+@media (max-width:1179px){ .reel > .panel{ padding-right:104px !important; } }
+@media (max-width:760px){ .reel > .panel{ padding-right:20px !important; padding-top:62px !important; padding-bottom:34px !important; } }
+
+/* the rail: a narrow strip on the right edge, labels right-aligned, never over content */
+.rail{ position:fixed !important; right:14px !important; top:50% !important; transform:translateY(-50%) !important;
+  display:flex !important; flex-direction:column !important; align-items:flex-end !important; gap:0 !important;
+  width:auto !important; max-width:170px; z-index:6 !important; }
+.rail b{ display:none !important; }
+.rail .rg{ display:block; padding:10px 0 3px; font-size:9px; letter-spacing:.16em; text-align:right; white-space:nowrap; }
+.rail .rp{ display:block; padding:4px 0; max-width:158px; font-size:10.5px; line-height:1.3; text-align:right;
+  white-space:normal; border:0 !important; }
+@media (max-width:1179px){ .rail .rp{ display:none !important; } }
+@media (max-width:760px){ .rail{ display:none !important; } }
+
+/* the footer line keeps its own rectangle, and what passes behind it blurs */
+.foot{ position:fixed !important; top:auto !important; left:20px !important; right:20px !important; bottom:14px !important;
+  height:44px !important; min-height:44px !important; max-height:44px !important; padding:0 14px !important;
+  display:flex !important; align-items:center !important; border:1px solid rgba(255,255,255,.12) !important; border-radius:3px;
+  background:rgba(9,11,13,.55) !important; z-index:3 !important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.15); backdrop-filter:blur(16px) saturate(1.15); }
+.foot .in{ display:none !important; }
+.gl-empty{ position:fixed !important; left:20px !important; right:20px !important; width:auto !important; transform:none !important;
+  bottom:14px !important; height:44px !important; margin:0 !important; padding:0 14px !important;
+  display:flex !important; align-items:center !important; justify-content:center !important; z-index:6 !important; }
+@media (max-width:760px){
+  .foot{ left:12px !important; right:12px !important; bottom:10px !important;
+    height:52px !important; min-height:52px !important; max-height:52px !important; }
+  .gl-empty{ left:12px !important; right:12px !important; bottom:10px !important; height:52px !important;
+    font-size:9px !important; letter-spacing:.12em !important; line-height:1.35; text-align:center; }
+}
+
+/* the hero's absolute meta column sits inside the panel's rail clearance too */
+.meta{ right:200px !important; }
+@media (max-width:1179px){ .meta{ right:104px !important; } }
+@media (max-width:760px){ .meta{ right:20px !important; } }
+
+/* the rail sits clear of the viewport edge and its longest label wraps inside it */
+.rail{ right:40px !important; }
+.rail .rp{ max-width:120px !important; font-size:10px !important; }
+/* the panel seam: the top clearance stays, the bottom padding goes */
+.reel > .panel{ padding-bottom:22px !important; }
+
+/* the hero reads as one block: the connector stops being a 132px hole */
+.conn{ position:relative !important; margin:12px 0 0 !important; width:104px !important; height:22px !important;
+  border:0 !important; overflow:visible !important; visibility:visible !important; }
+.conn svg{ display:none !important; }
+.conn::before{ content:''; position:absolute; left:0; top:0; width:1px; height:22px;
+  background:color-mix(in srgb, var(--accent) 90%, transparent); box-shadow:0 0 10px color-mix(in srgb, var(--accent) 45%, transparent); }
+.conn::after{ content:''; position:absolute; left:0; bottom:0; width:104px; height:1px;
+  background:color-mix(in srgb, var(--accent) 90%, transparent); box-shadow:0 0 10px color-mix(in srgb, var(--accent) 45%, transparent); }
+.sub{ margin-top:18px !important; }
+
+/* the block never resizes with the role: the h1 keeps a reserved slot */
+.heroL{ position:relative !important; }
+#roles{ min-height:calc(var(--lh-hero) * 1.02); }
+
+/* the corner box hugs the block itself, an even margin on all four sides */
+.heroL::after{ content:''; position:absolute; inset:-16px; pointer-events:none; z-index:1;
+  background:
+    linear-gradient(color-mix(in srgb, var(--accent) 75%, transparent),color-mix(in srgb, var(--accent) 75%, transparent)) left top / 16px 1px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--accent) 75%, transparent),color-mix(in srgb, var(--accent) 75%, transparent)) left top / 1px 16px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--accent) 75%, transparent),color-mix(in srgb, var(--accent) 75%, transparent)) right top / 16px 1px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--accent) 75%, transparent),color-mix(in srgb, var(--accent) 75%, transparent)) right top / 1px 16px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--accent) 75%, transparent),color-mix(in srgb, var(--accent) 75%, transparent)) left bottom / 16px 1px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--accent) 75%, transparent),color-mix(in srgb, var(--accent) 75%, transparent)) left bottom / 1px 16px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--accent) 75%, transparent),color-mix(in srgb, var(--accent) 75%, transparent)) right bottom / 16px 1px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--accent) 75%, transparent),color-mix(in srgb, var(--accent) 75%, transparent)) right bottom / 1px 16px no-repeat;
+  filter:drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 45%, transparent)); }
+
+/* Testing is one section: four rectangles, no gap between them */
+.pgrid--four{ grid-template-columns:1fr 1fr !important; gap:0 !important; }
+.pgrid--four .pcard{ border-radius:0 !important; }
+.pgrid--four .pcard:nth-child(1){ border-right:0 !important; border-bottom:0 !important; }
+.pgrid--four .pcard:nth-child(2){ border-bottom:0 !important; }
+.pgrid--four .pcard:nth-child(3){ border-right:0 !important; }
+@media (max-width:760px){ .pgrid--four{ grid-template-columns:1fr !important; }
+  .pgrid--four .pcard{ border-right:0 !important; border-bottom:0 !important; }
+  .pgrid--four .pcard:last-child{ border-bottom:1px solid rgba(255,255,255,.10) !important; } }
+
+/* a tile ends where its own content ends */
+.sk{ height:auto !important; align-self:start !important; }
+.skills,.skills--tiles{ align-items:start !important; }
+
+/* deeper black, and the two chromatic accents placed rather than washed */
+.gl-wash{ background:
+  radial-gradient(420px 300px at 12% 82%, color-mix(in srgb, var(--split-b) 9%, transparent), transparent 70%),
+  radial-gradient(460px 320px at 88% 18%, color-mix(in srgb, var(--split-r) 7%, transparent), transparent 72%),
+  radial-gradient(1150px 760px at 85% 10%, rgba(26,26,26,.80), rgba(14,14,14,.42) 34%, rgba(8,8,8,.18) 62%, rgba(4,4,4,.04) 82%, transparent 96%) !important; }
+
+/* the last panel clears the fixed bar by real space, at every width */
+.reel > .panel:last-child{ padding-bottom:132px !important; }
+@media (max-width:760px){ .reel > .panel:last-child{ padding-bottom:124px !important; } }/* stretched tiles need 16px more room at the bottom of the skills panel */
+.panel--sec:has(.skills--tiles){ padding-bottom:calc(var(--nav-h) + 56px) !important; }
+@media (max-width:760px){ .panel--sec:has(.skills--tiles){ padding-bottom:calc(var(--nav-h-sm) + 56px) !important; } }
+/* skills: packed columns, each card ends at its own content, no row edges */
+.skills.skills--tiles{ display:block !important; column-count:2; column-gap:10px; }
+.skills.skills--tiles .sk{ break-inside:avoid; page-break-inside:avoid; margin:0 0 10px !important;
+  height:auto !important; align-self:auto !important; display:flex; flex-direction:column; }
+.skills.skills--tiles .sk:last-child{ margin-bottom:0 !important; }
+@media (max-width:900px){ .skills.skills--tiles{ column-count:1; } }
+
+/* the header hides what passes under it */
+.nav{ transition:background .18s ease, backdrop-filter .18s ease, -webkit-backdrop-filter .18s ease; }
+body.scrolled .nav{ background:rgba(6,6,6,.80) !important;
+  backdrop-filter:blur(16px) saturate(115%); -webkit-backdrop-filter:blur(16px) saturate(115%);
+  border-bottom:1px solid rgba(255,255,255,.08); }
+body.scrolled .nav *{ text-shadow:none !important; }
+
+/* the role slot: one clip box, both roles slide inside it */
+#roles{ position:relative !important; overflow:hidden;
+  padding-left:20px; margin-left:-20px; padding-right:20px; margin-right:-20px; }
+#roles .grp{ display:inline-block; }
