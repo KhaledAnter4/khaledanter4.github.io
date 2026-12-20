@@ -451,4 +451,45 @@
     });
   })();
 
+
+  /* ---------- one page: the nav marks the section you are in ---------- */
+  (function () {
+    var links = [].slice.call(document.querySelectorAll('.navbar .nbi'));
+    if (!links.length) return;
+    var secs = [['#top', document.getElementById('top')],
+                ['#about', document.getElementById('about')],
+                ['#projects', document.getElementById('projects')],
+                ['#contact', document.getElementById('contact')]].filter(function (p) { return p[1]; });
+    function mark(id) {
+      links.forEach(function (a) {
+        var on = a.getAttribute('href') === id;
+        a.classList.toggle('on', on);
+        if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      });
+    }
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          for (var i = 0; i < secs.length; i++) if (secs[i][1] === e.target) mark(secs[i][0]);
+        });
+      }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+      secs.forEach(function (p) { io.observe(p[1]); });
+    }
+    links.forEach(function (a) { a.addEventListener('click', function () { mark(a.getAttribute('href')); }); });
+  })();
+
+
+  /* the home panel owns the table and the clock; the rest carry the section index */
+  (function () {
+    var top = document.getElementById('top');
+    if (!top || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        document.body.classList.toggle('on-home', e.isIntersecting && e.intersectionRatio > 0.35);
+      });
+    }, { threshold: [0, 0.35, 0.7] });
+    io.observe(top);
+  })();
+
 })();

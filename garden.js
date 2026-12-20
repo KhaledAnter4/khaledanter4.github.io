@@ -232,7 +232,7 @@ function build(){
      spread in loose clusters rather than a grid */
   dust=[];
   if(V===3){
-    var ND=Math.round(Math.min(41,(W*H)/37000)), NCL=4, cc=[];
+    var ND=Math.round(Math.min(24,(W*H)/56000)), NCL=4, cc=[];
     for(var ci=0;ci<NCL;ci++) cc.push([W*h('dc'+ci), H*h('dy'+ci)]);
     var PAL=['233,233,233','205,205,205','255,255,255','176,176,176','226,226,226','150,150,150','196,196,196','136,136,136','170,170,170'];
     for(var di=0;di<ND;di++){
@@ -646,7 +646,7 @@ function draw(t){
   /* stars, additive */
   cvs.globalCompositeOperation='lighter';
   for(var si2=0;si2<spots.length;si2++){
-    var sp3=spots[si2], pu=0.80+0.20*Math.sin(t*0.00055+sp3.ph);
+    var sp3=spots[si2], pu=1;
     var gg=cvs.createRadialGradient(sp3.x,sp3.y,0,sp3.x,sp3.y,sp3.r);
     gg.addColorStop(0,'rgba('+sp3.c+','+(sp3.a*pu).toFixed(3)+')');
     gg.addColorStop(0.55,'rgba('+sp3.c+','+(sp3.a*pu*0.34).toFixed(3)+')');
@@ -659,7 +659,7 @@ function draw(t){
     }
   }
   for(var du=0;du<dust.length;du++){
-    var d0=dust[du], tw0=0.72+0.28*Math.sin(t*0.0011+d0.ph);
+    var d0=dust[du], tw0=1;
     if(d0.soft){
       /* no chromatic fringe in the field: on a soft mass it reads as colour, and
          the sky is black and white only */
