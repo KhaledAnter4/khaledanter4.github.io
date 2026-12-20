@@ -12,15 +12,19 @@
   /* ---------- nav ---------- */
   var nav = document.getElementById('nav');
   if (nav) {
-    var prog = document.querySelector('.navprogress');
-    var progFill = prog ? prog.querySelector('i') : null;
     var onScroll = function () {
       var y = window.scrollY || 0;
       var room = document.documentElement.scrollHeight - window.innerHeight;
       nav.classList.toggle('scrolled', y > 2);
-      if (prog) {
-        prog.classList.toggle('on', room > 24);
-        if (progFill && room > 0) progFill.style.transform = 'scaleX(' + Math.min(1, y / room).toFixed(4) + ')';
+      var lbl = document.getElementById('proglabel');
+      if (lbl) {
+        var ps = document.querySelectorAll('.reel > .panel'), cur = null;
+        for (var i = 0; i < ps.length; i++) { if (ps[i].offsetTop <= y + 4) cur = ps[i]; }
+        if (cur) {
+          var name = cur.getAttribute('data-label') || cur.id;
+          if (lbl.textContent !== name) lbl.textContent = name;
+        }
+        lbl.classList.toggle('on', room > 24);
       }
     };
     addEventListener('scroll', onScroll, { passive: true });

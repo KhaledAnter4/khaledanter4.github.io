@@ -27,9 +27,7 @@ html,body{margin:0;padding:0;background:var(--base);overflow-x:clip}body{color:v
   transition:background var(--dur-1) var(--ease),color var(--dur-1) var(--ease),
     opacity .24s var(--ease),transform .3s cubic-bezier(.22,1,.36,1);
   transition-delay:0s,0s,calc(var(--i,0) * 34ms),calc(var(--i,0) * 34ms)}/* the hairline across the very top: how far down you are */
-.navprogress{position:fixed;left:0;right:0;top:0;height:2px;z-index:41;pointer-events:none;opacity:0;
-  transition:opacity var(--dur-2) var(--ease)}.navprogress.on{opacity:1}.navprogress i{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(0);
-  background:linear-gradient(90deg,rgba(79,227,164,.85),rgba(107,164,255,.85))}.menubtn{display:none;align-items:center;gap:var(--s-2);background:none;border:0;padding:8px 0;cursor:pointer;
+.menubtn{display:none;align-items:center;gap:var(--s-2);background:none;border:0;padding:8px 0;cursor:pointer;
   font-family:var(--font-mono);font-weight:500;font-size:var(--type-label);letter-spacing:var(--track-nav);text-transform:uppercase;color:var(--ink)}.menubtn span{display:block;width:16px;height:var(--hairline);background:currentColor;position:relative}.menubtn span::after{content:'';position:absolute;left:0;top:var(--s-1);width:16px;height:var(--hairline);background:currentColor}.sheet{position:fixed;inset:0;z-index:var(--z-sheet);background:var(--base);display:flex;flex-direction:column;
   padding:88px 24px 40px;opacity:0;visibility:hidden;transform:translateY(-10px);
   transition:opacity .28s var(--ease),transform .28s var(--ease),visibility 0s linear .28s}.sheet.open{opacity:1;visibility:visible;transform:none;
