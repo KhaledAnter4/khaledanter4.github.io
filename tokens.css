@@ -29,6 +29,7 @@
   --accent:#4FE3A4;        /* 12.5:1 as text, and a fill */
   --accent-alt:#6BA4FF;    /* the same job, on days it is blue */
   --red:#E5484D;           /* the ER / RE fragments only */
+  --red-deep:#B3242C;      /* the ER / RE fragments, dark */
   --split-r:#FF2D46;       /* glitch copy, red */
   --split-b:#22D3EE;       /* glitch copy, cyan */
 

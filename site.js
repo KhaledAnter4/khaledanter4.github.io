@@ -87,8 +87,13 @@
     var fine = window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches;
     if (!fine || (reduce && reduce.matches)) { el.parentNode.removeChild(el); return; }
 
-    var CW = 12, CH = 19, K = 1.4;
-    var POLY = [[0.6, 0], [0.6, 16.2], [4.3, 12.4], [6.7, 18.2], [8.9, 17.3], [6.4, 11.4], [11.2, 11.4]];
+    /* the size the OS draws its own arrow: 16 x 24 CSS px. One sprite
+       pixel per device pixel, so it is sharp at any pixel ratio and never
+       gets scaled up into a blur. */
+    var CW = 16, CH = 24, DPR = Math.max(1, Math.min(window.devicePixelRatio || 1, 3));
+    var S = 24 / 19;
+    var POLY = [[0.6, 0], [0.6, 16.2], [4.3, 12.4], [6.7, 18.2], [8.9, 17.3], [6.4, 11.4], [11.2, 11.4]]
+      .map(function (q) { return [q[0] * S, q[1] * S]; });
     var grid = [], x, y;
     function inside(px, py) {
       var c = false, i, j, xi, yi, xj, yj;
@@ -111,19 +116,20 @@
     }
 
     var cv = el.querySelector('.arw'), cx2 = cv.getContext('2d');
-    cv.width = CW; cv.height = CH;
-    cv.style.width = (CW * K) + 'px';
-    cv.style.height = (CH * K) + 'px';
+    cv.width = CW * DPR; cv.height = CH * DPR;
+    cv.style.width = CW + 'px';
+    cv.style.height = CH + 'px';
+    cx2.imageSmoothingEnabled = false;
 
     var dark = true;
     function paint(isDark) {
       dark = isDark;
-      cx2.clearRect(0, 0, CW, CH);
+      cx2.clearRect(0, 0, CW * DPR, CH * DPR);
       for (var yy = 0; yy < CH; yy++) for (var xx = 0; xx < CW; xx++) {
         var c = grid[yy][xx];
         if (c === '.') continue;
         cx2.fillStyle = c === 'W' ? (isDark ? '#FFFFFF' : '#000000') : (isDark ? '#000000' : '#FFFFFF');
-        cx2.fillRect(xx, yy, 1, 1);
+        cx2.fillRect(xx * DPR, yy * DPR, DPR, DPR);
       }
     }
     paint(true);
