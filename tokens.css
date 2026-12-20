@@ -1,0 +1,164 @@
+/* Khaled Anter — identity tokens
+   One file, one place for every value. Components read from here and never
+   re-type a colour, a size or a duration. Load this before any component. */
+
+@font-face{font-family:'Inter Tight';src:url('./fonts/InterTight-Variable.ttf') format('truetype');font-weight:100 900;font-display:block}
+@font-face{font-family:'Inter';src:url('./fonts/Inter-Variable.ttf') format('truetype');font-weight:100 900;font-display:block}
+@font-face{font-family:'JetBrains Mono';src:url('./fonts/JetBrainsMono-Variable.ttf') format('truetype');font-weight:100 800;font-display:block}
+
+:root{
+  /* ---------- ground ---------- */
+  --base:#050506;          /* the page. about 75% of any view */
+  --raised:#0B0B0D;
+  --panel:#121215;
+
+  /* ---------- ink ---------- */
+  --ink:#EDEDEF;           /* 17.4:1 on base. type and marks */
+  --ink-2:#9A9AA1;         /* 7.3:1. secondary copy */
+  --ink-3:#787882;         /* 4.7:1. labels, metadata. the floor */
+  --ink-4:#6E6E76;         /* corner labels */
+  --ink-word:#C8C8CE;      /* the kick words above the headline */
+
+  /* ---------- hairlines ---------- */
+  --hair:rgba(255,255,255,.08);
+  --hair-strong:rgba(255,255,255,.14);
+  --hair-corner:rgba(255,255,255,.20);
+  --hair-line:rgba(255,255,255,.22);   /* the connector */
+
+  /* ---------- signal ---------- */
+  --accent:#4FE3A4;        /* 12.5:1 as text, and a fill */
+  --accent-alt:#6BA4FF;    /* the same job, on days it is blue */
+  --red:#E5484D;           /* the ER / RE fragments only */
+  --split-r:#FF2D46;       /* glitch copy, red */
+  --split-b:#22D3EE;       /* glitch copy, cyan */
+
+  /* ---------- type ---------- */
+  --font-display:'Inter Tight',system-ui,sans-serif;
+  --font-text:'Inter',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,monospace;
+
+  --type-hero:96px;
+  --lh-hero:150px;
+  --type-kick:13px;
+  --lh-kick:18px;
+  --type-lede:34px;
+  --type-name:31px;
+  --type-lead:16.5px;
+  --lh-lead:1.66;
+  --type-body:15px;
+  --type-col:14.5px;
+  --type-nav:12.5px;
+  --type-meta:12.5px;
+  --type-label:10.5px;
+  --type-tag:10px;
+  --type-micro:9.5px;
+  --type-close:11px;
+
+  --track-hero:-.04em;
+  --track-lede:-.028em;
+  --track-name:-.022em;
+  --track-head:-.012em;
+  --track-label:.14em;
+  --track-nav:.16em;
+  --track-word:.24em;
+  --track-tag:.10em;
+
+  /* ---------- space ---------- */
+  --s-1:4px;  --s-2:8px;  --s-3:10px; --s-4:12px; --s-5:14px; --s-6:18px;
+  --s-7:22px; --s-8:26px; --s-9:32px; --s-10:38px;--s-11:44px;--s-12:52px;
+  --s-13:56px;--s-14:64px;--s-15:80px;--s-16:96px;--s-17:120px;
+
+  /* ---------- radii ---------- */
+  --r-pill:999px;
+  --r-glass:16px;
+  --r-sm:4px;
+  --r-xs:3px;
+
+  /* ---------- page frame ---------- */
+  --page-pad:80px;         /* 48px at 1180, 24px at 760 */
+  --edge-x:78px;           /* corner labels and the tick sit 2px inside the pad */
+  --nav-h:88px;
+  --nav-h-stuck:64px;
+  --hero-min:900px;
+  --hero-top:196px;
+  --hero-left:80px;
+  --hero-block:860px;      /* the left column */
+  --hero-col:740px;        /* the headline measure. JS reads this */
+  --hero-measure:470px;    /* the paragraph measure */
+  --meta-w:352px;
+  --meta-top:246px;
+  --corner-size:14px;
+  --dot:5px;               /* the dot at the end of a line */
+  --dot-sm:4px;            /* the dot inside the nav pill */
+  --bar-w:26px;
+  --tick-h:13px;
+
+  /* ---------- glass recipe ---------- */
+  --glass-tint:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.035));
+  --glass-blur:blur(24px) saturate(160%) brightness(1.06);
+  --glass-edge:inset 0 1px 0 rgba(255,255,255,.18);
+  --glass-ring:inset 0 0 0 1px rgba(255,255,255,.07);
+  --glass-shadow:0 30px 80px -30px rgba(0,0,0,.9);
+  --glass-sheen:radial-gradient(120% 80% at 18% -20%,rgba(255,255,255,.22),transparent 58%);
+
+  /* ---------- the nav band: liquid glass, no paint ---------- */
+  --nav-tint-0:rgba(5,5,6,0);   /* the band's resting state: present, invisible */
+  --nav-tint:transparent;      /* no fill. the band is blur and the hairline, nothing else */
+  --nav-tint-stuck:transparent;
+  --nav-blur:blur(96px) saturate(170%);
+  --glass-h:210px;         /* full depth of the band, fade included */
+  --glass-solid:152px;     /* depth that stays fully blurred — must clear the nav height */
+  --glass-fade:205px;      /* where the blur reaches zero */
+
+  /* ---------- pill ---------- */
+  --pill-pad:6px;
+  --pill-gap:1px;
+  --pill-item-y:8px;
+  --pill-item-x:15px;
+  --pill-on-bg:rgba(255,255,255,.07);
+  --pill-on-ring:inset 0 1px 0 rgba(255,255,255,.12);
+
+  /* ---------- bloom ---------- */
+  --bloom-size:900px;
+  --bloom:radial-gradient(closest-side,rgba(79,227,164,.20),rgba(107,164,255,.10) 46%,rgba(5,5,6,0) 66%);
+  --veil:linear-gradient(90deg,rgba(5,5,6,.62) 0%,rgba(5,5,6,.54) 42%,rgba(5,5,6,0) 66%);
+
+  /* ---------- motion ---------- */
+  --ease:ease;
+  --dur-1:.18s;
+  --dur-2:.22s;
+  --dur-3:.25s;
+  --dur-4:.35s;
+  --hero-hold:1000ms;      /* each line rests this long */
+  --hero-step:41.6667ms;   /* 24 steps a second */
+  --hero-steps:12;
+  --hero-total:4000ms;
+
+  /* ---------- layers ---------- */
+  --z-field:0;
+  --z-page:1;
+  --z-glass:39;
+  --z-nav:40;
+  --z-sheet:60;
+}
+
+/* ---------- fine offsets and the small-screen step ---------- */
+:root{
+  --hairline:1px;
+  --gap-xs:7px;
+  --gap-s:11px;
+  --icon:11px;             /* the replay icon */
+  --sheet-pad-x:24px;
+  --sheet-pad-b:40px;
+  --top-tr:104px;          /* the clock, top right of the hero */
+  --bottom-bl:88px;        /* the index, bottom left */
+  --bottom-tick:126px;     /* the tick above it */
+  --page-pad-md:48px;      /* 1180 and below */
+  --page-pad-sm:24px;      /* 760 and below */
+  --nav-h-sm:72px;
+  --type-hero-sm:34px;
+  --lh-hero-sm:1.14;
+  --type-lead-sm:15.5px;
+  --type-kick-sm:10.5px;
+  --type-label-sm:9px;
+}

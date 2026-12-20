@@ -1,86 +1,16 @@
-<!DOCTYPE html>
-<html lang="en" data-page="writing">
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Writing</title>
-  <meta http-equiv="refresh" content="0; url=projects.html" />
-  <meta name="theme-color" content="#080c14" media="(prefers-color-scheme: dark)" />
-  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
-  <script>
-    (function () {
-      try {
-        var theme = localStorage.getItem('site-theme');
-        if (theme !== 'dark' && theme !== 'light') {
-          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        }
-        var doc = document.documentElement;
-        doc.setAttribute('data-theme', theme);
-        var bg = theme === 'dark' ? '#080c14' : '#f8fafc';
-        doc.style.backgroundColor = bg;
-        doc.style.colorScheme = theme;
-      } catch (e) {}
-      window.location.replace('projects.html');
-    })();
-  </script>
-  <link rel="canonical" href="https://khaledanter4.github.io/projects.html" />
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-  <link rel="stylesheet" href="style.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Writing &mdash; Khaled Anter</title>
+<meta http-equiv="refresh" content="0; url=projects.html">
+<link rel="canonical" href="https://khaledanter4.github.io/projects.html">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="tokens.css">
+<script>window.location.replace('projects.html');</script>
 </head>
-<body data-page="writing">
-  <header class="site-header">
-    <div class="site-header__inner">
-      <a class="brand" href="index.html" aria-label="Khaled Anter home">Khaled Anter</a>
-      <nav class="site-nav" id="site-nav" aria-label="Primary">
-        <a href="index.html" class="nav-link">Home</a>
-        <a href="about.html" class="nav-link">About</a>
-        <a href="projects.html" class="nav-link">Projects</a>
-        <a href="contact.html" class="nav-link">Contact</a>
-      </nav>
-      <div class="site-header__controls">
-        <button class="theme-toggle" type="button" aria-label="Toggle color theme" data-theme-toggle>
-          <span class="theme-toggle__sun" aria-hidden="true">☀</span>
-          <span class="theme-toggle__moon" aria-hidden="true">☾</span>
-        </button>
-        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open navigation">
-          <span></span>
-          <span></span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main id="main">
-    <section class="page-head">
-      <div class="container page-head__layout">
-        <div>
-          <h1>Writing</h1>
-        </div>
-        <div>
-          <p class="page-head__summary">Selected Medium articles and lab write-ups.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container article-list">
-        <article class="article-item reveal">
-          <div>
-            <h2>HTTP Security Headers</h2>
-            <p>A practical look at How web works, HTTP security headers, browser controls, and the mindset behind testing weak configurations and security defenses.</p>
-          </div>
-          <a href="https://medium.com/@khaledanter/http-security-headers-00df46bd16af" target="_blank" rel="noopener noreferrer">Read on Medium</a>
-        </article>
-        <article class="article-item reveal">
-          <div>
-            <h2>Cheesy Does It — BugForge Daily Challenge</h2>
-            <p>A BugForge write-up focused on business logic testing, changing hypotheses, learning from failed attempts, and finding unexpected backend behavior.</p>
-          </div>
-          <a href="https://medium.com/@khaledanter/cheesy-does-it-bugforge-daily-challenge-23b6b7ece832" target="_blank" rel="noopener noreferrer">Read on Medium</a>
-        </article>
-        <p><a href="https://medium.com/@khaledanter" target="_blank" rel="noopener noreferrer">View Medium profile</a></p>
-      </div>
-    </section>
-  </main>
+<body style="background:#050506;color:#9A9AA1;font-family:system-ui,sans-serif;padding:64px 24px">
+<p>Redirecting to <a href="projects.html" style="color:#4FE3A4">Projects</a>&hellip;</p>
 </body>
 </html>
