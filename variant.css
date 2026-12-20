@@ -1,6 +1,6 @@
 /* the site keeps its own surfaces. the field only adds light. */
 :root{ --red-deep:#F2565C; --accent:#86D4BA; }#stars,#life,#veil{ display:none !important; }.pf input{ border-color:rgba(255,255,255,.30) !important; }.kick .label,.meta .k,.navbar .nbi .l{ font-size:11.5px; }.gl{ background:none; }/* ---- the layer ---- */
-.gl{ position:fixed; inset:0; pointer-events:none; z-index:4; }.gl-cv{ position:fixed; inset:0; display:block; z-index:1; pointer-events:none; }.gl-wash{ position:fixed; inset:0; z-index:1; pointer-events:none; mix-blend-mode:screen; }main,.reel,.nav,.foot{ position:relative; z-index:2; }.gl-empty{ position:fixed; z-index:3; margin:0; font-family:var(--font-mono); font-size:11px; letter-spacing:.18em;
+.gl{ position:fixed; inset:0; pointer-events:none; z-index:4; }.gl-cv{ position:fixed; inset:0; display:block; z-index:1; pointer-events:none; }.gl-wash{ position:fixed; inset:0; z-index:1; pointer-events:none; mix-blend-mode:screen; }main,.reel,.foot{ position:relative; z-index:2; }.gl-empty{ position:fixed; z-index:3; margin:0; font-family:var(--font-mono); font-size:11px; letter-spacing:.18em;
   text-transform:uppercase; color:rgba(206,224,244,.55); pointer-events:none; }.gl-empty[hidden]{ display:none; }.gl-plus{ position:fixed; z-index:6; pointer-events:auto; display:flex; align-items:center; justify-content:center; gap:10px;
   font-family:var(--font-mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:#EAF2FF;
   background:rgba(10,14,20,.55); border:1px solid rgba(200,225,255,.26); cursor:pointer;
@@ -26,7 +26,7 @@
   padding:0 24px; border-radius:999px; }[data-variant="2"] .gl.ready .gl-plus{ transform:translateX(-50%); }[data-variant="2"] .gl-plus-l{ display:inline; }[data-variant="2"] .gl-form{ left:50%; transform:translateX(-50%); bottom:calc(var(--band) + 34px); width:min(600px,calc(100% - 28px));
   grid-template-columns:1fr 1.25fr; }[data-variant="2"] .gl-form .gl-fhead,[data-variant="2"] .gl-form .gl-priv,[data-variant="2"] .gl-form .gl-frow{ grid-column:1 / -1; }[data-variant="2"] .gl-empty{ left:50%; transform:translateX(-50%); bottom:52px; }/* ---- variant 3: the field in perspective, the garden is the whole viewport ---- */
 [data-variant="3"] .gl-wash{ background:
-  radial-gradient(1150px 760px at 85% 10%, rgba(58,58,58,.92), rgba(34,34,34,.48) 34%, rgba(22,22,22,.20) 62%, rgba(10,10,10,.05) 82%, transparent 96%); }[data-variant="3"] .gl-plus{ left:26px; bottom:26px; width:58px; height:58px; border-radius:50%; }[data-variant="3"] .gl-form{ left:26px; bottom:100px; width:min(340px,calc(100% - 52px)); grid-template-columns:1fr; }[data-variant="3"] .gl-empty{ left:50%; transform:translateX(-50%); bottom:64px; }[data-variant="3"] .heroL{ max-width:660px; }[data-variant="3"] .meta{ opacity:.92; }[data-variant="3"] .panel--hero{ padding-bottom:120px; }
+  radial-gradient(1150px 760px at 85% 10%, rgba(38,38,38,.80), rgba(22,22,22,.42) 34%, rgba(13,13,13,.18) 62%, rgba(6,6,6,.04) 82%, transparent 96%); }[data-variant="3"] .gl-plus{ left:26px; bottom:26px; width:58px; height:58px; border-radius:50%; }[data-variant="3"] .gl-form{ left:26px; bottom:100px; width:min(340px,calc(100% - 52px)); grid-template-columns:1fr; }[data-variant="3"] .gl-empty{ left:50%; transform:translateX(-50%); bottom:64px; }[data-variant="3"] .heroL{ max-width:660px; }[data-variant="3"] .meta{ opacity:.92; }[data-variant="3"] .panel--hero{ padding-bottom:120px; }
 
 @media (max-width:760px){.gl-plus{ right:16px !important; left:auto !important; bottom:96px !important; transform:none !important; width:44px; height:44px; border-radius:50%; }/* on a phone the labelled pill has nowhere to sit clear of the copy: it becomes the corner + */
   [data-variant="2"] .gl-plus-l{ display:none; }.gl-form{ left:12px !important; right:12px !important; width:auto !important; transform:none !important;
@@ -47,7 +47,7 @@
 .gl.editing .gl-side,.gl.editing .gl-index,.gl.editing .gl-live{ opacity:0; pointer-events:none; }.gl-side,.gl-index,.gl-live{ transition:opacity .25s ease; }/* the composer is a small modal: the page behind it dims, so nothing reads as crossed type */
 .gl.editing::after{ content:''; position:fixed; inset:0; z-index:5; background:rgba(5,6,9,.66); }.gl-form{ z-index:9; }.gl-plus{ z-index:9; }.gl-pop{ z-index:10; }/* the type stays Inter Tight: thin and clean, worked through weight and tracking only */
 h1.line,.phead h1,.sechead h2,.row h3{ font-weight:300; letter-spacing:-.021em; }.sub,.lede,.row p{ font-weight:350; letter-spacing:.004em; }/* ---- V3 this round: darker page, no glow in the sky, the facts table at the far right ---- */
-html[data-variant="3"]{ --base:#050505; }[data-variant="3"] .gl-wash{ background:radial-gradient(1150px 760px at 85% 10%, rgba(58,58,58,.92), rgba(34,34,34,.48) 34%, rgba(22,22,22,.20) 62%, rgba(10,10,10,.05) 82%, transparent 96%); }[data-variant="3"] .meta{ right:0; width:392px; }[data-variant="3"] .meta .row{ padding-right:26px; }[data-variant="3"] .meta .row--clock{ justify-content:center; gap:9px; padding-right:0;
+html[data-variant="3"]{ --base:#000000; }[data-variant="3"] .gl-wash{ background:radial-gradient(1150px 760px at 85% 10%, rgba(38,38,38,.80), rgba(22,22,22,.42) 34%, rgba(13,13,13,.18) 62%, rgba(6,6,6,.04) 82%, transparent 96%); }[data-variant="3"] .meta{ right:0; width:392px; }[data-variant="3"] .meta .row{ padding-right:26px; }[data-variant="3"] .meta .row--clock{ justify-content:center; gap:9px; padding-right:0;
   font-family:var(--font-mono); font-size:var(--type-label); letter-spacing:var(--track-nav);
   color:var(--ink-2); }[data-variant="3"] .meta .row--clock b{ font-weight:400; color:var(--ink-2);
   font-variant-numeric:tabular-nums; letter-spacing:inherit; }[data-variant="3"] .meta .row--clock .tz{ opacity:.5; }
@@ -166,8 +166,34 @@ html:has(body.page-home){ scroll-snap-type:none; }
 .vw{ font-size:12.5px; }
 @media (max-width:760px){ .vw{ font-size:11.5px; } }
 
-/* the cursor is a pixel arrow: white block, dark edge, hotspot at the tip.
-   Links, buttons and fields keep their own cursor so the caret never goes missing. */
-html,body{ cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='22' viewBox='0 0 16 22' shape-rendering='crispEdges'%3E%3Cpath d='M1 1 L1 17 L5 13 L8 20 L11 18 L8 12 L14 12 Z' fill='%23FFFFFF' stroke='%23000000' stroke-width='1'/%3E%3C/svg%3E") 1 1, default; }
-a,button,summary,[role="button"],.nbi,.gl-plus,.gl-send,.sw-btn,.menubtn{ cursor:pointer; }
-input,textarea,select,.gl-f input{ cursor:text; }
+/* the native cursor everywhere: no custom cursor layer, so links, buttons
+   and text fields keep the cursor the browser gives them */
+
+
+/* ---- the facts table is pinned to the far right at every width, its right edge
+   on the same gutter as the nav, and the rows stay visible above phone ---- */
+[data-variant="3"] .meta{ position:fixed; left:auto; right:var(--page-pad); top:calc(var(--nav-h) + 34px);
+  width:min(392px,calc(100vw - (var(--page-pad) * 2))); }
+@media (max-width:1180px){
+  [data-variant="3"] .meta{ right:var(--page-pad-md); top:calc(var(--nav-h) + 26px);
+    width:min(360px,calc(100vw - (var(--page-pad-md) * 2))); }
+  [data-variant="3"] .meta .row{ display:flex; }
+  [data-variant="3"] .meta .row--clock{ display:flex; }
+}
+@media (max-width:760px){
+  [data-variant="3"] .meta{ right:var(--page-pad-sm); top:calc(var(--nav-h-sm) + 16px);
+    width:min(300px,calc(100vw - (var(--page-pad-sm) * 2))); }
+  [data-variant="3"] .meta .row{ display:none; }
+  [data-variant="3"] .meta .row--clock{ display:flex; }
+}
+
+/* ---- page to page: a cross-document view transition where the browser has the
+   API, and nothing at all where it does not, so a navigation stays instant and
+   the back button restores the page the way the browser normally would ---- */
+@view-transition{ navigation:auto; }
+@media (prefers-reduced-motion: no-preference){
+  ::view-transition-old(root){ animation: vt-out .20s cubic-bezier(.4,0,.2,1) both; }
+  ::view-transition-new(root){ animation: vt-in .26s cubic-bezier(.4,0,.2,1) both; }
+}
+@keyframes vt-out{ to{ opacity:0; transform:translateY(-6px); } }
+@keyframes vt-in{ from{ opacity:0; transform:translateY(8px); } }
