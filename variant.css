@@ -787,7 +787,29 @@ html{ scroll-snap-type:y mandatory !important; scroll-behavior:smooth; }
 
 /* the long lists split inside the tile instead of stretching the panel */
 @media (min-width:900px){
-  #skills .sk ul.plain{ display:block !important; columns:2; column-gap:14px; }
-  #skills .sk ul.plain li{ margin:0 0 3px !important; }
-  #skills .sk ul.plain li{ break-inside:avoid; }
+  /* one list column per tile: eight narrow text columns read as a wall */
+  #skills .sk ul.plain{ display:block !important; columns:auto !important; }
+  #skills .sk ul.plain li{ margin:0 0 2px !important; line-height:1.28 !important; }
+  #skills .skills--tiles{ gap:10px 12px !important; }
+  #skills.panel--sec{ padding-top:calc(var(--nav-h) + 30px) !important; padding-bottom:calc(var(--foot-h) + 4px) !important; }
+}
+
+/* three panels were taller than a phone screen: the fat is padding and gaps, not content */
+@media (max-width:760px){
+  #certs.panel--sec{ padding-top:96px !important; padding-bottom:54px !important; }
+  #certs .two-up .col{ margin-bottom:8px !important; }
+  #certs .it{ padding:4px 0 !important; }
+  #pdev.panel--sec{ padding-top:96px !important; padding-bottom:18px !important; }
+  #pdev .phead{ margin-bottom:6px !important; }
+  #pdev .pgrid{ gap:6px !important; }
+  #links.panel--sec{ padding-top:96px !important; padding-bottom:72px !important; }
+  #links .phead{ margin-bottom:14px !important; }
+  #links .sechead{ margin-bottom:6px !important; }
+  #links .links a, #links .links .static{ padding:2px 0 !important; margin-bottom:4px !important; }
+  #links .cvrow{ margin-top:2px !important; padding:6px 0 8px !important; }
+}
+@media (max-width:760px){
+  /* the project cards end above the bar, with their text inside the panel */
+  #pdev .pcard{ padding:10px 0 8px !important; }
+  #pdev .pgrid{ gap:4px !important; }
 }
