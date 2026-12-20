@@ -290,3 +290,9 @@ body:not(.on-home) .reel > .panel{ padding-right:calc(var(--page-pad) + 34px) !i
 .pcard .pc-foot{ min-height:34px; display:flex; align-items:center; }
 .pcard:not(:has(.pc-foot))::after{ content:''; display:block; margin-top:auto; padding-top:12px;
   border-top:1px solid rgba(255,255,255,.08); }
+
+/* the rotating role word cuts instead of fading: no ghost of the last word */
+.vw i{ transition:none !important; }
+.vw i:not(.on){ opacity:0 !important; visibility:hidden !important; }
+/* on a phone the clock has no table to head, so it does not float alone */
+@media (max-width:760px){ [data-variant="3"] .meta{ display:none !important; } }
