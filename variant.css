@@ -768,6 +768,11 @@ html,body{ background:#000 !important; }
     background:#000; z-index:3; pointer-events:none; }
 }
 
+/* the wall's empty line: the [hidden] rule above loses to the pill's
+   display:flex !important, so the "nobody has planted yet" line never went
+   away once a name was planted. this restores it. */
+.gl-empty[hidden]{ display:none !important; }
+
 /* ===== one gesture, one panel: the reel snaps a full screen at a time ===== */
 html{ scroll-snap-type:y mandatory !important; scroll-behavior:smooth; }
 .reel > .panel{ scroll-snap-align:start !important; scroll-snap-stop:always !important; }
@@ -812,4 +817,30 @@ html{ scroll-snap-type:y mandatory !important; scroll-behavior:smooth; }
   /* the project cards end above the bar, with their text inside the panel */
   #pdev .pcard{ padding:10px 0 8px !important; }
   #pdev .pgrid{ gap:4px !important; }
+}
+
+/* a tablet in portrait: three columns keep the seven tiles on one screen */
+@media (min-width:761px) and (max-width:899px){
+  #skills .skills--tiles{ display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:12px 12px !important; }
+  #skills.panel--sec{ padding-top:calc(var(--nav-h) + 30px) !important; padding-bottom:calc(var(--foot-h) + 4px) !important; }
+  #skills .sk ul.plain{ display:block !important; }
+  #skills .sk ul.plain li{ margin:0 0 2px !important; line-height:1.28 !important; }
+}
+
+/* the sections fade and rise in when their panel lands, and out when it leaves.
+   Driven by .is-active from the snap, so a panel at rest is never half-faded.
+   Transform and opacity only: no layout, no height, no effect on the fit. */
+.reel > .panel > *{ transition:opacity .24s ease, transform .24s cubic-bezier(.22,1,.36,1); }
+.reel > .panel:not(.is-active) > *{ opacity:0; transform:translateY(12px); }
+.reel > .panel.is-active > *{ opacity:1; transform:none; }
+@media (prefers-reduced-motion:reduce){
+  .reel > .panel > *{ transition:none; }
+  .reel > .panel:not(.is-active) > *{ opacity:1; transform:none; }
+}
+
+/* at 320 the panels cannot hold their content at a readable size: each one
+   scrolls inside itself, and the snap still lands one panel per gesture */
+@media (max-width:340px){
+  .reel > .panel{ height:100svh !important; min-height:0 !important; max-height:100svh !important;
+    overflow-y:auto !important; overscroll-behavior:contain; }
 }

@@ -660,6 +660,14 @@
     for(var i=0;i<panels.length;i++){var d=Math.abs(panels[i].getBoundingClientRect().top);if(d<bd){bd=d;best=i}}
     return best;
   }
+  function markActive(){
+    var i=current();
+    for(var j=0;j<panels.length;j++) panels[j].classList.toggle('is-active', j===i);
+  }
+  markActive();
+  window.addEventListener('scroll', markActive, {passive:true});
+  window.addEventListener('scrollend', markActive);
+  window.addEventListener('resize', markActive);
   function go(i){
     i=Math.max(0,Math.min(panels.length-1,i));
     var p=panels[i], y=p.getBoundingClientRect().top+window.pageYOffset;
