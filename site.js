@@ -129,37 +129,50 @@
      One bar per item, in reading order. Hover a bar to read what it is, click
      it to go there, and the bar of whatever you are looking at lights. */
   (function () {
-    var tick = document.getElementById('tick');
-    var lab = document.getElementById('ticklab');
-    if (!tick) return;
+    /* every header that carries a tick strip gets its own bars: the page has more
+       than one, and an id lookup only ever reached the first of them */
+    var ticks = [].slice.call(document.querySelectorAll('.tick'));
+    if (!ticks.length) return;
     var items = [].slice.call(document.querySelectorAll('[data-t]'));
-    if (!items.length) { tick.parentNode.removeChild(tick); if (lab) lab.parentNode.removeChild(lab); return; }
-    var bars = [], rr = 20261220;
-    function n() { rr = (rr * 1103515245 + 12345) & 0x7fffffff; return rr / 0x7fffffff; }
-    items.forEach(function (item, i) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'tb';
-      b.setAttribute('aria-label', item.getAttribute('data-t'));
-      var bar = document.createElement('i');
-      bar.style.setProperty('--h', (5 + Math.floor(n() * 14)) + 'px');
-      b.appendChild(bar);
-      b.addEventListener('mouseenter', function () { if (lab) { lab.textContent = item.getAttribute('data-t'); lab.classList.add('on'); } });
-      b.addEventListener('focus', function () { if (lab) { lab.textContent = item.getAttribute('data-t'); lab.classList.add('on'); } });
-      b.addEventListener('mouseleave', function () { if (lab) lab.classList.remove('on'); });
-      b.addEventListener('blur', function () { if (lab) lab.classList.remove('on'); });
-      b.addEventListener('click', function () {
-        item.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' });
+    if (!items.length) {
+      ticks.forEach(function (t) {
+        var l = t.parentNode ? t.parentNode.querySelector('.ticklab') : null;
+        if (l && l.parentNode) l.parentNode.removeChild(l);
+        if (t.parentNode) t.parentNode.removeChild(t);
       });
-      tick.appendChild(b);
-      bars.push(b);
+      return;
+    }
+    var sets = [];
+    ticks.forEach(function (tick) {
+      var lab = tick.parentNode ? tick.parentNode.querySelector('.ticklab') : null;
+      var bars = [], rr = 20261220;
+      var n = function () { rr = (rr * 1103515245 + 12345) & 0x7fffffff; return rr / 0x7fffffff; };
+      items.forEach(function (item) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tb';
+        b.setAttribute('aria-label', item.getAttribute('data-t'));
+        var bar = document.createElement('i');
+        bar.style.setProperty('--h', (5 + Math.floor(n() * 14)) + 'px');
+        b.appendChild(bar);
+        b.addEventListener('mouseenter', function () { if (lab) { lab.textContent = item.getAttribute('data-t'); lab.classList.add('on'); } });
+        b.addEventListener('focus', function () { if (lab) { lab.textContent = item.getAttribute('data-t'); lab.classList.add('on'); } });
+        b.addEventListener('mouseleave', function () { if (lab) lab.classList.remove('on'); });
+        b.addEventListener('blur', function () { if (lab) lab.classList.remove('on'); });
+        b.addEventListener('click', function () {
+          item.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' });
+        });
+        tick.appendChild(b);
+        bars.push(b);
+      });
+      sets.push({ bars: bars, lab: lab });
     });
     if (!window.IntersectionObserver) return;
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         var i = items.indexOf(en.target);
         if (i < 0) return;
-        if (en.isIntersecting) bars.forEach(function (b, k) { b.classList.toggle('on', k === i); });
+        if (en.isIntersecting) sets.forEach(function (s) { s.bars.forEach(function (b, k) { b.classList.toggle('on', k === i); }); });
       });
     }, { threshold: 0.6, rootMargin: '-10% 0px -10% 0px' });
     items.forEach(function (it) { io.observe(it); });

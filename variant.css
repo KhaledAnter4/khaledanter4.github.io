@@ -309,27 +309,31 @@ body:not(.on-home) .reel > .panel{ padding-right:calc(var(--page-pad) + 34px) !i
    ============================================================ */
 
 /* skills: six groups in one panel, tiles fill the box */
-.panel--sec:has(.skills--tiles){ height:100svh; min-height:0; padding-bottom:calc(var(--band) + 16px) !important; }
-.skills.skills--tiles{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr));
-  gap:12px; height:100%; min-height:0; width:100%; align-items:stretch; }
-.skills.skills--tiles .sk{ aspect-ratio:auto; height:100%; min-height:0; overflow:hidden;
-  display:flex; flex-direction:column; gap:6px; padding:18px 18px 16px;
+.panel--sec:has(.skills--tiles){ height:auto; min-height:0; gap:12px; padding-bottom:calc(var(--band) + 16px) !important; }
+.skills.skills--tiles{ display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));
+  grid-template-rows:none; gap:10px; height:auto; min-height:0; width:100%; align-items:stretch; }
+.skills.skills--tiles .sk{ aspect-ratio:auto; height:auto; min-height:0; overflow:hidden;
+  display:flex; flex-direction:column; gap:4px; padding:8px 14px 8px;
   border:1px solid rgba(255,255,255,.10); border-radius:2px;
   background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 62%);
   transition:border-color .16s ease, background .16s ease; }
 .skills.skills--tiles .sk:hover{ border-color:rgba(134,212,186,.42); background:linear-gradient(180deg,rgba(134,212,186,.06),rgba(255,255,255,0) 66%); }
 .skills.skills--tiles .sk .n{ font-family:var(--font-mono); font-size:9.5px; letter-spacing:.2em; color:rgba(134,212,186,.7); }
 .skills.skills--tiles .sk h3{ margin:0; font-size:clamp(15px,1.25vw,19px); font-weight:400; letter-spacing:-.01em; line-height:1.2; }
-.skills.skills--tiles .sk ul.plain{ margin:10px 0 0; padding:0; list-style:none; flex:0 0 auto;
-  display:flex; flex-direction:column; gap:6px; }
-.skills.skills--tiles .sk ul.plain li{ font-size:11.5px; line-height:1.3; color:rgba(196,204,214,.72); }
+.skills.skills--tiles .sk ul.plain{ margin:14px 0 0; padding:0; list-style:none;
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  column-gap:24px; row-gap:12px; align-content:start; flex:0 0 auto; }
+.skills.skills--tiles .sk ul.plain li{ font-size:11.5px; line-height:1.24; color:rgba(196,204,214,.72); margin:0; }
+.skills.skills--tiles .sk ul.plain li:last-child{ margin-bottom:0; }
+/* sub-columns appear only once the tile is wide enough to keep an item on one line */
 
 /* certifications and courses: one shared row grid, rows filling the panel */
 .panel--sec:has(.two-up){ height:100svh; min-height:0; padding-bottom:calc(var(--band) + 16px) !important; }
 .two-up{ display:grid; grid-template-columns:1fr 1fr; column-gap:26px; row-gap:0;
   flex:1 1 auto; min-height:0; align-items:stretch; }
 .two-up .col{ display:flex; flex-direction:column; min-height:0; }
-.two-up .col .lister{ flex:1; min-height:0; display:grid; grid-template-columns:1fr; grid-template-rows:repeat(6,minmax(0,1fr)); }
+.two-up .col .lister{ flex:1; min-height:0; display:grid; grid-template-columns:1fr; grid-template-rows:repeat(6,minmax(0,1fr)); border-bottom:0; }
 .two-up .colh{ margin:0; align-self:start; text-align:left; padding-bottom:6px;
   font-family:var(--font-mono); font-size:10px; letter-spacing:.2em;
   text-transform:uppercase; color:rgba(134,212,186,.8); font-weight:400; }
@@ -340,24 +344,19 @@ body:not(.on-home) .reel > .panel{ padding-right:calc(var(--page-pad) + 34px) !i
 .two-up .it .mt{ font-size:10px; text-align:right; }
 
 @media (max-width:1100px){
-  .skills.skills--tiles{ grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); height:100%; }
-  .panel--sec:has(.skills--tiles){ height:100svh; min-height:0; }
-  .skills.skills--tiles .sk{ min-height:0; padding:14px 14px 12px; }
   .skills.skills--tiles .sk h3{ font-size:15px; }
   .skills.skills--tiles .sk ul.plain li{ font-size:10.5px; line-height:1.26; }
 }
 
 @media (max-width:760px){
-  .panel--sec:has(.skills--tiles){ height:100svh; min-height:0; padding-top:calc(var(--nav-h-sm) + 6px);
-    padding-bottom:calc(var(--band) + 12px) !important; gap:10px; justify-content:flex-start; }
-  .skills.skills--tiles{ flex:0 0 auto; }
-  .skills.skills--tiles{ grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:none;
-    height:auto; min-height:0; gap:8px; align-content:start; align-items:stretch; }
-  .skills.skills--tiles .sk{ min-height:0; padding:10px 9px 10px; gap:3px; }
-  .skills.skills--tiles .sk .n{ display:none; }
-  .skills.skills--tiles .sk h3{ font-size:13px; min-height:2.3em; }
-  .skills.skills--tiles .sk ul.plain{ margin:6px 0 0; gap:2px; }
-  .skills.skills--tiles .sk ul.plain li{ font-size:9.6px; line-height:1.2; }
+  .panel--sec:has(.skills--tiles){ height:auto; min-height:0; padding-top:calc(var(--nav-h-sm) + 6px);
+    padding-bottom:calc(var(--band) + 8px) !important; gap:10px; justify-content:flex-start; }
+  .skills.skills--tiles{ gap:8px; align-content:start; }
+  .skills.skills--tiles .sk{ min-height:0; padding:8px 13px 8px; gap:3px; }
+  .skills.skills--tiles .sk .n{ font-size:9px; }
+  .skills.skills--tiles .sk h3{ font-size:14px; }
+  .skills.skills--tiles .sk ul.plain{ margin:14px 0 0; column-gap:18px; row-gap:12px; }
+  .skills.skills--tiles .sk ul.plain li{ font-size:10.5px; line-height:1.28; margin-bottom:5px; }
 
   .panel--sec:has(.two-up){ height:auto; min-height:100svh; padding-top:calc(var(--nav-h-sm) + 6px);
     padding-bottom:calc(var(--band) + 4px) !important; gap:10px; justify-content:flex-start; }
@@ -370,3 +369,29 @@ body:not(.on-home) .reel > .panel{ padding-right:calc(var(--page-pad) + 34px) !i
   .two-up .it .nm{ font-size:11.5px; line-height:1.16; }
   .two-up .it .mt{ font-size:8px; line-height:1.1; text-align:left; }
 }
+
+/* ============================================================
+   dead space pass: no panel is padded out to fill a screen
+   ============================================================ */
+/* every panel is its own height: the gap under its last row is the panel's
+   own bottom padding, and the next panel starts right there */
+.reel > .panel{ height:auto !important; min-height:0 !important; max-height:none !important;
+  justify-content:flex-start !important; align-content:start !important; }
+.reel > .panel--hero{ height:100svh !important; min-height:100svh !important; }
+.reel > .panel--sec{ padding-bottom:calc(var(--nav-h) + 26px) !important; }
+/* the two panels that carry their own padding rules follow the same rule */
+.panel--sec:has(.skills--tiles),.panel--sec:has(.two-up){ padding-bottom:calc(var(--nav-h) + 26px) !important; }
+@media (max-width:760px){ .reel > .panel--sec,.panel--sec:has(.skills--tiles),.panel--sec:has(.two-up){ padding-bottom:calc(var(--nav-h-sm) + 26px) !important; } }
+/* a tile is as tall as its own bullets, so a short tile keeps no empty bottom */
+.skills.skills--tiles{ align-items:stretch; }
+/* certifications and courses: rows sized by their content, panel by its rows */
+.panel--sec:has(.two-up){ height:auto !important; min-height:0 !important; }
+.two-up{ flex:0 0 auto; }
+.two-up .col .lister{ flex:0 0 auto; grid-template-rows:none; }
+
+/* a panel ends where its content ends: no trailing margin under the last block */
+.reel > .panel > :last-child{ margin-bottom:0 !important; }
+
+/* a card with no link ends on its last line: no rule with nothing under it */
+.pcard:not(:has(.pc-foot))::after{ content:none; }
+.pcard:not(:has(.pc-foot)) > .pc-body{ margin-bottom:0; }
