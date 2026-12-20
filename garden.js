@@ -493,7 +493,7 @@ function blockPlant(p,t){
     /* a rose: a bloom built from stacked block rows, the way the rose emoji
        reads. Dark at the rim and the base, lit across the top, one deep fold
        down the middle, and a thin stem about one and a half times the bloom. */
-    var bh=Math.max(u*6, Math.round((H*0.44)/u)*u);
+    var bh=Math.max(u*6, Math.round((H*0.30)/u)*u);
     var sh=Math.round((bh*1.5)/u)*u;
     blk(x-u/2,y-sh,u,sh,u,C.stem,A);
     blk(x-u*1.5,y-Math.round(sh*0.44/u)*u,u,u,u,C.leaf,A*0.9);
@@ -507,8 +507,8 @@ function blockPlant(p,t){
     var rows=Math.max(6,Math.round(bh/u)), rtop=y-sh-bh, cx=x-u/2;
     for(var r=0;r<rows;r++){
       var f=rows>1?r/(rows-1):0;
-      var hw=f<0.30?Math.round(1.6+1.9*(f/0.30)):(f<0.74?3:Math.round(3-2.2*((f-0.74)/0.26)));
-      hw=Math.max(2,Math.min(3,hw));
+      var hw=f<0.30?Math.round(2.0+2.0*(f/0.30)):(f<0.74?4:Math.round(4-2.6*((f-0.74)/0.26)));
+      hw=Math.max(2,Math.min(4,hw));
       for(var i=-hw;i<=hw;i++){
         var tone;
         if(f>0.86||Math.abs(i)===hw) tone=bDk;
