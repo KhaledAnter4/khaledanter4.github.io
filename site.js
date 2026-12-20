@@ -178,29 +178,45 @@
     items.forEach(function (it) { io.observe(it); });
   })();
 
-  /* ---------- the rail: where you are in the reel, on the right ---------- */
+  /* ---------- the rail: the page's navigation, grouped by section ----------
+     A group title sits at its first panel, and that group's panels are nested
+     under it. One list, so the indicator and the navigation are the same thing. */
   (function () {
     var rail = document.getElementById('rail');
-    var panels = [].slice.call(document.querySelectorAll('.panel'));
+    var panels = [].slice.call(document.querySelectorAll('.reel > .panel'));
     if (!rail || panels.length < 2) { if (rail) rail.parentNode.removeChild(rail); return; }
-    var segs = panels.map(function (p, i) {
-      var b = document.createElement('b');
-      b.setAttribute('role', 'button');
-      b.setAttribute('tabindex', '0');
-      var name = p.getAttribute('data-label') || ('Screen ' + (i + 1));
-      b.setAttribute('aria-label', name);
-      b.title = name;
-      b.addEventListener('click', function () { p.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' }); });
-      b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); p.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' }); } });
-      rail.appendChild(b);
-      return b;
+    var items = [], groups = {};
+    var go = function (p) { p.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' }); };
+    var lastGroup = null, groupEl = null;
+    panels.forEach(function (p, i) {
+      var group = p.getAttribute('data-group') || p.getAttribute('data-label') || ('Screen ' + (i + 1));
+      var name = p.getAttribute('data-label') || group;
+      if (group !== lastGroup) {
+        groupEl = document.createElement('a');
+        groupEl.className = 'rg';
+        groupEl.href = '#' + p.id;
+        groupEl.textContent = group;
+        groupEl.addEventListener('click', function (e) { e.preventDefault(); go(p); });
+        rail.appendChild(groupEl);
+        groups[group] = groupEl;
+        lastGroup = group;
+      }
+      var a = document.createElement('a');
+      a.className = 'rp';
+      a.href = '#' + p.id;
+      a.textContent = name;
+      a.setAttribute('aria-label', group + ': ' + name);
+      a.addEventListener('click', function (e) { e.preventDefault(); go(p); });
+      rail.appendChild(a);
+      items.push({ panel: p, el: a, group: group });
     });
     if (!window.IntersectionObserver) return;
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        var i = panels.indexOf(en.target);
-        if (i < 0 || !en.isIntersecting) return;
-        segs.forEach(function (s, k) { s.classList.toggle('on', k === i); });
+        var hit = items.filter(function (it) { return it.panel === en.target; })[0];
+        if (!hit || !en.isIntersecting) return;
+        items.forEach(function (it) { it.el.classList.toggle('on', it === hit); });
+        Object.keys(groups).forEach(function (g) { groups[g].classList.toggle('on', g === hit.group); });
       });
     }, { threshold: 0.55 });
     panels.forEach(function (p) { io.observe(p); });
