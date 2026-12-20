@@ -3,27 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Software Developer &middot; Software Tester &middot; Web Penetration Tester</title>
-<meta name="description" content="Khaled Anter, software developer, software tester and web penetration tester in Cairo. Manual and automated testing, web security, and projects in JavaScript, PHP and Laravel.">
+<title>Khaled Anter</title>
+<meta name="description" content="Khaled Anter builds web software, tests it by hand and with automation, and looks for the ways it breaks. Software testing, automation and web security, from Cairo.">
 <meta name="theme-color" content="#050506">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://khaledanter4.github.io/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Software Developer &middot; Software Tester &middot; Web Penetration Tester">
-<meta property="og:description" content="Khaled Anter, software developer, software tester and web penetration tester in Cairo. Manual and automated testing, web security, and projects in JavaScript, PHP and Laravel.">
 <meta property="og:site_name" content="Khaled Anter">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://khaledanter4.github.io/">
+<meta property="og:title" content="Khaled Anter">
+<meta property="og:description" content="Khaled Anter builds web software, tests it by hand and with automation, and looks for the ways it breaks. Software testing, automation and web security, from Cairo.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Software Developer &middot; Software Tester &middot; Web Penetration Tester">
-<meta name="twitter:description" content="Khaled Anter, software developer, software tester and web penetration tester in Cairo. Manual and automated testing, web security, and projects in JavaScript, PHP and Laravel.">
+<meta name="twitter:title" content="Khaled Anter">
+<meta name="twitter:description" content="Khaled Anter builds web software, tests it by hand and with automation, and looks for the ways it breaks. Software testing, automation and web security, from Cairo.">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<script>document.documentElement.className+=" js";</script>
+<link rel="preload" href="fonts/InterTight-Variable.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="fonts/Inter-Variable.ttf" as="font" type="font/ttf" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@context":"https://schema.org","@type":"Person","@id":"https://khaledanter4.github.io/#khaled","name":"Khaled Anter","url":"https://khaledanter4.github.io/","jobTitle":"Software Tester","description":"Software tester and web penetration tester in Cairo, working across development, testing and web security.","address":{"@type":"PostalAddress","addressLocality":"Cairo","addressCountry":"EG"},"sameAs":["https://github.com/KhaledAnter4","https://linkedin.com/in/khaled-anter-0x","https://medium.com/@khaledanter","https://tryhackme.com/p/KhaledAnter"],"knowsAbout":["Software testing","Test automation","API testing","Web application security","Penetration testing","JavaScript","PHP","Laravel"]},{"@type":"WebSite","@id":"https://khaledanter4.github.io/#site","name":"Khaled Anter","url":"https://khaledanter4.github.io/","inLanguage":"en","publisher":{"@id":"https://khaledanter4.github.io/#khaled"}},{"@type":"WebPage","@id":"https://khaledanter4.github.io/#page","url":"https://khaledanter4.github.io/","name":"Khaled Anter","description":"Khaled Anter builds web software, tests it by hand and with automation, and looks for the ways it breaks. Software testing, automation and web security, from Cairo.","isPartOf":{"@id":"https://khaledanter4.github.io/#site"},"about":{"@id":"https://khaledanter4.github.io/#khaled"},"inLanguage":"en"}]}</script>
+<script>document.documentElement.className+=" js";(function(){var d=document.createElement("div");d.id="pxcursor";d.className="cursor";d.setAttribute("aria-hidden","true");d.innerHTML='<canvas class="arw"></canvas><u class="caret"></u>';document.documentElement.appendChild(d);})();</script>
+<style>html.js,html.js *{cursor:none!important}html.js input,html.js textarea,html.js select,html.js [contenteditable]{cursor:auto!important}@media (hover:none),(pointer:coarse){html.js,html.js *{cursor:auto!important}}</style>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="site.css">
 <script src="field.js" defer></script>
+<script src="notes.js" defer></script>
 <script src="site.js" defer></script>
 </head>
 <body class="page-home">
-<canvas id="stars" data-variant="hero"></canvas>
-<div id="veil"></div>
-<div class="scrollbar" id="scrollbar" aria-hidden="true"><span class="track"></span><span class="rail"></span><i></i></div><svg class="gl-defs" width="0" height="0" aria-hidden="true" focusable="false">
+<canvas id="stars" data-variant="hero" aria-hidden="true"></canvas>
+<div id="veil" aria-hidden="true"></div>
+<div class="rail" id="rail" aria-hidden="true"></div><svg class="gl-defs" width="0" height="0" aria-hidden="true" focusable="false">
 <filter id="glassWarp" x="-12%" y="-60%" width="124%" height="220%" color-interpolation-filters="sRGB">
   <feTurbulence type="fractalNoise" baseFrequency="0.0035 0.011" numOctaves="2" seed="19" result="noise"/>
   <feGaussianBlur in="noise" stdDeviation="5" result="soft"/>
@@ -56,10 +65,11 @@
   <button class="close" id="sheetClose">Close</button>
   <a href="index.html">Home</a><a href="about.html">About</a><a href="projects.html">Projects</a><a href="contact.html">Contact</a>
   <div class="sx">khaledanter1080@gmail.com</div>
-</div><main>
-<section class="hero" id="top">
+</div><main class="reel" id="reel">
+<section class="panel panel--hero" id="top" data-label="Home">
+  <div class="hero">
   <div class="heroL">
-    <div class="kick"><span class="bar"></span><span class="label">Software Developer &middot; Software Tester &middot; Web Penetration Tester</span></div>
+    <div class="kick"><span class="bar"></span><span class="label">Software Developer &middot; Software Tester &middot; Web Penetration Tester</span><span class="vw" id="vw" aria-hidden="true"><i class="on">Builder</i><i>Rebuilder</i><i>Breaker</i></span></div>
     <h1 class="line" id="roles" tabindex="0" aria-live="polite">
       <span class="ln" data-role="0">Software Developer</span>
       <span class="ln" data-role="1">Software Tester</span>
@@ -71,19 +81,19 @@
 <g class="cl"><path class="hit" d="M430 66H668" stroke="transparent" stroke-width="24"/><path class="ln" d="M430 66H668" stroke-width="1"/><circle cx="672" cy="66" r="3.5"/></g>
 <g class="cl"><path class="hit" d="M430 66C506 66 556 108 668 118" stroke="transparent" stroke-width="24"/><path class="ln" d="M430 66C506 66 556 108 668 118" stroke-width="1"/><circle cx="672" cy="118" r="3.5"/></g>
 </svg></div>
-    <p class="sub">I build web products in JavaScript, PHP and Laravel. I test them by hand and with automation until they hold. Then I try to break them the way an outsider would, with Burp Suite and the OWASP Top 10.</p>
+    <p class="sub">I build web products, test them by hand and with automation until they hold, and then look for the ways they break.</p>
   </div>
   <div class="meta">
     <div class="row"><span class="k">Based</span><span class="v">Cairo, Egypt</span></div>
-    <div class="row"><span class="k">Focus</span><span class="v">Software testing &middot; Web penetration</span></div>
+    <div class="row"><span class="k">Focus</span><span class="v">Software testing and web security</span></div>
     <div class="row"><span class="k">Certified</span><span class="v">eJPTv2 &middot; CAPT &middot; CWSE</span></div>
     <div class="row"><span class="k">Contact</span><span class="v"><a href="contact.html">Open the contact page</a></span></div>
   </div>
-  <div class="brk a"></div><div class="brk b"></div><div class="brk c"></div><div class="brk d"></div>
   <div class="lab tr"><b id="clock">--:--:--</b> <span style="opacity:.5">EET</span></div>
-  <div class="tick" id="tick"></div>
-</section></main><footer class="foot">
-  <div class="in"><span class="who"><b>Khaled Anter</b> &nbsp;/&nbsp; Software Tester</span><span class="r"></span></div>
+  </div>
+</section>
+</main><footer class="foot">
+  <div class="in"><span class="who"><b>Khaled Anter</b> &nbsp;/&nbsp; Software Tester</span><span class="r"></span><a class="mail" href="mailto:khaledanter1080@gmail.com">khaledanter1080@gmail.com</a></div>
 </footer>
 </body>
 </html>

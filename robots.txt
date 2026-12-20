@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /assets/og-card.html
 
 Sitemap: https://khaledanter4.github.io/sitemap.xml
