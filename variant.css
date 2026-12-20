@@ -767,3 +767,8 @@ html,body{ background:#000 !important; }
   body::after{ content:''; position:fixed; left:0; right:0; bottom:0; height:14px;
     background:#000; z-index:3; pointer-events:none; }
 }
+
+/* the wall's empty line: the [hidden] rule above loses to the pill's
+   display:flex !important, so the "nobody has planted yet" line never went
+   away once a name was planted. this restores it. */
+.gl-empty[hidden]{ display:none !important; }
