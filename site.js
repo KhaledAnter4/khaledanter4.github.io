@@ -13,22 +13,55 @@
   var head = document.querySelector('.hero') || document.querySelector('.phead');
 
   if (nav) {
+    var prog = document.querySelector('.navprogress');
+    var progFill = prog ? prog.querySelector('i') : null;
     var onScroll = function () {
       var y = window.scrollY || 0;
       var h = head ? head.offsetHeight : window.innerHeight;
+      var room = document.documentElement.scrollHeight - window.innerHeight;
       nav.classList.toggle('stuck', y > h - 96);
       nav.classList.toggle('scrolled', y > 2);
       if (glass) glass.classList.toggle('on', y > 2);
+      if (prog) {
+        prog.classList.toggle('on', room > 24);
+        if (progFill && room > 0) progFill.style.transform = 'scaleX(' + Math.min(1, y / room).toFixed(4) + ')';
+      }
     };
     addEventListener('scroll', onScroll, { passive: true });
     addEventListener('resize', onScroll);
     onScroll();
 
-    /* the sheen follows the pointer across the glass */
+    /* the sheen follows the pointer across the capsule */
     nav.addEventListener('pointermove', function (e) {
       var r = nav.getBoundingClientRect();
       nav.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
     }, { passive: true });
+  }
+
+  /* the plate under the links: it slides to whatever you are on or over */
+  var navLinks = document.querySelector('.navlinks');
+  var navPlate = navLinks ? navLinks.querySelector('.plate') : null;
+  function movePlate(el) {
+    if (!navPlate || !navLinks) return;
+    if (!el) el = navLinks.querySelector('a.on');
+    if (!el) { navPlate.classList.remove('on'); return; }
+    var lb = navLinks.getBoundingClientRect(), r = el.getBoundingClientRect();
+    if (!r.width) return;
+    navPlate.classList.add('live');
+    navPlate.style.width = r.width + 'px';
+    navPlate.style.transform = 'translateX(' + (r.left - lb.left).toFixed(1) + 'px)';
+    navPlate.classList.add('on');
+    requestAnimationFrame(function () { navPlate.classList.remove('live'); });
+  }
+  if (navLinks && navPlate) {
+    navLinks.addEventListener('pointerover', function (e) {
+      var a = e.target.closest ? e.target.closest('a') : null;
+      if (a) movePlate(a);
+    });
+    navLinks.addEventListener('pointerleave', function () { movePlate(); });
+    addEventListener('resize', function () { movePlate(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { movePlate(); });
+    setTimeout(function () { movePlate(); }, 60);
   }
 
   var menuBtn = document.getElementById('menuBtn');
@@ -157,39 +190,60 @@
     if (reduce && reduce.addEventListener) reduce.addEventListener('change', function (e) { dead = e.matches; });
   })();
 
-  /* ---------- the pointer ---------- */
+  /* ---------- the pointer: a lit ring with a tail ---------- */
   (function () {
     if (!window.matchMedia || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
     if (reduce && reduce.matches) return;
     var el = document.createElement('div');
     el.className = 'cursor';
     el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = '<span class="ring"></span><span class="dot"></span>';
+    el.innerHTML = '<span class="ring"></span><span class="dot"></span>' +
+      '<span class="t t1"></span><span class="t t2"></span><span class="t t3"></span>';
     document.body.appendChild(el);
     document.documentElement.classList.add('cursor-on');
     var ring = el.querySelector('.ring'), dot = el.querySelector('.dot');
+    var tails = [el.querySelector('.t1'), el.querySelector('.t2'), el.querySelector('.t3')];
     var x = -100, y = -100, rx = x, ry = y, live = false;
+    var tx = [x, x, x], ty = [y, y, y], hotEl = null;
 
     addEventListener('pointermove', function (e) {
       x = e.clientX; y = e.clientY;
-      if (!live) { live = true; el.classList.add('on'); }
+      if (!live) { live = true; rx = x; ry = y; tx = [x, x, x]; ty = [y, y, y]; el.classList.add('on'); }
     }, { passive: true });
     addEventListener('pointerdown', function () { el.classList.add('down'); });
     addEventListener('pointerup', function () { el.classList.remove('down'); });
-    addEventListener('pointerleave', function () { el.classList.remove('on'); live = false; });
+    addEventListener('pointerleave', function () { el.classList.remove('on'); live = false; hotEl = null; });
     addEventListener('pointerover', function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
-      var field = t.closest('input,textarea,select,[contenteditable]');
-      var hot = t.closest('a,button,[role="button"],h1.line,.brand');
-      el.classList.toggle('text', !!field);
-      el.classList.toggle('hot', !!hot && !field);
+      var fieldEl = t.closest('input,textarea,select,[contenteditable]');
+      var hot = t.closest('a,button,[role="button"],h1.line,.brand,.pcard,.conn .cl');
+      hotEl = (hot && !fieldEl) ? hot : null;
+      el.classList.toggle('text', !!fieldEl);
+      el.classList.toggle('hot', !!hotEl);
     });
 
     (function frame() {
-      rx += (x - rx) * 0.22; ry += (y - ry) * 0.22;
+      /* the ring leans toward the middle of what it is over */
+      var gx = x, gy = y;
+      if (hotEl && hotEl.isConnected) {
+        var r = hotEl.getBoundingClientRect();
+        var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        var dx = cx - x, dy = cy - y, d = Math.sqrt(dx * dx + dy * dy);
+        if (d < 96) { var k = (1 - d / 96) * 0.26; gx = x + dx * k; gy = y + dy * k; }
+      }
+      rx += (gx - rx) * 0.2; ry += (gy - ry) * 0.2;
+      var vx = gx - rx, vy = gy - ry;
+      var sp = Math.min(1, Math.sqrt(vx * vx + vy * vy) / 46);
+      ring.style.transform = 'translate3d(' + rx.toFixed(2) + 'px,' + ry.toFixed(2) + 'px,0) scale(' + (1 + sp * 0.16).toFixed(3) + ')';
       dot.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
-      ring.style.transform = 'translate3d(' + rx.toFixed(2) + 'px,' + ry.toFixed(2) + 'px,0)';
+      /* the tail follows the ring, each one a little further behind */
+      var lag = [0.34, 0.2, 0.11];
+      for (var i = 0; i < 3; i++) {
+        tx[i] += (rx - tx[i]) * lag[i];
+        ty[i] += (ry - ty[i]) * lag[i];
+        tails[i].style.transform = 'translate3d(' + tx[i].toFixed(2) + 'px,' + ty[i].toFixed(2) + 'px,0)';
+      }
       requestAnimationFrame(frame);
     })();
   })();
@@ -349,22 +403,28 @@
     }
     function clearAll() { LN.concat(KC).forEach(function (it) { it.grp.style.opacity = 0; }); }
 
-    var cur = 0, nextIdx = 1, timer = 0, bootT = 0, busy = false;
+    var cur = 0, nextIdx = 1, timer = 0, bootT = 0, busy = false, shown = 0, said = -1;
 
     function announce(i) {
+      if (said === i) return;
+      said = i;
       LINES.forEach(function (el, k) {
         if (k === i) el.removeAttribute('aria-hidden');
         else el.setAttribute('aria-hidden', 'true');
       });
     }
 
-    function setT(t) {
+    /* t is the time inside the sequence. from is the role leaving, to the role
+       arriving, so a hold always shows the role that belongs to it. */
+    function setT(t, from, to) {
       var i0 = Math.min(Math.floor(t / STEP), 2), local = t - i0 * STEP;
       clearAll();
-      if (local < HOLD) { paint(cur, 1, 0, null); return; }
+      if (local < HOLD) { paint(from, 1, 0, null); shown = from; announce(from); return; }
       var k = Math.max(0, Math.min(NSTEP - 1, Math.round((local - HOLD) / SD)));
-      var st = SEQ[k], idx = k < 8 ? cur : nextIdx;
+      var st = SEQ[k], idx = k < 8 ? from : to;
+      shown = idx;
       if (st.o > 0) paint(idx, st.o, st.s, st.sl);
+      announce(idx);
     }
 
     function reset() {
@@ -380,34 +440,37 @@
     function holdAt(i) {
       if (timer) { clearInterval(timer); timer = 0; }
       busy = false;
-      cur = i; nextIdx = (i + 1) % 3;
+      cur = i; nextIdx = (i + 1) % 3; shown = i;
       clearAll(); paint(cur, 1, 0, null);
       announce(cur);
       document.body.dataset.play = 'idle';
     }
 
+    /* the intro: role 0 holds, becomes 1, 1 holds, becomes 2, 2 holds. */
     function play() {
       if (timer) { clearInterval(timer); timer = 0; }
       if (bootT) { clearTimeout(bootT); bootT = 0; }
       reset();
       busy = true;
-      cur = 0; nextIdx = 1;
+      cur = 0; nextIdx = 1; shown = 0;
       document.body.dataset.play = 'run';
       var step = 1000 / 24, n = 0;
       var tick = function () {
         var t = n * step; n++;
         if (t >= TOTAL) { holdAt(2); return; }
-        setT(t);
+        var from = Math.min(Math.floor(t / STEP), 2);
+        setT(t, from, Math.min(from + 1, 2));
       };
-      setT(0); tick(); timer = setInterval(tick, step);
+      setT(0, 0, 1); tick(); timer = setInterval(tick, step);
     }
 
-    /* one step forward, on a click or the keyboard */
+    /* one step forward, on a click or the keyboard. A click during the intro
+       takes it over instead of being dropped: it steps from whatever role is
+       on screen right now. */
     function advance() {
-      if (busy) return;
       if (timer) { clearInterval(timer); timer = 0; }
       if (bootT) { clearTimeout(bootT); bootT = 0; }
-      var from = cur, to = (cur + 1) % 3;
+      var from = shown, to = (from + 1) % 3;
       if (reduce && reduce.matches) { holdAt(to); return; }
       cur = from; nextIdx = to;
       busy = true;
@@ -416,9 +479,10 @@
       var tick = function () {
         var t = t0 + n * step; n++;
         if (t >= t1) { holdAt(to); return; }
-        setT(t);
+        setT(t, from, to);
       };
-      setT(t0); tick(); timer = setInterval(tick, step);
+      reset();
+      setT(t0, from, to); tick(); timer = setInterval(tick, step);
     }
 
     var QS = new URLSearchParams(location.search);
@@ -428,8 +492,9 @@
       measure();
       if (FREEZE) {
         var fz = parseFloat(QS.get('t'));
-        cur = Math.min(Math.floor(fz / STEP), 2); nextIdx = (cur + 1) % 3;
-        setT(fz); announce(cur);
+        cur = Math.min(Math.floor(fz / STEP), 2); nextIdx = (cur + 1) % 3; shown = cur;
+        setT(fz, cur, Math.min(cur + 1, 2));
+        announce(cur);
         document.body.dataset.play = 'idle';
         return;
       }
@@ -448,4 +513,100 @@
       if (!FREEZE && !busy) { clearAll(); paint(cur, 1, 0, null); }
     });
   })();
+  /* ---------- what arrives as you scroll, and the bar that says there is more ---------- */
+  (function () {
+    var bar = document.getElementById('scrollbar');
+    var thumb = bar ? bar.querySelector('i') : null;
+    var lastY = window.scrollY || 0;
+
+    function progress() {
+      var room = document.documentElement.scrollHeight - window.innerHeight;
+      var can = room > 24;
+      if (bar) bar.classList.toggle('on', can);
+      if (!can || !thumb) return;
+      var p = Math.min(1, Math.max(0, (window.scrollY || 0) / room));
+      var travel = Math.max(0, bar.clientHeight - thumb.offsetHeight);
+      thumb.style.setProperty('--p', (p * travel).toFixed(1) + 'px');
+    }
+    addEventListener('scroll', progress, { passive: true });
+    addEventListener('resize', progress);
+    progress();
+
+    /* every block arrives when it comes into view, from above or below */
+    if (reduce && reduce.matches) return;
+    var els = [].slice.call(document.querySelectorAll(
+      '.sec, .sechead, .row, .pcard, .sk, .lister .it, .links a, .links .static, .prose, .cvrow, .phead h1, .phead .lede, .foot .in'
+    ));
+    if (!els.length || !window.IntersectionObserver) return;
+    els.forEach(function (el, i) {
+      el.classList.add('rv');
+      el.style.setProperty('--d', String(i % 4));
+    });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) en.target.classList.add('in');
+        else en.target.classList.remove('in');
+      });
+    }, { threshold: 0, rootMargin: '0px 0px -4% 0px' });
+    els.forEach(function (el) { io.observe(el); });
+    addEventListener('resize', function () { progress(); });
+  })();
+
+  /* ---------- clicking the dots and the lines lights them ---------- */
+  (function () {
+    var c = document.getElementById('stars');
+    if (!c || !window.field) return;
+
+    function toField(clientX, clientY) {
+      var w = window.innerWidth, h = window.innerHeight;
+      var s = Math.max(w / window.field.W, h / window.field.H);
+      return { x: (clientX - (w - window.field.W * s) / 2) / s, y: (clientY - (h - window.field.H * s) / 2) / s };
+    }
+
+    addEventListener('pointerdown', function (e) {
+      if (e.button !== 0) return;
+      var f = toField(e.clientX, e.clientY);
+      var p = window.field.hitTest(f.x, f.y, 52);
+      if (p) window.field.flareAt(p.x, p.y, true);
+      else window.field.flareAt(f.x, f.y, false);
+    }, { passive: true });
+
+    /* the connector: each branch and each of its three dots */
+    var lines = document.querySelectorAll('.conn .cl');
+    [].forEach.call(lines, function (g) {
+      var dot = g.querySelector('circle');
+      var clear = function () {
+        g.classList.remove('lit');
+        if (dot) dot.classList.remove('lit');
+      };
+      var light = function () {
+        g.classList.add('lit');
+        if (dot) dot.classList.add('lit');
+        clearTimeout(g._t);
+        g._t = setTimeout(clear, 1400);
+      };
+      g.addEventListener('click', light);
+      g.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); light(); }
+      });
+    });
+  })();
+
+  /* ---------- page to page, where the browser cannot animate it itself ---------- */
+  (function () {
+    if (window.CSS && CSS.supports && CSS.supports('view-transition-name: none')) return;
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a) return;
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (a.target && a.target !== '_self') return;
+      var href = a.getAttribute('href');
+      if (!href || href.charAt(0) === '#' || /^(mailto:|tel:|https?:|javascript:)/i.test(href)) return;
+      if (a.host && a.host !== location.host) return;
+      e.preventDefault();
+      document.documentElement.classList.add('leaving');
+      setTimeout(function () { location.href = href; }, 230);
+    });
+  })();
+
 })();

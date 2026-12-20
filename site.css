@@ -11,7 +11,9 @@ html,body{margin:0;padding:0;background:var(--base);overflow-x:hidden}
 body{color:var(--ink);font-family:var(--font-text);-webkit-font-smoothing:antialiased}
 a{color:inherit}
 #stars{position:fixed;inset:0;width:100%;height:100%;z-index:var(--z-field);pointer-events:none}
-#veil{position:fixed;inset:0;z-index:var(--z-field);pointer-events:none;background:var(--veil)}
+body::after{content:'';position:fixed;left:-12%;bottom:-22%;width:74vw;height:74vw;pointer-events:none;z-index:var(--z-field);
+  background:radial-gradient(closest-side,rgba(107,164,255,.11),rgba(107,164,255,0) 72%)}
+#veil{position:fixed;inset:0;z-index:var(--z-field);pointer-events:none;background:radial-gradient(120% 70% at 50% -8%,rgba(126,156,222,.20),rgba(126,156,222,0) 62%),var(--veil)}
 main{position:relative;z-index:var(--z-page)}
 .label{font-family:var(--font-mono);font-weight:500;font-size:var(--type-label);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--ink-3)}
 .pdot{width:var(--dot);height:var(--dot);border-radius:50%;background:var(--accent);display:inline-block;flex:0 0 auto}
@@ -27,19 +29,23 @@ main{position:relative;z-index:var(--z-page)}
   justify-content:space-between;padding:0 var(--page-pad);
   transition:height var(--dur-3) var(--ease),background var(--dur-3) var(--ease);
   border-bottom:var(--hairline) solid transparent;background:transparent;isolation:isolate}
-.nav.scrolled{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012));
-  -webkit-backdrop-filter:blur(20px) saturate(180%) brightness(1.04) url(#glassWarp);
-  backdrop-filter:blur(20px) saturate(180%) brightness(1.04) url(#glassWarp);
-  border-bottom-color:rgba(255,255,255,.07);
-  box-shadow:0 18px 40px -34px rgba(0,0,0,.95)}
-/* the rim: a light line along the top of the glass, brightest in the middle */
-.nav::before{content:'';position:absolute;left:0;right:0;top:0;height:var(--hairline);pointer-events:none;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.42) 16%,rgba(255,255,255,.72) 50%,rgba(255,255,255,.42) 84%,transparent);
-  opacity:0;transition:opacity var(--dur-2) var(--ease)}
-.nav.scrolled::before{opacity:1}
-/* the sheen: light that follows the pointer across the glass */
-.nav::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;
-  background:radial-gradient(420px 120px at var(--mx,50%) -30%,rgba(255,255,255,.16),transparent 72%);
+/* the band condenses into a floating capsule once the page moves */
+.nav.scrolled{height:var(--nav-h-stuck)}
+/* the capsule: one plate, inset from the edges, that carries the blur and the rim */
+.nav::before{content:'';position:absolute;left:var(--nav-cap-inset);right:var(--nav-cap-inset);
+  top:var(--nav-cap-top);bottom:var(--nav-cap-top);border-radius:18px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(20,22,29,.78),rgba(12,13,18,.70));
+  -webkit-backdrop-filter:blur(22px) saturate(170%) brightness(1.06) url(#glassWarp);
+  backdrop-filter:blur(22px) saturate(170%) brightness(1.06) url(#glassWarp);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.08),
+    0 26px 60px -34px rgba(0,0,0,.95);
+  opacity:0;transform:translateY(-6px) scale(.995);
+  transition:opacity var(--dur-3) var(--ease),transform var(--dur-3) var(--ease)}
+.nav.scrolled::before{opacity:1;transform:none}
+/* the sheen: light that follows the pointer across the capsule */
+.nav::after{content:'';position:absolute;left:var(--nav-cap-inset);right:var(--nav-cap-inset);
+  top:var(--nav-cap-top);bottom:var(--nav-cap-top);border-radius:18px;pointer-events:none;opacity:0;
+  background:radial-gradient(320px 90px at var(--mx,50%) -20%,rgba(255,255,255,.16),transparent 72%);
   transition:opacity var(--dur-2) var(--ease)}
 .nav.scrolled::after{opacity:1}
 .navglass{position:fixed;left:0;right:0;top:0;height:var(--glass-h);z-index:var(--z-glass);pointer-events:none;opacity:0;
@@ -48,30 +54,35 @@ main{position:relative;z-index:var(--z-page)}
   -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,1) 0,rgba(0,0,0,1) var(--glass-solid),rgba(0,0,0,0) var(--glass-fade));
   mask-image:linear-gradient(to bottom,rgba(0,0,0,1) 0,rgba(0,0,0,1) var(--glass-solid),rgba(0,0,0,0) var(--glass-fade))}
 .navglass.on{opacity:1;transition:none}
-.nav.stuck{height:var(--nav-h-stuck)}
-.brand{display:flex;align-items:center;gap:var(--gap-s);text-decoration:none;color:var(--ink)}
+/* how far down the page you are, a hairline across the very top */
+.navprogress{position:fixed;left:0;right:0;top:0;height:2px;z-index:41;pointer-events:none;opacity:0;
+  transition:opacity var(--dur-2) var(--ease)}
+.navprogress.on{opacity:1}
+.navprogress i{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(0);
+  background:linear-gradient(90deg,rgba(79,227,164,.85),rgba(107,164,255,.85))}
+.brand{display:flex;align-items:center;gap:var(--gap-s);text-decoration:none;color:var(--ink);position:relative;z-index:2}
 .brand svg{display:block}
 .wm svg{height:14px;width:auto;display:block;opacity:.92}
-.navlinks{display:flex;align-items:center;gap:var(--pill-gap);padding:var(--pill-pad);border-radius:var(--r-pill);
-  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.035));
-  -webkit-backdrop-filter:blur(14px) saturate(180%) brightness(1.06) url(#glassWarp);
-  backdrop-filter:blur(14px) saturate(180%) brightness(1.06) url(#glassWarp);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 0 0 1px rgba(255,255,255,.08),
-    0 14px 30px -18px rgba(0,0,0,.95)}
-.navlinks a{position:relative;display:flex;align-items:center;gap:var(--gap-xs);padding:var(--pill-item-y) var(--pill-item-x);border-radius:999px;
-  font-size:var(--type-nav);color:var(--ink-2);text-decoration:none;transition:color var(--dur-1) var(--ease),background var(--dur-1) var(--ease)}
-.navlinks a i{width:var(--dot-sm);height:var(--dot-sm);border-radius:50%;background:var(--accent);opacity:0;transition:opacity var(--dur-1) var(--ease)}
+/* the links: no pill. one plate slides under whichever one you are on or over */
+.navlinks{position:relative;display:flex;align-items:center;gap:2px;padding:0;border-radius:var(--r-pill);z-index:2}
+.navlinks .plate{position:absolute;left:0;top:0;height:100%;width:0;border-radius:var(--r-pill);pointer-events:none;
+  background:rgba(255,255,255,.085);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.06);
+  transform:translateX(0);opacity:0;
+  transition:transform var(--plate-dur) cubic-bezier(.22,1,.36,1),width var(--plate-dur) cubic-bezier(.22,1,.36,1),opacity var(--dur-2) var(--ease)}
+.navlinks .plate.on{opacity:1}
+.navlinks .plate.live{transition:none}
+.navlinks a{position:relative;display:flex;align-items:center;padding:9px 15px;border-radius:999px;z-index:1;
+  font-size:var(--type-nav);color:var(--ink-2);text-decoration:none;
+  transition:color var(--dur-1) var(--ease)}
 .navlinks a:hover{color:var(--ink)}
-.navlinks a.on{color:var(--ink);font-weight:500;background:var(--pill-on-bg);box-shadow:var(--pill-on-ring)}
-.navlinks a.on i{opacity:1}
+.navlinks a.on{color:var(--ink);font-weight:500}
 .navlinks a:focus-visible,.brand:focus-visible{outline:1px solid var(--accent);outline-offset:var(--r-xs)}
-/* the page pill can be picked up and dragged onto another page */
+/* the page you are on can be picked up and dragged onto another page */
 .navlinks a.on{cursor:grab}
-.navlinks.dragging a.on{background:none;box-shadow:none;cursor:grabbing}
-.navlinks a.droptarget{color:var(--ink)}
-.navlinks a.droptarget i{opacity:1}
+.navlinks.dragging a.on{cursor:grabbing}
+.navlinks.dragging .plate{opacity:0}
 .dragpill{position:fixed;z-index:41;pointer-events:none;border-radius:999px;
-  background:var(--pill-on-bg);box-shadow:var(--pill-on-ring);
+  background:rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.08);
   transition:transform .18s var(--ease),opacity .18s var(--ease)}
 .dragpill.live{transition:none}
 @media (prefers-reduced-motion: reduce){.navlinks a.on{cursor:pointer}}
@@ -79,9 +90,11 @@ main{position:relative;z-index:var(--z-page)}
   font-family:var(--font-mono);font-weight:500;font-size:var(--type-label);letter-spacing:var(--track-nav);text-transform:uppercase;color:var(--ink-2)}
 .menubtn span{display:block;width:16px;height:var(--hairline);background:currentColor;position:relative}
 .menubtn span::after{content:'';position:absolute;left:0;top:var(--s-1);width:16px;height:var(--hairline);background:currentColor}
-.sheet{position:fixed;inset:0;z-index:var(--z-sheet);background:var(--base);display:none;flex-direction:column;
-  padding:88px 24px 40px}
-.sheet.open{display:flex}
+.sheet{position:fixed;inset:0;z-index:var(--z-sheet);background:var(--base);display:flex;flex-direction:column;
+  padding:88px 24px 40px;opacity:0;visibility:hidden;transform:translateY(-10px);
+  transition:opacity .28s var(--ease),transform .28s var(--ease),visibility 0s linear .28s}
+.sheet.open{opacity:1;visibility:visible;transform:none;
+  transition:opacity .28s var(--ease),transform .28s var(--ease),visibility 0s}
 .sheet a{display:block;text-decoration:none;color:var(--ink);font-family:var(--font-display);font-size:var(--type-lede);
   letter-spacing:-.02em;padding:var(--s-5) 0;border-bottom:var(--hairline) solid var(--hair)}
 .sheet a.on{color:var(--accent)}
@@ -97,9 +110,6 @@ main{position:relative;z-index:var(--z-page)}
 .heroL{position:absolute;left:var(--page-pad);top:var(--hero-top);width:var(--hero-block)}
 .kick{display:flex;align-items:center;gap:var(--s-3);width:100%;max-width:var(--hero-col)}
 .kick .bar{width:var(--bar-w);height:var(--hairline);background:var(--accent)}
-.replay:hover{color:var(--ink)} .replay:hover svg{transform:rotate(-40deg)}
-.replay:focus-visible{outline:1px solid var(--accent);outline-offset:var(--r-xs);border-radius:var(--r-xs)}
-body[data-play="run"] .replay{opacity:.45}
 h1.line{position:relative;cursor:pointer;height:var(--lh-hero);margin:2px 0 0;font-family:var(--font-display);font-weight:400;font-size:var(--type-hero);
   line-height:var(--lh-hero);letter-spacing:var(--track-hero);color:var(--ink);white-space:nowrap;cursor:pointer}
 .line .ln{position:absolute;left:0;top:0;line-height:var(--lh-hero);white-space:nowrap;opacity:0;will-change:opacity}
@@ -118,8 +128,10 @@ h1.line:focus-visible{outline:1px solid var(--accent);outline-offset:var(--s-3)}
 .meta .row:last-child{border-bottom:var(--hairline) solid var(--hair)}
 .meta .k{font-family:var(--font-mono);font-size:var(--type-label);letter-spacing:var(--track-tag);text-transform:uppercase;color:var(--ink-3);
   display:flex;align-items:center;gap:var(--s-2);white-space:nowrap}
-.meta .v{font-size:var(--type-nav);color:var(--ink);text-align:right}
-.meta .v a{text-decoration:none;border-bottom:var(--hairline) solid var(--hair-strong)}
+.meta .v{font-size:var(--type-nav);color:var(--ink-2);text-align:right}
+.meta .v a{color:inherit;text-decoration:none;border-bottom:0}
+.meta .v a:hover{color:var(--ink-2)}
+.meta .v a:focus-visible{outline:1px solid var(--accent);outline-offset:4px;border-radius:2px}
 .brk{position:absolute;width:var(--corner-size);height:var(--corner-size);border:0 solid var(--hair-corner);pointer-events:none}
 .lab{position:absolute;font-family:var(--font-mono);font-weight:400;font-size:var(--type-label);letter-spacing:var(--track-nav);
   text-transform:uppercase;color:var(--ink-4);pointer-events:none}
@@ -303,7 +315,6 @@ h1.line:focus-visible{outline:1px solid var(--accent);outline-offset:var(--s-3)}
   .heroL{position:relative;left:auto;right:auto;top:auto;width:auto}
   .kick{width:auto}
   .kick .label{font-size:var(--type-label-sm);letter-spacing:var(--track-tag)}
-  .replay{display:none}
   h1.line{font-size:var(--type-hero-sm);line-height:var(--lh-hero-sm);white-space:normal;letter-spacing:-.03em}
   .line .ln,.line .ca,.line .slice{line-height:var(--lh-hero-sm);white-space:normal}
   .sub{width:auto;font-size:var(--type-lead-sm);margin-top:var(--s-7)}
@@ -338,24 +349,99 @@ h1.line:focus-visible{outline:1px solid var(--accent);outline-offset:var(--s-3)}
 }
 
 /* ============================================================
-   the pointer: a small ring that knows what it is over
+   the pointer: a lit ring with a tail, and it knows what it is over
    ============================================================ */
 .cursor{position:fixed;left:0;top:0;z-index:var(--z-cursor,200);pointer-events:none;opacity:0;
-  transition:opacity var(--dur-1) var(--ease)}
+  transition:opacity var(--dur-2) var(--ease);mix-blend-mode:screen;will-change:transform}
 .cursor.on{opacity:1}
-.cursor .ring{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;
-  border:var(--hairline) solid rgba(255,255,255,.55);
-  transition:width .18s var(--ease),height .18s var(--ease),margin .18s var(--ease),
-    border-color .18s var(--ease),background-color .18s var(--ease)}
-.cursor .dot{position:absolute;left:0;top:0;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;
-  background:var(--accent);transition:opacity .18s var(--ease)}
-.cursor.hot .ring{width:44px;height:44px;margin:-22px 0 0 -22px;border-color:var(--accent);
-  background-color:rgba(255,255,255,.05)}
+.cursor .ring{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.62);
+  box-shadow:0 0 18px rgba(255,255,255,.14),inset 0 0 12px rgba(255,255,255,.10);
+  transition:width .26s cubic-bezier(.22,1,.36,1),height .26s cubic-bezier(.22,1,.36,1),
+    margin .26s cubic-bezier(.22,1,.36,1),border-color .26s var(--ease),
+    background-color .26s var(--ease),box-shadow .26s var(--ease)}
+.cursor .dot{position:absolute;left:0;top:0;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;
+  background:var(--accent);box-shadow:0 0 10px rgba(79,227,164,.9);
+  transition:opacity .2s var(--ease)}
+.cursor .t{position:absolute;left:0;top:0;border-radius:50%;background:var(--accent);opacity:0;
+  transition:opacity .2s var(--ease)}
+.cursor.on .t{opacity:.5}
+.cursor.on .t2{opacity:.3}
+.cursor.on .t3{opacity:.15}
+.cursor.hot .ring{width:56px;height:56px;margin:-28px 0 0 -28px;border-color:var(--accent);
+  background-color:rgba(79,227,164,.10);box-shadow:0 0 26px rgba(79,227,164,.35),inset 0 0 18px rgba(79,227,164,.18)}
 .cursor.hot .dot{opacity:0}
-.cursor.down .ring{width:16px;height:16px;margin:-8px 0 0 -8px}
-.cursor.text .ring{width:3px;height:22px;margin:-11px 0 0 -1px;border-radius:2px;background:rgba(255,255,255,.6);
-  border-color:transparent}
-.cursor.text .dot{opacity:0}
+.cursor.hot .t{opacity:0}
+.cursor.down .ring{width:24px;height:24px;margin:-12px 0 0 -12px;background-color:rgba(79,227,164,.22)}
+.cursor.text .ring{width:2px;height:24px;margin:-12px 0 0 -1px;border-radius:2px;border-color:transparent;
+  background:rgba(255,255,255,.75);box-shadow:0 0 10px rgba(255,255,255,.35)}
+.cursor.text .dot,.cursor.text .t{opacity:0}
 html.cursor-on,html.cursor-on *{cursor:none !important}
 html.cursor-on input,html.cursor-on textarea,html.cursor-on select,html.cursor-on [contenteditable]{cursor:auto !important}
 @media (prefers-reduced-motion:reduce){.cursor{display:none}html.cursor-on,html.cursor-on *{cursor:auto !important}}
+
+/* ============================================================
+   scroll: what arrives as you move, and the bar that says there is more
+   ============================================================ */
+.rv{opacity:0;transform:translate3d(0,var(--reveal-y),0);
+  transition:opacity var(--dur-5) var(--ease),transform var(--dur-5) cubic-bezier(.22,1,.36,1);
+  transition-delay:calc(var(--d,0) * 70ms)}
+.rv.in{opacity:1;transform:none}
+.rv.up{opacity:0;transform:translate3d(0,calc(var(--reveal-y) * -.6),0);transition-delay:0ms}
+
+.scrollbar{position:fixed;right:var(--s-5);top:50%;transform:translateY(-50%);width:2px;height:var(--ind-h);
+  z-index:var(--z-ind);pointer-events:none;opacity:0;transition:opacity var(--dur-3) var(--ease)}
+.scrollbar.on{opacity:1}
+.scrollbar .track{position:absolute;inset:-4px -3px;border-radius:3px;background:rgba(8,9,13,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)}
+.scrollbar .rail{position:absolute;left:0;top:0;width:2px;height:100%;border-radius:2px;background:rgba(255,255,255,.20)}
+.scrollbar i{position:absolute;left:0;top:0;width:2px;height:var(--ind-thumb);border-radius:2px;background:var(--accent);
+  box-shadow:0 0 10px rgba(79,227,164,.6);transform:translateY(var(--p,0px));transition:transform .1s linear}
+
+/* the connector answers a click with light */
+.conn .cl{cursor:pointer}
+.conn path.ln{stroke:var(--hair-line);transition:stroke var(--dur-2) var(--ease)}
+.conn .cl:hover path.ln{stroke:rgba(255,255,255,.46)}
+.conn .cl.lit path.ln{stroke:var(--accent);filter:drop-shadow(0 0 5px rgba(79,227,164,.85))}
+.conn circle{fill:var(--accent);transition:fill var(--dur-2) var(--ease),r var(--dur-2) var(--ease)}
+.conn .cl.lit circle{fill:#fff;r:5;filter:drop-shadow(0 0 9px rgba(79,227,164,.95))}
+
+/* ============================================================
+   page to page: a native view transition where it exists, a fade where it does not
+   ============================================================ */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vt-out .3s var(--ease) both}
+::view-transition-new(root){animation:vt-in .46s cubic-bezier(.22,1,.36,1) both}
+@keyframes vt-out{to{opacity:0;transform:translateY(-12px)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(16px)}}
+main,.foot{transition:opacity .3s var(--ease),transform .3s var(--ease)}
+html.leaving main,html.leaving .foot{opacity:0;transform:translateY(-10px)}
+@keyframes page-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+html.js main{animation:page-in .5s cubic-bezier(.22,1,.36,1) both}
+
+@media (prefers-reduced-motion:reduce){
+  .rv,.rv.in,.rv.up{opacity:1;transform:none;transition:none}
+  html.js main{animation:none}
+  main,.foot{transition:none}
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+  .scrollbar i{transition:none}
+}
+
+/* the pointer's tail, three fading steps behind the ring */
+.cursor .t1{width:4px;height:4px;margin:-2px 0 0 -2px}
+.cursor .t2{width:3px;height:3px;margin:-1.5px 0 0 -1.5px}
+.cursor .t3{width:2px;height:2px;margin:-1px 0 0 -1px}
+
+@media (max-width:1180px){
+  .nav::before,.nav::after{left:var(--page-pad-md);right:var(--page-pad-md)}
+}
+@media (max-width:760px){
+  .nav::before,.nav::after{left:12px;right:12px;top:8px;bottom:8px;border-radius:16px}
+  .nav.scrolled{height:var(--nav-h-sm)}
+  .scrollbar{right:8px;height:48px}
+  .scrollbar i{height:14px}
+}
+
+/* the home page is the hero and the closing band, and it fits the screen */
+body.page-home .hero{min-height:calc(100vh - 132px);min-height:calc(100svh - 132px)}
+body.page-home .hero .tick{bottom:var(--s-7)}
+@media (max-width:760px){body.page-home .hero{min-height:0}}

@@ -8,22 +8,22 @@
 
 :root{
   /* ---------- ground ---------- */
-  --base:#050506;          /* the page. about 75% of any view */
-  --raised:#0B0B0D;
-  --panel:#121215;
+  --base:#0B0C12;          /* the page. about 75% of any view */
+  --raised:#111219;
+  --panel:#1B1C25;
 
   /* ---------- ink ---------- */
   --ink:#EDEDEF;           /* 17.4:1 on base. type and marks */
-  --ink-2:#9A9AA1;         /* 7.3:1. secondary copy */
-  --ink-3:#787882;         /* 4.7:1. labels, metadata. the floor */
-  --ink-4:#6E6E76;         /* corner labels */
+  --ink-2:#A7A7B0;         /* secondary copy */
+  --ink-3:#8B8B95;         /* labels, metadata. the floor */
+  --ink-4:#7C7C86;         /* corner labels */
   --ink-word:#C8C8CE;      /* the kick words above the headline */
 
   /* ---------- hairlines ---------- */
-  --hair:rgba(255,255,255,.08);
-  --hair-strong:rgba(255,255,255,.14);
-  --hair-corner:rgba(255,255,255,.20);
-  --hair-line:rgba(255,255,255,.22);   /* the connector */
+  --hair:rgba(255,255,255,.10);
+  --hair-strong:rgba(255,255,255,.17);
+  --hair-corner:rgba(255,255,255,.24);
+  --hair-line:rgba(255,255,255,.26);   /* the connector */
 
   /* ---------- signal ---------- */
   --accent:#4FE3A4;        /* 12.5:1 as text, and a fill */
@@ -120,8 +120,8 @@
 
   /* ---------- bloom ---------- */
   --bloom-size:900px;
-  --bloom:radial-gradient(closest-side,rgba(79,227,164,.20),rgba(107,164,255,.10) 46%,rgba(5,5,6,0) 66%);
-  --veil:linear-gradient(90deg,rgba(5,5,6,.62) 0%,rgba(5,5,6,.54) 42%,rgba(5,5,6,0) 66%);
+  --bloom:radial-gradient(closest-side,rgba(79,227,164,.26),rgba(107,164,255,.13) 46%,rgba(11,12,18,0) 66%);
+  --veil:linear-gradient(90deg,rgba(8,9,13,.60) 0%,rgba(8,9,13,.50) 42%,rgba(11,12,18,0) 66%);
 
   /* ---------- motion ---------- */
   --ease:ease;
@@ -129,6 +129,8 @@
   --dur-2:.22s;
   --dur-3:.25s;
   --dur-4:.35s;
+  --dur-5:.62s;
+  --plate-dur:.42s;
   --hero-hold:1000ms;      /* each line rests this long */
   --hero-step:41.6667ms;   /* 24 steps a second */
   --hero-steps:12;
@@ -139,6 +141,7 @@
   --z-page:1;
   --z-glass:39;
   --z-nav:40;
+  --z-ind:35;
   --z-sheet:60;
 }
 
@@ -161,4 +164,9 @@
   --type-lead-sm:15.5px;
   --type-kick-sm:10.5px;
   --type-label-sm:9px;
+  --reveal-y:20px;
+  --ind-h:64px;
+  --ind-thumb:18px;
+  --nav-cap-top:10px;
+  --nav-cap-inset:20px;
 }
