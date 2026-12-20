@@ -519,3 +519,20 @@ body:not(.on-home) .reel > .panel{ padding-right:calc(var(--page-pad) + 34px) !i
 .conn::after{ content:''; position:absolute; left:0; bottom:0; width:104px; height:1px;
   background:rgba(79,227,164,.9); box-shadow:0 0 10px rgba(79,227,164,.45); }
 .sub{ margin-top:18px !important; }
+
+/* the block never resizes with the role: the h1 keeps a reserved slot */
+.heroL{ position:relative !important; }
+#roles{ min-height:calc(var(--lh-hero) * 1.02); }
+
+/* the corner box hugs the block itself, an even margin on all four sides */
+.heroL::after{ content:''; position:absolute; inset:-16px; pointer-events:none; z-index:1;
+  background:
+    linear-gradient(rgba(79,227,164,.75),rgba(79,227,164,.75)) left top / 16px 1px no-repeat,
+    linear-gradient(rgba(79,227,164,.75),rgba(79,227,164,.75)) left top / 1px 16px no-repeat,
+    linear-gradient(rgba(79,227,164,.75),rgba(79,227,164,.75)) right top / 16px 1px no-repeat,
+    linear-gradient(rgba(79,227,164,.75),rgba(79,227,164,.75)) right top / 1px 16px no-repeat,
+    linear-gradient(rgba(79,227,164,.75),rgba(79,227,164,.75)) left bottom / 16px 1px no-repeat,
+    linear-gradient(rgba(79,227,164,.75),rgba(79,227,164,.75)) left bottom / 1px 16px no-repeat,
+    linear-gradient(rgba(79,227,164,.75),rgba(79,227,164,.75)) right bottom / 16px 1px no-repeat,
+    linear-gradient(rgba(79,227,164,.75),rgba(79,227,164,.75)) right bottom / 1px 16px no-repeat;
+  filter:drop-shadow(0 0 6px rgba(79,227,164,.45)); }
