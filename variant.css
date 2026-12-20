@@ -724,3 +724,46 @@ html,body{ background:#000 !important; }
   /* the skills panel ends closer to its last tile */
   #skills.panel--sec{ padding-bottom:calc(var(--foot-h) + 30px) !important; }
 }
+
+
+/* ===== round 2: the label names the panel on screen, heads settle fast,
+   the hero paragraph follows the rule, one panel per screen on the phone,
+   and the skills panel grows instead of clipping on a laptop ===== */
+.sechead.rv{ transition-duration:.2s !important; transition-delay:0s !important; }
+@media (max-width:760px){
+  /* every panel fills at least one screen: nothing of the next one shows */
+  .reel > .panel{ min-height:100svh !important; }
+  /* the paragraph follows the green rule; the facts block absorbs the rest */
+  body.page-home .heroL .sub{ margin-top:26px !important; padding-bottom:0 !important; }
+  body.page-home .meta{ margin-top:auto !important; }
+  body.page-home .meta .row{ padding:18px 0 !important; }
+}
+@media (min-width:761px) and (max-width:1400px){
+  /* the six skill tiles need more room than one screen here: let the panel grow */
+  html{ scroll-snap-type:y proximity !important; }
+  #skills.panel--sec{ height:auto !important; max-height:none !important;
+    min-height:100svh !important; overflow:visible !important; }
+}
+
+@media (max-width:760px){
+  /* the section head clears the nav and its fade: nothing paints a heading half-dim */
+  .reel > .panel{ padding-top:calc(var(--nav-h-sm) + 46px) !important; }
+}
+
+
+@media (min-width:761px) and (max-width:1400px){
+  /* the skills panel grows here, so its head can clear the nav like it does at 1440 */
+  #skills.panel--sec{ padding-top:calc(var(--nav-h) + 74px) !important; }
+}
+/* the first role is on screen before the script paints anything */
+.line .grp:first-child{ opacity:1; }
+@media (max-width:760px){
+  /* the bar is opaque, so nothing of the next panel reads through it, and it stays
+     under the garden line so that line keeps its words */
+  .foot{ background:#000 !important; }
+}
+@media (max-width:760px){
+  /* the bar sits 10px off the bottom edge: fill that gap so no heading shows under it */
+  body::after{ content:''; position:fixed; left:0; right:0; bottom:0; height:14px;
+    background:#000; z-index:3; pointer-events:none; }
+}

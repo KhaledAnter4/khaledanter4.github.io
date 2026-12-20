@@ -18,8 +18,19 @@
       nav.classList.toggle('scrolled', y > 2);
       var lbl = document.getElementById('proglabel');
       if (lbl) {
-        var ps = document.querySelectorAll('.reel > .panel'), cur = null;
-        for (var i = 0; i < ps.length; i++) { if (ps[i].offsetTop <= y + 4) cur = ps[i]; }
+        /* the panel that owns the middle of the screen, measured, not offsetTop */
+        var ps = document.querySelectorAll('.reel > .panel'), cur = null, mid = window.innerHeight * 0.5;
+        for (var i = 0; i < ps.length; i++) {
+          var r = ps[i].getBoundingClientRect();
+          if (r.top <= mid && r.bottom > mid) { cur = ps[i]; break; }
+        }
+        if (!cur) {
+          var near = 1e9;
+          for (var k = 0; k < ps.length; k++) {
+            var rk = ps[k].getBoundingClientRect(), d = Math.abs(rk.top - mid);
+            if (d < near) { near = d; cur = ps[k]; }
+          }
+        }
         if (cur) {
           var name = cur.getAttribute('data-label') || cur.id;
           if (lbl.textContent !== name) lbl.textContent = name;
@@ -29,6 +40,7 @@
     };
     addEventListener('scroll', onScroll, { passive: true });
     addEventListener('resize', onScroll);
+    addEventListener('scrollend', onScroll);
     onScroll();
   }
 
@@ -252,9 +264,9 @@
       { o: 0.72, s: 6.8, sl: [-9, 6, -4, 2] },
       { o: 0.38, s: 1.6, sl: null },
       { o: 0.14, s: 7.5, sl: [7, -5, 3, -8] },
-      { o: 0.00, s: 0.0, sl: null },
-      { o: 0.00, s: 0.0, sl: null },
-      { o: 0.00, s: 0.0, sl: null },
+      { o: 0.20, s: 0.0, sl: null },
+      { o: 0.26, s: 0.0, sl: null },
+      { o: 0.32, s: 0.0, sl: null },
       { o: 0.30, s: 6.2, sl: [-7, 4, -3, 6] },
       { o: 0.75, s: 2.2, sl: [3, -2, 1, -3] },
       { o: 1.00, s: 0.6, sl: null },
@@ -277,6 +289,8 @@
       return { grp: g, base: el, r: r, b: b, sl: sl };
     }
     var LN = LINES.map(build);
+    /* the first role is on screen before any timer runs */
+    try { paint(0, 1, 0, null); } catch (e) {}
     var narrow = function () { return window.matchMedia('(max-width:760px),(max-height:520px)').matches; };
 
     function measure() {
@@ -338,7 +352,8 @@
       var k = Math.max(0, Math.min(NSTEP - 1, Math.round((local - HOLD) / SD)));
       var st = SEQ[k], idx = k < 8 ? from : to;
       shown = idx;
-      if (st.o > 0) paint(idx, st.o, st.s, st.sl);
+      /* never leave the slot empty: the outgoing role holds a floor until the next arrives */
+      paint(idx, st.o > 0 ? st.o : 0.55, st.s, st.sl);
       announce(idx);
     }
 
