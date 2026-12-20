@@ -32,9 +32,9 @@
   [data-variant="2"] .gl-plus-l{ display:none; }.gl-form{ left:12px !important; right:12px !important; width:auto !important; transform:none !important;
     bottom:150px !important; grid-template-columns:1fr !important; }[data-variant="2"] .gl-form{ bottom:80px !important; }.gl-empty{ left:50% !important; right:auto !important; transform:translateX(-50%) !important; bottom:64px !important;
     width:calc(100% - 40px); text-align:center; }.gl-pop{ width:calc(100% - 24px); left:12px !important; }}/* ---- reserved bands: stars in the sky strip, plants in the ground strip ---- */
-:root{ --band:150px; }.foot{ height:var(--band) !important; align-items:flex-start !important; padding-top:6px !important;
+:root{ --band:190px; }.foot{ height:var(--band) !important; align-items:flex-start !important; padding-top:6px !important;
   background:none !important; border-top-color:rgba(255,255,255,.10) !important; }.foot .in{ align-items:flex-start !important; }.panel{ padding-bottom:calc(var(--band) + 12px) !important; padding-top:calc(var(--nav-h) + 74px) !important; }.hero{ padding-bottom:calc(var(--band) + 16px); }
-@media (max-width:760px){:root{ --band:120px; }.panel{ padding-bottom:calc(var(--band) + 8px) !important; }}/* ---- the empty space, one use per variant ---- */
+@media (max-width:760px){:root{ --band:150px; }.panel{ padding-bottom:calc(var(--band) + 8px) !important; }}/* ---- the empty space, one use per variant ---- */
 .gl-side,.gl-live,.gl-index{ display:none; }.gl-k{ display:block; font-family:var(--font-mono); font-size:10px; letter-spacing:.2em; text-transform:uppercase;
   color:rgba(170,192,214,.72); }.gl-side p{ margin:6px 0 0; }.gl-side .gl-v{ font-size:16px; line-height:1.45; color:rgba(226,236,246,.9); max-width:24ch; }.gl-side .gl-m{ font-family:var(--font-mono); font-size:11px; letter-spacing:.08em; color:rgba(180,200,220,.7); }.gl-side a,.gl-index a{ display:inline-block; margin-top:14px; font-family:var(--font-mono); font-size:10px;
   letter-spacing:.2em; text-transform:uppercase; color:rgba(79,227,164,.9); text-decoration:none;
@@ -96,8 +96,8 @@ html[data-variant="3"]{ --base:#000000; }[data-variant="3"] .gl-wash{ background
     linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,.24)) right bottom/18px 1px no-repeat;
 }/* the facts table keeps the reference's little green lamp on every label */
 [data-variant="3"] .meta .k::before{ background:var(--accent); box-shadow:0 0 6px rgba(79,227,164,.55); }/* a shorter, lighter ground band: the planting is a low hedge, not a fence */
-:root{ --band:112px; }
-@media (max-width:760px){:root{ --band:96px; }}/* the brackets need room the phone does not have */
+:root{ --band:152px; }
+@media (max-width:760px){:root{ --band:128px; }}/* the brackets need room the phone does not have */
 @media (max-width:760px){ [data-variant="3"] body.page-home .heroL::before{ display:none; } }/* the connector is out of sight: hidden rather than deleted, because the hero's
    columns are laid out around it and taking the element out moved the facts
    table off the right edge */
