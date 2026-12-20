@@ -38,32 +38,24 @@
     }, { passive: true });
   }
 
-  /* the plate under the links: it slides to whatever you are on or over */
-  var navLinks = document.querySelector('.navlinks');
-  var navPlate = navLinks ? navLinks.querySelector('.plate') : null;
-  function movePlate(el) {
-    if (!navPlate || !navLinks) return;
-    if (!el) el = navLinks.querySelector('a.on');
-    if (!el) { navPlate.classList.remove('on'); return; }
-    var lb = navLinks.getBoundingClientRect(), r = el.getBoundingClientRect();
-    if (!r.width) return;
-    navPlate.classList.add('live');
-    navPlate.style.width = r.width + 'px';
-    navPlate.style.transform = 'translateX(' + (r.left - lb.left).toFixed(1) + 'px)';
-    navPlate.classList.add('on');
-    requestAnimationFrame(function () { navPlate.classList.remove('live'); });
+  /* the switcher: one control that says where you are and opens the index */
+  var sw = document.getElementById('sw');
+  var swBtn = document.getElementById('swBtn');
+  var swPanel = document.getElementById('swPanel');
+  var swTimer = 0;
+  function swSet(on) {
+    if (!sw || !swBtn) return;
+    sw.classList.toggle('open', on);
+    swBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
   }
-  if (navLinks && navPlate) {
-    navLinks.addEventListener('pointerover', function (e) {
-      var a = e.target.closest ? e.target.closest('a') : null;
-      if (a) movePlate(a);
-    });
-    navLinks.addEventListener('pointerleave', function () { movePlate(); });
-    addEventListener('resize', function () { movePlate(); });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { movePlate(); });
-    setTimeout(function () { movePlate(); }, 60);
+  if (sw && swBtn) {
+    swBtn.addEventListener('click', function (e) { e.stopPropagation(); swSet(!sw.classList.contains('open')); });
+    sw.addEventListener('pointerenter', function () { clearTimeout(swTimer); swSet(true); });
+    sw.addEventListener('pointerleave', function () { clearTimeout(swTimer); swTimer = setTimeout(function () { swSet(false); }, 240); });
+    sw.addEventListener('focusin', function () { clearTimeout(swTimer); swSet(true); });
+    sw.addEventListener('focusout', function (e) { if (!sw.contains(e.relatedTarget)) swSet(false); });
+    addEventListener('click', function (e) { if (sw && !sw.contains(e.target)) swSet(false); });
   }
-
   var menuBtn = document.getElementById('menuBtn');
   var sheet = document.getElementById('sheet');
   var sheetClose = document.getElementById('sheetClose');
@@ -90,162 +82,52 @@
     var href = (a.getAttribute('href') || '').split('#')[0].split('/').pop();
     if (href === here) { a.classList.add('on'); a.setAttribute('aria-current', 'page'); }
   };
-  [].forEach.call(document.querySelectorAll('.navlinks a, .sheet a'), mark);
+  [].forEach.call(document.querySelectorAll('.sw-panel a, .sheet a'), mark);
+  var swCur = document.querySelector('.sw-cur');
+  var swOn = document.querySelector('.sw-panel a.on');
+  if (swCur && swOn) swCur.textContent = swOn.querySelector('.sw-l').textContent;
 
-  /* ---------- the page pill: pick it up and drop it on another page ---------- */
-  (function () {
-    var links = document.querySelector('.navlinks');
-    if (!links || !window.PointerEvent) return;
-    var ghost = null, origin = null, target = null;
-    var startX = 0, startY = 0, moved = false, box = null, baseLeft = 0, dead = false;
-
-    var clamp = function (v, a, b) { return v < a ? a : (v > b ? b : v); };
-
-    var targetAt = function (x, y) {
-      var items = links.querySelectorAll('a');
-      for (var i = 0; i < items.length; i++) {
-        var r = items[i].getBoundingClientRect();
-        if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return items[i];
-      }
-      return null;
-    };
-    var clearTarget = function () {
-      if (target) target.classList.remove('droptarget');
-      target = null;
-    };
-    var blockDrag = function (ev) { ev.preventDefault(); };
-    var off = function (e) {
-      removeEventListener('pointermove', onMove);
-      removeEventListener('pointerup', onUp);
-      removeEventListener('pointercancel', onUp);
-      removeEventListener('dragstart', blockDrag, true);
-      links.classList.remove('dragging');
-      document.documentElement.style.cursor = '';
-      if (origin) { try { origin.releasePointerCapture(e.pointerId); } catch (err) {} }
-    };
-
-    function onMove(e) {
-      var dx = e.clientX - startX, dy = e.clientY - startY;
-      if (!moved && Math.abs(dx) + Math.abs(dy) < 5) return;
-      if (!moved) { moved = true; document.documentElement.style.cursor = 'grabbing'; }
-      var x = clamp(baseLeft + dx, box.left, box.right - ghost.offsetWidth);
-      ghost.style.transform = 'translate3d(' + (x - baseLeft) + 'px,0,0)';
-      var t = targetAt(e.clientX, e.clientY);
-      if (t !== target) {
-        clearTarget();
-        if (t && t !== origin) { target = t; target.classList.add('droptarget'); }
-      }
-      if (e.cancelable) e.preventDefault();
-    }
-
-    function onUp(e) {
-      off(e);
-      if (e.type === 'pointercancel') {
-        clearTarget();
-        if (ghost) { ghost.remove(); ghost = null; }
-        return;
-      }
-      if (!moved) {
-        if (ghost) { ghost.remove(); ghost = null; }
-        return;
-      }
-      /* the browser still fires a click on the pill we picked up; swallow it */
-      var kill = function (ev) { ev.preventDefault(); ev.stopPropagation(); removeEventListener('click', kill, true); };
-      addEventListener('click', kill, true);
-      var herePage = (location.pathname.split('/').pop() || 'index.html');
-      var href = target ? (target.getAttribute('href') || '').split('#')[0] : '';
-      if (href && href !== herePage) { location.href = href; return; }
-      clearTarget();
-      var g = ghost; ghost = null;
-      g.classList.remove('live');
-      g.style.transform = 'translate3d(0,0,0)';
-      setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 220);
-    }
-
-    links.addEventListener('pointerdown', function (e) {
-      if (dead || e.button !== 0 || e.pointerType !== 'mouse') return;
-      if (reduce && reduce.matches) return;
-      var a = e.target.closest ? e.target.closest('a') : null;
-      if (!a || !a.classList.contains('on')) return;
-      origin = a; startX = e.clientX; startY = e.clientY; moved = false; target = null;
-      box = links.getBoundingClientRect();
-      var r = a.getBoundingClientRect();
-      baseLeft = r.left;
-      ghost = document.createElement('span');
-      ghost.className = 'dragpill live';
-      ghost.setAttribute('aria-hidden', 'true');
-      ghost.style.left = r.left + 'px';
-      ghost.style.top = r.top + 'px';
-      ghost.style.width = r.width + 'px';
-      ghost.style.height = r.height + 'px';
-      document.body.appendChild(ghost);
-      links.classList.add('dragging');
-      addEventListener('dragstart', blockDrag, true);
-      try { a.setPointerCapture(e.pointerId); } catch (err) {}
-      addEventListener('pointermove', onMove);
-      addEventListener('pointerup', onUp);
-      addEventListener('pointercancel', onUp);
-    });
-
-    if (reduce && reduce.addEventListener) reduce.addEventListener('change', function (e) { dead = e.matches; });
-  })();
-
-  /* ---------- the pointer: a lit ring with a tail ---------- */
+  /* ---------- the pointer: the arrow you know, on a pixel grid ---------- */
   (function () {
     if (!window.matchMedia || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
     if (reduce && reduce.matches) return;
+    var B = ['X..........','XX.........','XXX........','XXXX.......','XXXXX......','XXXXXX.....',
+             'XXXXXXX....','XXXXXXXX...','XXXXXXXXX..','XXXXXXXXXX.','XXXXXXXXXXX','XXXXXXX....',
+             'XXX.XXXX...','XX..XXXX...','X....XXX...','.....XXX...','......XX...','......XX...'];
+    var CW = 11, CH = B.length, K = 1.5;
     var el = document.createElement('div');
     el.className = 'cursor';
     el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = '<span class="ring"></span><span class="dot"></span>' +
-      '<span class="t t1"></span><span class="t t2"></span><span class="t t3"></span>';
+    el.innerHTML = '<canvas class="arw" width="' + CW + '" height="' + CH + '"></canvas><u class="caret"></u>';
     document.body.appendChild(el);
     document.documentElement.classList.add('cursor-on');
-    var ring = el.querySelector('.ring'), dot = el.querySelector('.dot');
-    var tails = [el.querySelector('.t1'), el.querySelector('.t2'), el.querySelector('.t3')];
-    var x = -100, y = -100, rx = x, ry = y, live = false;
-    var tx = [x, x, x], ty = [y, y, y], hotEl = null;
-
+    var cv = el.querySelector('.arw'), cx2 = cv.getContext('2d');
+    cv.style.width = (CW * K) + 'px';
+    cv.style.height = (CH * K) + 'px';
+    function paint(col) {
+      cx2.clearRect(0, 0, CW, CH);
+      cx2.fillStyle = col;
+      for (var yy = 0; yy < CH; yy++) for (var xx = 0; xx < CW; xx++) if (B[yy].charAt(xx) === 'X') cx2.fillRect(xx, yy, 1, 1);
+    }
+    paint('#F4F7F6');
+    var hot = false, x = -100, y = -100, live = false;
     addEventListener('pointermove', function (e) {
       x = e.clientX; y = e.clientY;
-      if (!live) { live = true; rx = x; ry = y; tx = [x, x, x]; ty = [y, y, y]; el.classList.add('on'); }
+      if (!live) { live = true; el.classList.add('on'); }
+      el.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
     }, { passive: true });
     addEventListener('pointerdown', function () { el.classList.add('down'); });
     addEventListener('pointerup', function () { el.classList.remove('down'); });
-    addEventListener('pointerleave', function () { el.classList.remove('on'); live = false; hotEl = null; });
+    addEventListener('pointerleave', function () { el.classList.remove('on'); live = false; });
     addEventListener('pointerover', function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
-      var fieldEl = t.closest('input,textarea,select,[contenteditable]');
-      var hot = t.closest('a,button,[role="button"],h1.line,.brand,.pcard,.conn .cl');
-      hotEl = (hot && !fieldEl) ? hot : null;
-      el.classList.toggle('text', !!fieldEl);
-      el.classList.toggle('hot', !!hotEl);
+      var field = t.closest('input,textarea,select,[contenteditable]');
+      var h = t.closest('a,button,[role="button"],h1.line,.brand,.pcard,.conn .cl');
+      var nowHot = !!(h && !field);
+      el.classList.toggle('text', !!field);
+      if (nowHot !== hot) { hot = nowHot; paint(hot ? '#4FE3A4' : '#F4F7F6'); }
     });
-
-    (function frame() {
-      /* the ring leans toward the middle of what it is over */
-      var gx = x, gy = y;
-      if (hotEl && hotEl.isConnected) {
-        var r = hotEl.getBoundingClientRect();
-        var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-        var dx = cx - x, dy = cy - y, d = Math.sqrt(dx * dx + dy * dy);
-        if (d < 96) { var k = (1 - d / 96) * 0.26; gx = x + dx * k; gy = y + dy * k; }
-      }
-      rx += (gx - rx) * 0.2; ry += (gy - ry) * 0.2;
-      var vx = gx - rx, vy = gy - ry;
-      var sp = Math.min(1, Math.sqrt(vx * vx + vy * vy) / 46);
-      ring.style.transform = 'translate3d(' + rx.toFixed(2) + 'px,' + ry.toFixed(2) + 'px,0) scale(' + (1 + sp * 0.16).toFixed(3) + ')';
-      dot.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
-      /* the tail follows the ring, each one a little further behind */
-      var lag = [0.34, 0.2, 0.11];
-      for (var i = 0; i < 3; i++) {
-        tx[i] += (rx - tx[i]) * lag[i];
-        ty[i] += (ry - ty[i]) * lag[i];
-        tails[i].style.transform = 'translate3d(' + tx[i].toFixed(2) + 'px,' + ty[i].toFixed(2) + 'px,0)';
-      }
-      requestAnimationFrame(frame);
-    })();
   })();
 
   /* ---------- the field behind the page ---------- */
@@ -395,6 +277,8 @@
         it.grp.style.opacity = o;
         it.r.style.transform = 'translate3d(' + (-s).toFixed(2) + 'px,' + (-v).toFixed(2) + 'px,0)';
         it.b.style.transform = 'translate3d(' + (s).toFixed(2) + 'px,' + (v).toFixed(2) + 'px,0)';
+        /* at rest the copies sit under the type and would only fringe its edge */
+        it.r.style.opacity = it.b.style.opacity = split ? 1 : 0;
         it.sl.forEach(function (n, k) {
           var off = sl ? sl[k] : 0;
           n.style.transform = 'translate3d(' + off + 'px,0,0)'; n.style.opacity = sl ? 1 : 0;
