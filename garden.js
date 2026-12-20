@@ -489,34 +489,19 @@ function blockPlant(p,t){
     }
     blk(x-u/2,y-th-rows*Math.round(H*0.115/u)*u-u,u,u,u,GT[2],A*0.9);
   } else if(p.kind===1){
-    /* a rose: a bloom built from stacked block rows, the way the rose emoji
-       reads. Dark at the rim and the base, lit across the top, one deep fold
-       down the middle, and a thin stem about one and a half times the bloom. */
-    var bh=Math.max(u*6, Math.round((H*0.44)/u)*u);
-    var sh=Math.round((bh*1.5)/u)*u;
+    /* a flower: one-block stem, two leaf blocks, a stepped bloom */
+    var sh=Math.round(H*0.60/u)*u;
     blk(x-u/2,y-sh,u,sh,u,C.stem,A);
-    blk(x-u*1.5,y-Math.round(sh*0.44/u)*u,u,u,u,C.leaf,A*0.9);
-    blk(x+u*0.5,y-Math.round(sh*0.66/u)*u,u,u,u,C.leafLit,A*0.85);
+    blk(x-u*1.5,y-Math.round(sh*0.55/u)*u,u,u,u,C.leaf,A*0.9);
+    blk(x+u*0.5,y-Math.round(sh*0.72/u)*u,u,u,u,C.leafLit,A*0.85);
     var isW=p.tone===1;
-    var bDk=isW?'#8E8880':C.redDark,
-        bMd=isW?C.whiteDark:C.red,
-        bLt=isW?C.whiteLit:C.redLit,
-        bHi=isW?'#FFFFFF':'#E24B58',
-        bFd=isW?'#6F6A64':C.centre;
-    var rows=Math.max(6,Math.round(bh/u)), rtop=y-sh-bh, cx=x-u/2;
-    for(var r=0;r<rows;r++){
-      var f=rows>1?r/(rows-1):0;
-      var hw=f<0.30?Math.round(1.6+1.9*(f/0.30)):(f<0.74?3:Math.round(3-2.2*((f-0.74)/0.26)));
-      hw=Math.max(2,Math.min(3,hw));
-      for(var i=-hw;i<=hw;i++){
-        var tone;
-        if(f>0.86||Math.abs(i)===hw) tone=bDk;
-        else if(f<0.34) tone=(i===0?bHi:bLt);
-        else if(f<0.62) tone=(i===0?bFd:(Math.abs(i)===1?bLt:bMd));
-        else tone=(i===0?bFd:bMd);
-        blk(cx+i*u,rtop+r*u,u,u,u,tone,A*(f>0.86?0.96:1));
-      }
-    }
+    var bDark=isW?C.whiteDark:C.redDark, bMid=isW?C.white:C.red, bLit=isW?C.whiteLit:C.redLit;
+    var bw=u*3, bh=u*2, top=y-sh-bh;
+    blk(x-bw/2,top,bw,bh,u,bDark,A*0.96);
+    blk(x-bw/2+u,top,bw-2*u,u,u,bMid,A);
+    blk(x-bw/2+u,top+u,u,u,u,C.centre,A);
+    blk(x-bw/2,top,u,u,u,bLit,A*0.85);
+  } else {
     /* a shrub: three stepped tufts, two blocks wide */
     for(var b=0;b<3;b++){
       var bh=Math.max(u,Math.round(H*(0.16+0.12*h('g'+b+p.x))/u)*u);
