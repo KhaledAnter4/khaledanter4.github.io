@@ -536,3 +536,13 @@ body:not(.on-home) .reel > .panel{ padding-right:calc(var(--page-pad) + 34px) !i
     linear-gradient(rgba(79,227,164,.75),rgba(79,227,164,.75)) right bottom / 16px 1px no-repeat,
     linear-gradient(rgba(79,227,164,.75),rgba(79,227,164,.75)) right bottom / 1px 16px no-repeat;
   filter:drop-shadow(0 0 6px rgba(79,227,164,.45)); }
+
+/* Testing is one section: four rectangles, no gap between them */
+.pgrid--four{ grid-template-columns:1fr 1fr !important; gap:0 !important; }
+.pgrid--four .pcard{ border-radius:0 !important; }
+.pgrid--four .pcard:nth-child(1){ border-right:0 !important; border-bottom:0 !important; }
+.pgrid--four .pcard:nth-child(2){ border-bottom:0 !important; }
+.pgrid--four .pcard:nth-child(3){ border-right:0 !important; }
+@media (max-width:760px){ .pgrid--four{ grid-template-columns:1fr !important; }
+  .pgrid--four .pcard{ border-right:0 !important; border-bottom:0 !important; }
+  .pgrid--four .pcard:last-child{ border-bottom:1px solid rgba(255,255,255,.10) !important; } }
