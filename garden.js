@@ -475,20 +475,21 @@ function blockPlant(p,t){
 
   if(p.kind===0){
     /* a conifer: a one-block trunk, then a stepped canopy, widest at the foot */
-    var th=Math.round(H*0.46/u)*u;
+    var Hc=Math.max(u*4,Math.round((H*0.85)/u)*u);
+    var th=Math.round(Hc*0.46/u)*u;
     blk(x-u/2,y-th,u,th,u,C.trunk,A);
     blk(x-u/2,y-th,u,th*0.5,u,C.trunkLit,A*0.45);
-    var rows=4, baseW=Math.round(H*0.46/u)*u;
+    var rows=4, baseW=Math.round(Hc*0.46/u)*u;
     for(var r=0;r<rows;r++){
       var w=Math.round(baseW*(1-r*0.20)/u)*u;
-      var ry=y-th-r*Math.round(H*0.115/u)*u;
+      var ry=y-th-r*Math.round(Hc*0.115/u)*u;
       var tone=r===0?GT[0]:(r<3?GT[1]:GT[2]);
       blk(x-w/2,ry-u,w,u,u,tone,A);
       blk(x-w/2-u,ry-u,u,u,u,tone,A*0.8);
       blk(x+w/2,ry-u,u,u,u,tone,A*0.8);
       if(r<rows-1) blk(x-w/2+u,ry-2*u,w-2*u,u,u,tone,A*0.92);
     }
-    blk(x-u/2,y-th-rows*Math.round(H*0.115/u)*u-u,u,u,u,GT[2],A*0.9);
+    blk(x-u/2,y-th-rows*Math.round(Hc*0.115/u)*u-u,u,u,u,GT[2],A*0.9);
   } else if(p.kind===1){
     /* a rose: a bloom built from stacked block rows, the way the rose emoji
        reads. Dark at the rim and the base, lit across the top, one deep fold
@@ -504,12 +505,12 @@ function blockPlant(p,t){
     blk(x-u*1.5,l1,u,u,u,C.leaf,A*0.92);  blk(x-u*2.5,l1-u,u,u,u,C.leaf,A*0.92);
     blk(x+u*0.5,l2,u,u,u,C.leafLit,A*0.88); blk(x+u*1.5,l2-u,u,u,u,C.leafLit,A*0.88);
     var isW=p.tone===1;
-    var bDk=isW?'#B8AC9C':C.redDark,
-        bMd=isW?C.white:C.red,
-        bLt=isW?C.whiteLit:C.redLit,
-        bHi=isW?'#FFFFFF':'#E24B58',
-        bFd=isW?'#9A8D7C':C.centre;
-    var PA=Math.min(1,A*(isW?1.75:1.3));
+    var bDk=isW?'#A79C8C':C.redDark,
+        bMd=isW?'#CFC8BB':C.red,
+        bLt=isW?'#D8D2C6':C.redLit,
+        bHi=isW?'#D8D2C6':'#E24B58',
+        bFd=isW?'#8A7E6E':C.centre;
+    var PA=Math.min(1,A*(isW?1.5:1.3));
     var prof=[[0,0.30],[0.10,0.55],[0.22,0.85],[0.35,1.00],[0.55,1.00],[0.70,0.80],[0.85,0.60],[1,0.40]];
     function hwAt(f){
       for(var k=1;k<prof.length;k++){
