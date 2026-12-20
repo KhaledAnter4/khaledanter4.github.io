@@ -100,11 +100,11 @@ var overflowN=0,W=0,H=0,DPR=1,g=null,stars=[],plants=[],animals=[],spots=[],dust
 var cvs=cv.getContext('2d');
 
 function measure(){
-  DPR=Math.min(2,window.devicePixelRatio||1);
+  DPR=Math.min(3,window.devicePixelRatio||1);
   W=window.innerWidth; H=window.innerHeight;
   cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
   cv.style.width=W+'px'; cv.style.height=H+'px';
-  cvs.setTransform(DPR,0,0,DPR,0,0);
+  cvs.setTransform(DPR,0,0,DPR,0,0); cvs.imageSmoothingEnabled=false;
   build();
 }
 
@@ -114,7 +114,11 @@ function bands(){
   var navH=parseFloat(cs.getPropertyValue('--nav-h'))||88;
   var skyTop=Math.max(46,navH-30);
   var skyBottom=Math.min(H*0.36, skyTop+Math.max(96,H*0.22));
-  return {band:B,groundY:H-6,skyTop:skyTop,skyBottom:skyBottom,maxH:Math.max(96,Math.round(B*1.6))};
+  var maxH=Math.max(72,Math.round(B*1.6));
+  /* nothing may touch the hairline above the band: leave a clear gap */
+  var clear=Math.max(14,Math.round(B*0.14));
+  var capH=Math.max(48,Math.min(maxH,Math.round(B-clear)));
+  return {band:B,groundY:H-6,skyTop:skyTop,skyBottom:skyBottom,maxH:capH,capH:capH};
 }
 
 function textRects(){
@@ -174,7 +178,7 @@ function build(){
     }
     /* never let a plant cross a line of type */
     var cap=B.maxH;
-    for(var q=0;q<R2.length;q++){
+    for(var q=0;q<(V===3?0:R2.length);q++){
       var rr=R2[q];
       if(p.x>rr.x0-6&&p.x<rr.x1+6&&rr.y1<=B.groundY&&rr.y1>B.groundY-cap) cap=Math.min(cap,B.groundY-rr.y1-8);
     }
@@ -450,10 +454,11 @@ function plant(p,t){
 
 /* the planting, block built: square chunks on a grid, stepped silhouettes,
    no curves anywhere. same palette, same cursor response as the rest. */
+function snapD(v){ return Math.round(v*DPR)/DPR; }
 function blk(px,py,w,h,u,color,alpha){
   if(w<=0||h<=0) return;
   cvs.globalAlpha=alpha; cvs.fillStyle=color;
-  cvs.fillRect(Math.round(px/u)*u, Math.round(py/u)*u, Math.max(u,Math.round(w/u)*u), Math.max(u,Math.round(h/u)*u));
+  cvs.fillRect(snapD(Math.round(px/u)*u), snapD(Math.round(py/u)*u), Math.max(u,Math.round(w/u)*u), Math.max(u,Math.round(h/u)*u));
   cvs.globalAlpha=1;
 }
 
