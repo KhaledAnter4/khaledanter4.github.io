@@ -190,28 +190,42 @@
     if (reduce && reduce.addEventListener) reduce.addEventListener('change', function (e) { dead = e.matches; });
   })();
 
-  /* ---------- the pointer: a lit ring with a tail ---------- */
+  /* ---------- the pointer: a blade ---------- */
   (function () {
     if (!window.matchMedia || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
     if (reduce && reduce.matches) return;
+    var SVG = '<svg class="sw" viewBox="0 0 40 40" aria-hidden="true">' +
+      '<defs>' +
+        '<linearGradient id="bladeG" x1="3" y1="3" x2="25" y2="25" gradientUnits="userSpaceOnUse">' +
+          '<stop offset="0" stop-color="#FFFFFF"/><stop offset=".34" stop-color="#DCEAEF"/><stop offset="1" stop-color="#8FA6AF"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="bladeHot" x1="3" y1="3" x2="25" y2="25" gradientUnits="userSpaceOnUse">' +
+          '<stop offset="0" stop-color="#FFFFFF"/><stop offset=".34" stop-color="#BDF7DE"/><stop offset="1" stop-color="#4FE3A4"/>' +
+        '</linearGradient>' +
+      '</defs>' +
+      '<path class="blade" d="M3 3 L26.13 22.87 L22.87 26.13 Z"/>' +
+      '<path class="edge" d="M4.4 3.7 L23.7 21.9"/>' +
+      '<path class="guard" d="M29.49 21.35 L27.65 19.52 L19.52 27.65 L21.35 29.49 Z"/>' +
+      '<path class="grip" d="M26.99 25.01 L32.99 31.01 L31.01 32.99 L25.01 26.99 Z"/>' +
+      '<circle class="pom" cx="34.4" cy="34.4" r="2"/>' +
+      '<circle class="flare" cx="3" cy="3" r="1.6"/>' +
+      '</svg>';
     var el = document.createElement('div');
     el.className = 'cursor';
     el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = '<span class="ring"></span><span class="dot"></span>' +
-      '<span class="t t1"></span><span class="t t2"></span><span class="t t3"></span>';
+    el.innerHTML = '<span class="pt">' + SVG + '<u class="caret"></u></span>';
     document.body.appendChild(el);
     document.documentElement.classList.add('cursor-on');
-    var ring = el.querySelector('.ring'), dot = el.querySelector('.dot');
-    var tails = [el.querySelector('.t1'), el.querySelector('.t2'), el.querySelector('.t3')];
-    var x = -100, y = -100, rx = x, ry = y, live = false;
-    var tx = [x, x, x], ty = [y, y, y], hotEl = null;
+    var pt = el.querySelector('.pt'), sw = el.querySelector('.sw');
+    var x = -100, y = -100, lx = x, ly = y, live = false, hotEl = null, down = false, ang = 0;
 
     addEventListener('pointermove', function (e) {
       x = e.clientX; y = e.clientY;
-      if (!live) { live = true; rx = x; ry = y; tx = [x, x, x]; ty = [y, y, y]; el.classList.add('on'); }
+      if (!live) { live = true; lx = x; ly = y; el.classList.add('on'); }
+      pt.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
     }, { passive: true });
-    addEventListener('pointerdown', function () { el.classList.add('down'); });
-    addEventListener('pointerup', function () { el.classList.remove('down'); });
+    addEventListener('pointerdown', function () { down = true; el.classList.add('down'); });
+    addEventListener('pointerup', function () { down = false; el.classList.remove('down'); });
     addEventListener('pointerleave', function () { el.classList.remove('on'); live = false; hotEl = null; });
     addEventListener('pointerover', function (e) {
       var t = e.target;
@@ -224,26 +238,13 @@
     });
 
     (function frame() {
-      /* the ring leans toward the middle of what it is over */
-      var gx = x, gy = y;
-      if (hotEl && hotEl.isConnected) {
-        var r = hotEl.getBoundingClientRect();
-        var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-        var dx = cx - x, dy = cy - y, d = Math.sqrt(dx * dx + dy * dy);
-        if (d < 96) { var k = (1 - d / 96) * 0.26; gx = x + dx * k; gy = y + dy * k; }
-      }
-      rx += (gx - rx) * 0.2; ry += (gy - ry) * 0.2;
-      var vx = gx - rx, vy = gy - ry;
-      var sp = Math.min(1, Math.sqrt(vx * vx + vy * vy) / 46);
-      ring.style.transform = 'translate3d(' + rx.toFixed(2) + 'px,' + ry.toFixed(2) + 'px,0) scale(' + (1 + sp * 0.16).toFixed(3) + ')';
-      dot.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
-      /* the tail follows the ring, each one a little further behind */
-      var lag = [0.34, 0.2, 0.11];
-      for (var i = 0; i < 3; i++) {
-        tx[i] += (rx - tx[i]) * lag[i];
-        ty[i] += (ry - ty[i]) * lag[i];
-        tails[i].style.transform = 'translate3d(' + tx[i].toFixed(2) + 'px,' + ty[i].toFixed(2) + 'px,0)';
-      }
+      /* the point stays on the pointer; the blade swings behind the movement */
+      var dx = x - lx, dy = y - ly; lx = x; ly = y;
+      var sp = Math.min(1, Math.sqrt(dx * dx + dy * dy) / 24);
+      var target = sp > 0.04 ? Math.max(-10, Math.min(10, (dx - dy) * 1.1)) : ang * 0.86;
+      ang += (target - ang) * 0.16;
+      var s = (hotEl ? 1.07 : 1) * (down ? 0.93 : 1);
+      sw.style.transform = 'rotate(' + ang.toFixed(2) + 'deg) scale(' + s.toFixed(3) + ')';
       requestAnimationFrame(frame);
     })();
   })();
