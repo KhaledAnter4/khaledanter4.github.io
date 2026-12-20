@@ -648,3 +648,50 @@
   })();
 
 })();
+
+/* one gesture lands one panel, for a trackpad that sends many small wheels,
+   for the keyboard, and for touch (which the snap itself handles) */
+(function(){
+  var reel=document.getElementById('reel'); if(!reel) return;
+  var panels=[].slice.call(reel.querySelectorAll(':scope > .panel')); if(panels.length<2) return;
+  var lock=false, acc=0, last=0;
+  function current(){
+    var best=0,bd=1e9;
+    for(var i=0;i<panels.length;i++){var d=Math.abs(panels[i].getBoundingClientRect().top);if(d<bd){bd=d;best=i}}
+    return best;
+  }
+  function go(i){
+    i=Math.max(0,Math.min(panels.length-1,i));
+    var p=panels[i], y=p.getBoundingClientRect().top+window.pageYOffset;
+    lock=true; window.scrollTo({top:y,behavior:'smooth'});
+    window.setTimeout(function(){lock=false},650);
+  }
+  function innerScrollable(el,dir){
+    for(var n=el;n&&n!==document.body;n=n.parentElement){
+      var s=getComputedStyle(n);
+      if((s.overflowY==='auto'||s.overflowY==='scroll')&&n.scrollHeight>n.clientHeight+2){
+        if(dir>0&&n.scrollTop+n.clientHeight<n.scrollHeight-2) return true;
+        if(dir<0&&n.scrollTop>2) return true;
+      }
+    }
+    return false;
+  }
+  window.addEventListener('wheel',function(e){
+    if(Math.abs(e.deltaY)<1) return;
+    if(innerScrollable(e.target,e.deltaY)) return;
+    e.preventDefault();
+    var now=Date.now(); if(now-last>260) acc=0; last=now;
+    if(lock) return;
+    acc+=e.deltaY;
+    if(Math.abs(acc)>=40){ go(current()+(acc>0?1:-1)); acc=0; }
+  },{passive:false});
+  window.addEventListener('keydown',function(e){
+    var t=e.target||{};
+    if(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable) return;
+    var k=e.key, i=current();
+    if(k==='PageDown'||k==='ArrowDown'){ e.preventDefault(); go(i+1); }
+    else if(k==='PageUp'||k==='ArrowUp'){ e.preventDefault(); go(i-1); }
+    else if(k==='Home'){ e.preventDefault(); go(0); }
+    else if(k==='End'){ e.preventDefault(); go(panels.length-1); }
+  });
+})();

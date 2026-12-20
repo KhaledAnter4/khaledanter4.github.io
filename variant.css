@@ -767,3 +767,27 @@ html,body{ background:#000 !important; }
   body::after{ content:''; position:fixed; left:0; right:0; bottom:0; height:14px;
     background:#000; z-index:3; pointer-events:none; }
 }
+
+/* ===== one gesture, one panel: the reel snaps a full screen at a time ===== */
+html{ scroll-snap-type:y mandatory !important; scroll-behavior:smooth; }
+.reel > .panel{ scroll-snap-align:start !important; scroll-snap-stop:always !important; }
+@media (prefers-reduced-motion:reduce){ html{ scroll-behavior:auto; } }
+
+
+/* seven tiles on one screen: three columns once there is room, and a phone that just fits */
+@media (min-width:900px){
+  #skills .skills--tiles{ display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:14px 12px !important; }
+  #skills.panel--sec{ padding-top:calc(var(--nav-h) + 48px) !important; padding-bottom:calc(var(--foot-h) + 8px) !important; }
+}
+@media (max-width:760px){
+  #skills.panel--sec{ padding-top:calc(var(--nav-h-sm) + 22px) !important; padding-bottom:calc(var(--foot-h) + 4px) !important; }
+  #skills .skills--tiles{ gap:8px !important; }
+  #skills .sk{ padding:9px 10px !important; }
+}
+
+/* the long lists split inside the tile instead of stretching the panel */
+@media (min-width:900px){
+  #skills .sk ul.plain{ display:block !important; columns:2; column-gap:14px; }
+  #skills .sk ul.plain li{ margin:0 0 3px !important; }
+  #skills .sk ul.plain li{ break-inside:avoid; }
+}
