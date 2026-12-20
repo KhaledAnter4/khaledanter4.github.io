@@ -199,10 +199,10 @@ html:has(body.page-home){ scroll-snap-type:none; }
 @keyframes vt-in{ from{ opacity:0; transform:translateY(8px); } }
 
 /* ---- one page: the reel becomes a vertical track of snap slides ---- */
-html{ scroll-snap-type:y mandatory; }
+html{ scroll-snap-type:y proximity; }
 .reel{ height:auto !important; min-height:0; display:block !important; flex-direction:column !important; overflow:visible; }
 .reel > .panel{ position:relative; height:auto; min-height:100svh; max-height:none;
-  scroll-snap-align:start; scroll-snap-stop:always; }
+  scroll-snap-align:start; scroll-snap-stop:normal; }
 .reel > .panel--hero{ height:100svh; min-height:100svh; }
 /* the document scrolls, not a fixed-height box */
 html{ height:auto !important; overflow-y:auto !important; }
@@ -395,3 +395,111 @@ body:not(.on-home) .reel > .panel{ padding-right:calc(var(--page-pad) + 34px) !i
 /* a card with no link ends on its last line: no rule with nothing under it */
 .pcard:not(:has(.pc-foot))::after{ content:none; }
 .pcard:not(:has(.pc-foot)) > .pc-body{ margin-bottom:0; }
+
+/* ============================================================
+   certifications and courses on a phone: tiles, not a list
+   ============================================================ */
+@media (max-width:760px){
+  #certs .sechead h2{ font-size:17px; letter-spacing:-.01em; white-space:nowrap; }
+  .two-up{ display:block; }
+  .two-up .col{ margin:0 0 18px; }
+  .two-up .colh{ margin:0 0 8px; padding:0; }
+  .two-up .col .lister{ display:flex; flex-direction:column; gap:8px; border-bottom:0; }
+  .two-up .it{ display:flex; flex-direction:column; align-items:flex-start; gap:2px;
+    padding:8px 10px; border:1px solid rgba(255,255,255,.10); border-radius:2px;
+    background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 62%); }
+  .two-up .it:last-child{ border-bottom:1px solid rgba(255,255,255,.10); }
+  .two-up .it .nm{ font-size:12px; line-height:1.22; }
+  .two-up .it .mt{ font-size:9px; letter-spacing:.14em; text-align:left; }
+}
+
+/* the section number needs room from the heading on a narrow screen */
+@media (max-width:760px){ #certs .sechead{ gap:14px !important; } #certs .sechead .n{ margin-right:8px; } }
+/* and the certifications panel does not need a screen's worth of tail */
+@media (min-width:761px){ #certs{ padding-bottom:96px !important; } }
+
+/* the shorter column stops at its own content instead of stretching to the taller one */
+.two-up{ align-items:start; }
+
+/* ============================================================
+   merged title screens, one navigation, and the footer in a box
+   ============================================================ */
+/* the group title heads its first panel, clearly larger than the section head under it */
+.phead--inline{ display:block; margin:0 0 26px; padding:0; }
+.phead--inline h1{ margin:0 0 6px; font-size:clamp(26px,3vw,42px); line-height:1.05; letter-spacing:-.02em; }
+.phead--inline .lede{ margin:0; max-width:54ch; font-size:14px; line-height:1.5; color:rgba(182,192,204,.75); }
+
+/* one section gap between panels, not two screens of padding */
+.reel > .panel--sec{ padding-top:calc(var(--nav-h) + 18px) !important; padding-bottom:64px !important; }
+#certs{ padding-bottom:64px !important; }
+@media (max-width:760px){
+  .reel > .panel--sec{ padding-top:calc(var(--nav-h-sm) + 14px) !important; padding-bottom:56px !important; }
+}
+
+/* the rail is the navigation: a group title, then its panels nested under it */
+.rail{ position:fixed; right:20px; top:50%; transform:translateY(-50%); width:auto; height:auto;
+  display:flex; flex-direction:column; gap:0; z-index:4; }
+.rail b{ display:none; }
+.rail .rg{ display:block; font-family:var(--font-mono); font-size:9.5px; letter-spacing:.2em;
+  text-transform:uppercase; color:rgba(134,212,186,.9); text-decoration:none; padding:10px 0 4px; }
+.rail .rg.on{ color:#fff; }
+.rail .rp{ display:block; padding:7px 0 7px 12px; min-height:24px; font-size:11px; line-height:1.2;
+  color:rgba(178,188,200,.6); text-decoration:none; border-left:1px solid rgba(255,255,255,.12); }
+.rail .rp.on{ color:#eaf2ee; border-left-color:var(--accent); }
+.rail .rp:hover{ color:#fff; }
+@media (max-width:760px){
+  .rail{ right:10px; }
+  .rail .rp{ display:none; }
+  .rail .rg{ font-size:8px; letter-spacing:.14em; padding:6px 0 2px; }
+}
+
+/* one navigation: the rail carries it on desktop, MENU on a phone */
+@media (min-width:761px){ .navbar{ display:none !important; } }
+
+/* the footer line keeps its own rectangle, and what passes behind it blurs */
+.foot{ left:20px; right:20px; bottom:16px; height:auto !important; padding:10px 14px !important;
+  border:1px solid rgba(255,255,255,.10) !important; border-radius:3px;
+  background:rgba(10,12,14,.42);
+  -webkit-backdrop-filter:blur(18px) saturate(1.15); backdrop-filter:blur(18px) saturate(1.15); }
+@media (max-width:760px){ .foot{ left:12px; right:12px; bottom:10px; padding:8px 10px !important; } }
+
+/* ---- rail clearance, footer box, panel seams, one navigation ---- */
+.secindex{ display:none !important; }
+
+/* panels clear the rail and stop double-padding the seam between two panels */
+.reel > .panel{ padding-top:74px !important; padding-bottom:40px !important; padding-right:200px !important; }
+@media (max-width:1179px){ .reel > .panel{ padding-right:104px !important; } }
+@media (max-width:760px){ .reel > .panel{ padding-right:20px !important; padding-top:62px !important; padding-bottom:34px !important; } }
+
+/* the rail: a narrow strip on the right edge, labels right-aligned, never over content */
+.rail{ position:fixed !important; right:14px !important; top:50% !important; transform:translateY(-50%) !important;
+  display:flex !important; flex-direction:column !important; align-items:flex-end !important; gap:0 !important;
+  width:auto !important; max-width:170px; z-index:6 !important; }
+.rail b{ display:none !important; }
+.rail .rg{ display:block; padding:10px 0 3px; font-size:9px; letter-spacing:.16em; text-align:right; white-space:nowrap; }
+.rail .rp{ display:block; padding:4px 0; max-width:158px; font-size:10.5px; line-height:1.3; text-align:right;
+  white-space:normal; border:0 !important; }
+@media (max-width:1179px){ .rail .rp{ display:none !important; } }
+@media (max-width:760px){ .rail{ display:none !important; } }
+
+/* the footer line keeps its own rectangle, and what passes behind it blurs */
+.foot{ position:fixed !important; top:auto !important; left:20px !important; right:20px !important; bottom:14px !important;
+  height:44px !important; min-height:44px !important; max-height:44px !important; padding:0 14px !important;
+  display:flex !important; align-items:center !important; border:1px solid rgba(255,255,255,.12) !important; border-radius:3px;
+  background:rgba(9,11,13,.55) !important; z-index:3 !important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.15); backdrop-filter:blur(16px) saturate(1.15); }
+.foot .in{ display:none !important; }
+.gl-empty{ position:fixed !important; left:20px !important; right:20px !important; width:auto !important; transform:none !important;
+  bottom:14px !important; height:44px !important; margin:0 !important; padding:0 14px !important;
+  display:flex !important; align-items:center !important; justify-content:center !important; z-index:6 !important; }
+@media (max-width:760px){
+  .foot{ left:12px !important; right:12px !important; bottom:10px !important;
+    height:52px !important; min-height:52px !important; max-height:52px !important; }
+  .gl-empty{ left:12px !important; right:12px !important; bottom:10px !important; height:52px !important;
+    font-size:9px !important; letter-spacing:.12em !important; line-height:1.35; text-align:center; }
+}
+
+/* the hero's absolute meta column sits inside the panel's rail clearance too */
+.meta{ right:200px !important; }
+@media (max-width:1179px){ .meta{ right:104px !important; } }
+@media (max-width:760px){ .meta{ right:20px !important; } }
