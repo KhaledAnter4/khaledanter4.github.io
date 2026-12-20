@@ -180,6 +180,18 @@ h1.line{position:relative;height:var(--lh-hero);margin:2px 0 0;font-family:var(-
 .links a:hover .go i{background:var(--accent)}
 .links a:focus-visible{outline:1px solid var(--accent);outline-offset:var(--r-xs)}
 
+/* skills: groups across the page, not down it */
+.skills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-10) var(--s-9);align-items:start}
+.sk{padding-top:var(--s-6);border-top:var(--hairline) solid var(--hair)}
+.sk .n{font-family:var(--font-mono);font-size:var(--type-micro);letter-spacing:var(--track-tag);color:var(--ink-3)}
+.sk h3{margin:var(--s-3) 0 0;font-family:var(--font-display);font-weight:400;font-size:var(--type-name);
+  letter-spacing:var(--track-name);color:var(--ink);line-height:1.12}
+.sk .plain{margin-top:var(--s-5)}
+@media (max-width:1080px){.skills{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sk h3{min-height:2.24em}}
+@media (max-width:760px){.skills{grid-template-columns:minmax(0,1fr);gap:var(--s-8)}
+  .sk h3{min-height:0}}
+
 /* a plain index list: certifications, courses, background */
 .lister{display:flex;flex-direction:column}
 .lister .it{display:grid;grid-template-columns:minmax(0,1fr) var(--meta-w);gap:var(--s-6);align-items:baseline;
