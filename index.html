@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-variant="3">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -25,16 +25,14 @@
 <style>html.js,html.js *{cursor:none!important}html.js input,html.js textarea,html.js select,html.js [contenteditable]{cursor:auto!important}@media (hover:none),(pointer:coarse){html.js,html.js *{cursor:auto!important}}</style>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="site.css">
-<script src="field.js" defer></script>
 <script src="notes.js" defer></script>
-<script src="life.js" defer></script>
 <script src="site.js" defer></script>
+<link rel="stylesheet" href="variant.css">
+<script src="garden.js" defer></script>
 </head>
 <body class="page-home">
-<canvas id="stars" data-variant="hero" aria-hidden="true"></canvas>
-<canvas id="life" aria-hidden="true"></canvas>
 <div id="veil" aria-hidden="true"></div>
-<div class="rail" id="rail" aria-hidden="true"></div><svg class="gl-defs" width="0" height="0" aria-hidden="true" focusable="false">
+<div class="rail" id="rail" role="navigation" aria-label="Sections"></div><svg class="gl-defs" width="0" height="0" aria-hidden="true" focusable="false">
 <filter id="glassWarp" x="-12%" y="-60%" width="124%" height="220%" color-interpolation-filters="sRGB">
   <feTurbulence type="fractalNoise" baseFrequency="0.0035 0.011" numOctaves="2" seed="19" result="noise"/>
   <feGaussianBlur in="noise" stdDeviation="5" result="soft"/>
@@ -80,12 +78,11 @@
     <p class="sub">I build web products, test them by hand and with automation until they hold, and then look for the ways they break.</p>
   </div>
   <div class="meta">
+    <div class="row row--clock"><b id="clock">--:--:--</b> <span class="tz">EET</span></div>
     <div class="row"><span class="k">Based</span><span class="v">Cairo, Egypt</span></div>
-    <div class="row"><span class="k">Focus</span><span class="v">Software testing and web security</span></div>
     <div class="row"><span class="k">Certified</span><span class="v">eJPTv2 &middot; CAPT &middot; CWSE</span></div>
     <div class="row"><span class="k">Contact</span><span class="v"><a href="contact.html">Open the contact page</a></span></div>
   </div>
-  <div class="lab tr"><b id="clock">--:--:--</b> <span style="opacity:.5">EET</span></div>
   </div>
 </section>
 </main><footer class="foot">
