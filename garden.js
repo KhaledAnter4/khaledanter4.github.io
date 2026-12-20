@@ -442,10 +442,8 @@ function plant(p,t){
     }
   } else {
     for(var b=0;b<3;b++){
-      /* the tuft form is the smallest of the three: keep it tall enough that a
-         name on an almost empty wall still reads as a plant, not as ground cover */
-      var bx3=x+(b-1)*4.4*s, bh3=hh*(0.66+0.26*h('g'+b+p.x));
-      tier(bx3,y,bh3*0.16,bh3,-0.26+(b-1)*0.24,C.leafDeep,A*0.95,0);
+      var bx3=x+(b-1)*3.6*s, bh3=hh*(0.30+0.24*h('g'+b+p.x));
+      tier(bx3,y,bh3*0.14,bh3,-0.26+(b-1)*0.24,C.leafDeep,A*0.85,0);
     }
   }
   var rg=cvs.createRadialGradient(x,y,0,x,y,24*s);
@@ -543,6 +541,16 @@ function blockPlant(p,t){
       }
     }
     if(n>4) blk(cx-fold*u,rtop+u,u,u,u,bHi,PA);
+  } else {
+    /* the tuft: the smallest form on the ground, three block blades.
+       variant 3 draws every plant through blockPlant, and this branch was
+       missing, so a note that hashed to kind 2 drew nothing at all. */
+    var Ht=Math.max(u*5,Math.round((H*0.60)/u)*u);
+    for(var b3=0;b3<3;b3++){
+      var bh3=Math.round(Ht*(0.62+0.38*h('g'+b3+p.x))/u)*u;
+      var bx3=Math.round(x/u)*u+(b3-1)*u*2;
+      blk(bx3-u/2,y-bh3,u,bh3,u,b3===1?C.leafDeep:C.leafDeepest,A);
+    }
   }
 }
 
