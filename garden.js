@@ -541,6 +541,16 @@ function blockPlant(p,t){
       }
     }
     if(n>4) blk(cx-fold*u,rtop+u,u,u,u,bHi,PA);
+  } else {
+    /* the tuft: the smallest form on the ground, three block blades.
+       variant 3 draws every plant through blockPlant, and this branch was
+       missing, so a note that hashed to kind 2 drew nothing at all. */
+    var Ht=Math.max(u*5,Math.round((H*0.60)/u)*u);
+    for(var b3=0;b3<3;b3++){
+      var bh3=Math.round(Ht*(0.62+0.38*h('g'+b3+p.x))/u)*u;
+      var bx3=Math.round(x/u)*u+(b3-1)*u*2;
+      blk(bx3-u/2,y-bh3,u,bh3,u,b3===1?C.leafDeep:C.leafDeepest,A);
+    }
   }
 }
 

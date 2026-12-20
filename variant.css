@@ -772,6 +772,7 @@ html,body{ background:#000 !important; }
    display:flex !important, so the "nobody has planted yet" line never went
    away once a name was planted. this restores it. */
 .gl-empty[hidden]{ display:none !important; }
+<<<<<<< desktop/snap-tiles
 
 /* ===== one gesture, one panel: the reel snaps a full screen at a time ===== */
 html{ scroll-snap-type:y mandatory !important; scroll-behavior:smooth; }
@@ -844,3 +845,5 @@ html{ scroll-snap-type:y mandatory !important; scroll-behavior:smooth; }
   .reel > .panel{ height:100svh !important; min-height:0 !important; max-height:100svh !important;
     overflow-y:auto !important; overscroll-behavior:contain; }
 }
+=======
+>>>>>>> main
