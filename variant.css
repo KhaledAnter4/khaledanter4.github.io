@@ -197,3 +197,72 @@ html:has(body.page-home){ scroll-snap-type:none; }
 }
 @keyframes vt-out{ to{ opacity:0; transform:translateY(-6px); } }
 @keyframes vt-in{ from{ opacity:0; transform:translateY(8px); } }
+
+/* ---- one page: the reel becomes a vertical track of snap slides ---- */
+html{ scroll-snap-type:y mandatory; }
+.reel{ height:auto !important; min-height:0; display:block !important; flex-direction:column !important; overflow:visible; }
+.reel > .panel{ position:relative; height:auto; min-height:100svh; max-height:none;
+  scroll-snap-align:start; scroll-snap-stop:always; }
+.reel > .panel--hero{ height:100svh; min-height:100svh; }
+/* the document scrolls, not a fixed-height box */
+html{ height:auto !important; overflow-y:auto !important; }
+body{ height:auto !important; min-height:100svh; overflow-y:visible !important; }
+
+/* ============ polish pass, inside the single page ============ */
+/* 1. the facts table sits exactly between the top of the panel and the band */
+[data-variant="3"] .meta{ top:50%; transform:translateY(-50%); }
+@media (max-width:760px){ [data-variant="3"] .meta{ top:auto; transform:none; } }
+/* 2. the role words are centred in their box */
+.vw{ text-align:center; }
+.kick{ align-items:center; }
+/* 6. the nav is a step bigger */
+.nav{ height:calc(var(--nav-h) + 8px); }
+.navbar .nbi{ padding:0 22px; }
+@media (max-width:760px){ .nav{ height:calc(var(--nav-h-sm) + 6px); } }
+/* 7. the surface is pure black: the wash comes down to a whisper */
+[data-variant="3"] .gl-wash{ background:radial-gradient(900px 620px at 85% 12%, rgba(26,26,26,.62), rgba(14,14,14,.30) 38%, rgba(8,8,8,.10) 66%, transparent 92%); }
+/* 8. less dead space per panel: shorter panels, tighter tops */
+.reel > .panel{ min-height:88svh; padding-top:calc(var(--nav-h) + 40px) !important; }
+.reel > .panel--hero{ min-height:100svh; }
+/* 10. the table and the clock belong to the home panel only */
+body:not(.on-home) .meta{ opacity:0 !important; pointer-events:none; }
+[data-variant="3"] .meta{ transition:opacity .18s ease; }
+/* the section index takes the right rail on the other panels */
+.secindex{ position:fixed; right:12px; top:50%; transform:translateY(-50%); z-index:3;
+  display:flex; flex-direction:column; gap:14px; opacity:0; pointer-events:none; transition:opacity .18s ease; }
+body:not(.on-home) .secindex{ opacity:1; pointer-events:auto; }
+.secindex a{ font-family:var(--font-mono); font-size:10px; letter-spacing:.2em; text-transform:uppercase;
+  color:rgba(200,210,220,.45); text-decoration:none; text-align:right; border-right:1px solid rgba(255,255,255,.14);
+  padding-right:12px; }
+.secindex a:hover,.secindex a.on{ color:#86D4BA; border-right-color:#86D4BA; }
+@media (max-width:760px){ .secindex{ display:none; } }
+
+/* 9. the project cards, rebuilt: a framed card with its index in the corner */
+.pgrid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px; }
+.pcard{ position:relative; display:flex; flex-direction:column; gap:10px;
+  padding:26px 24px 20px; border:1px solid rgba(255,255,255,.10); border-radius:2px;
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 60%);
+  transition:border-color .16s ease, background .16s ease, transform .16s ease; }
+.pcard:hover{ border-color:rgba(134,212,186,.45); background:linear-gradient(180deg,rgba(134,212,186,.07),rgba(255,255,255,0) 65%); transform:translateY(-2px); }
+.pc-n{ position:absolute; top:16px; right:18px; font-family:var(--font-mono); font-size:10px; letter-spacing:.18em; color:rgba(134,212,186,.75); }
+.pcard h3{ font-size:clamp(22px,2.2vw,30px); font-weight:300; letter-spacing:-.02em; margin:0; }
+.pcard .note{ margin:0; font-family:var(--font-mono); font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:rgba(134,212,186,.8); }
+.pcard .pc-body{ margin:0; font-size:14.5px; line-height:1.55; color:rgba(214,220,228,.72); }
+.pc-foot{ margin-top:auto; padding-top:12px; border-top:1px solid rgba(255,255,255,.08); }
+.pc-foot .go{ display:inline-flex; align-items:center; gap:8px; font-family:var(--font-mono); font-size:10px;
+  letter-spacing:.2em; text-transform:uppercase; color:#86D4BA; text-decoration:none; }
+.pc-foot .go i{ display:block; width:16px; height:1px; background:currentColor; transition:width .16s ease; }
+.pc-foot .go:hover i{ width:26px; }
+@media (max-width:760px){ .pgrid{ grid-template-columns:1fr; gap:14px; } .pcard{ padding:20px 18px 16px; } }
+
+/* 5. the page change is a quick cut, not a scene change */
+@media (prefers-reduced-motion: no-preference){
+  ::view-transition-old(root){ animation: vt-out .10s cubic-bezier(.4,0,.2,1) both; }
+  ::view-transition-new(root){ animation: vt-in .14s cubic-bezier(.4,0,.2,1) both; }
+}
+html{ scroll-behavior:smooth; }
+@media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
+
+/* the index sits clear of the content, not on top of it */
+body:not(.on-home) .reel > .panel{ padding-right:calc(var(--page-pad) + 34px) !important; }
+@media (max-width:760px){ body:not(.on-home) .reel > .panel{ padding-right:var(--page-pad-sm) !important; } }

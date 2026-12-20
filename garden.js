@@ -228,7 +228,7 @@ function build(){
      spread in loose clusters rather than a grid */
   dust=[];
   if(V===3){
-    var ND=Math.round(Math.min(41,(W*H)/37000)), NCL=4, cc=[];
+    var ND=Math.round(Math.min(24,(W*H)/56000)), NCL=4, cc=[];
     for(var ci=0;ci<NCL;ci++) cc.push([W*h('dc'+ci), H*h('dy'+ci)]);
     var PAL=['233,233,233','205,205,205','255,255,255','176,176,176','226,226,226','150,150,150','196,196,196','136,136,136','170,170,170'];
     for(var di=0;di<ND;di++){
@@ -475,56 +475,67 @@ function blockPlant(p,t){
 
   if(p.kind===0){
     /* a conifer: a one-block trunk, then a stepped canopy, widest at the foot */
-    var th=Math.round(H*0.46/u)*u;
+    var Hc=Math.max(u*4,Math.round((H*0.85)/u)*u);
+    var th=Math.round(Hc*0.46/u)*u;
     blk(x-u/2,y-th,u,th,u,C.trunk,A);
     blk(x-u/2,y-th,u,th*0.5,u,C.trunkLit,A*0.45);
-    var rows=4, baseW=Math.round(H*0.46/u)*u;
+    var rows=4, baseW=Math.round(Hc*0.46/u)*u;
     for(var r=0;r<rows;r++){
       var w=Math.round(baseW*(1-r*0.20)/u)*u;
-      var ry=y-th-r*Math.round(H*0.115/u)*u;
+      var ry=y-th-r*Math.round(Hc*0.115/u)*u;
       var tone=r===0?GT[0]:(r<3?GT[1]:GT[2]);
       blk(x-w/2,ry-u,w,u,u,tone,A);
       blk(x-w/2-u,ry-u,u,u,u,tone,A*0.8);
       blk(x+w/2,ry-u,u,u,u,tone,A*0.8);
       if(r<rows-1) blk(x-w/2+u,ry-2*u,w-2*u,u,u,tone,A*0.92);
     }
-    blk(x-u/2,y-th-rows*Math.round(H*0.115/u)*u-u,u,u,u,GT[2],A*0.9);
+    blk(x-u/2,y-th-rows*Math.round(Hc*0.115/u)*u-u,u,u,u,GT[2],A*0.9);
   } else if(p.kind===1){
     /* a rose: a bloom built from stacked block rows, the way the rose emoji
        reads. Dark at the rim and the base, lit across the top, one deep fold
        down the middle, and a thin stem about one and a half times the bloom. */
-    var bh=Math.max(u*6, Math.round((H*0.30)/u)*u);
-    var sh=Math.round((bh*1.5)/u)*u;
+    /* a rose: a compact domed bloom, about as tall as it is wide, on a thin
+       stem one and a half times the bloom, with two small angled leaf blades
+       and nothing thick at the base. */
+    var Hf=Math.max(u*4,Math.round((H*0.85)/u)*u);
+    var n=Math.max(7,Math.round((Hf*0.26)/u)), maxHW=Math.max(2,Math.round(n*0.4375));
+    var bh=n*u, sh=Math.round((bh*1.5)/u)*u;
     blk(x-u/2,y-sh,u,sh,u,C.stem,A);
-    blk(x-u*1.5,y-Math.round(sh*0.44/u)*u,u,u,u,C.leaf,A*0.9);
-    blk(x+u*0.5,y-Math.round(sh*0.66/u)*u,u,u,u,C.leafLit,A*0.85);
+    var l1=y-Math.round(sh*0.50/u)*u, l2=y-Math.round(sh*0.68/u)*u;
+    blk(x-u*1.5,l1,u,u,u,C.leaf,A*0.92);  blk(x-u*2.5,l1-u,u,u,u,C.leaf,A*0.92);
+    blk(x+u*0.5,l2,u,u,u,C.leafLit,A*0.88); blk(x+u*1.5,l2-u,u,u,u,C.leafLit,A*0.88);
     var isW=p.tone===1;
-    var bDk=isW?'#8E8880':C.redDark,
-        bMd=isW?C.whiteDark:C.red,
-        bLt=isW?C.whiteLit:C.redLit,
-        bHi=isW?'#FFFFFF':'#E24B58',
-        bFd=isW?'#6F6A64':C.centre;
-    var rows=Math.max(6,Math.round(bh/u)), rtop=y-sh-bh, cx=x-u/2;
-    for(var r=0;r<rows;r++){
-      var f=rows>1?r/(rows-1):0;
-      var hw=f<0.30?Math.round(2.0+2.0*(f/0.30)):(f<0.74?4:Math.round(4-2.6*((f-0.74)/0.26)));
-      hw=Math.max(2,Math.min(4,hw));
+    var bDk=isW?'#A79C8C':C.redDark,
+        bMd=isW?'#CFC8BB':C.red,
+        bLt=isW?'#D8D2C6':C.redLit,
+        bHi=isW?'#D8D2C6':'#E24B58',
+        bFd=isW?'#8A7E6E':C.centre;
+    var PA=Math.min(1,A*(isW?1.5:1.3));
+    var prof=[[0,0.30],[0.10,0.55],[0.22,0.85],[0.35,1.00],[0.55,1.00],[0.70,0.80],[0.85,0.60],[1,0.40]];
+    function hwAt(f){
+      for(var k=1;k<prof.length;k++){
+        if(f<=prof[k][0]){
+          var f0=prof[k-1][0],f1=prof[k][0],v0=prof[k-1][1],v1=prof[k][1];
+          var tt=(f-f0)/Math.max(0.0001,f1-f0);
+          return Math.max(1,Math.round(maxHW*(v0+(v1-v0)*tt)));
+        }
+      }
+      return Math.max(1,Math.round(maxHW*0.4));
+    }
+    var rtop=y-sh-bh, cx=x-u/2, fold=Math.max(1,Math.round(maxHW*0.34));
+    for(var r=0;r<n;r++){
+      var f=n>1?r/(n-1):0, hw=hwAt(f);
       for(var i=-hw;i<=hw;i++){
         var tone;
-        if(f>0.86||Math.abs(i)===hw) tone=bDk;
-        else if(f<0.34) tone=(i===0?bHi:bLt);
-        else if(f<0.62) tone=(i===0?bFd:(Math.abs(i)===1?bLt:bMd));
-        else tone=(i===0?bFd:bMd);
-        blk(cx+i*u,rtop+r*u,u,u,u,tone,A*(f>0.86?0.96:1));
+        if(f>=0.80) tone=bDk;
+        else if(Math.abs(i)===hw) tone=bDk;
+        else if(i===fold) tone=bFd;
+        else if(f<0.30) tone=(i<fold?bLt:bMd);
+        else tone=bMd;
+        blk(cx+i*u,rtop+r*u,u,u,u,tone,PA);
       }
     }
-    /* a shrub: three stepped tufts, two blocks wide */
-    for(var b=0;b<3;b++){
-      var bh=Math.max(u,Math.round(H*(0.16+0.12*h('g'+b+p.x))/u)*u);
-      var bx=x+(b-1)*u*2;
-      blk(bx,y-bh,u*2,bh,u,b===1?C.leafDeep:C.leafDeepest,A*0.9);
-      blk(bx+u,y-bh-u,u,u,u,C.leaf,A*0.75);
-    }
+    if(n>4) blk(cx-fold*u,rtop+u,u,u,u,bHi,PA);
   }
 }
 
@@ -630,7 +641,7 @@ function draw(t){
   /* stars, additive */
   cvs.globalCompositeOperation='lighter';
   for(var si2=0;si2<spots.length;si2++){
-    var sp3=spots[si2], pu=0.80+0.20*Math.sin(t*0.00055+sp3.ph);
+    var sp3=spots[si2], pu=1;
     var gg=cvs.createRadialGradient(sp3.x,sp3.y,0,sp3.x,sp3.y,sp3.r);
     gg.addColorStop(0,'rgba('+sp3.c+','+(sp3.a*pu).toFixed(3)+')');
     gg.addColorStop(0.55,'rgba('+sp3.c+','+(sp3.a*pu*0.34).toFixed(3)+')');
@@ -643,7 +654,7 @@ function draw(t){
     }
   }
   for(var du=0;du<dust.length;du++){
-    var d0=dust[du], tw0=0.72+0.28*Math.sin(t*0.0011+d0.ph);
+    var d0=dust[du], tw0=1;
     if(d0.soft){
       /* no chromatic fringe in the field: on a soft mass it reads as colour, and
          the sky is black and white only */
