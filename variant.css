@@ -508,4 +508,4 @@ body:not(.on-home) .reel > .panel{ padding-right:calc(var(--page-pad) + 34px) !i
 .rail{ right:40px !important; }
 .rail .rp{ max-width:120px !important; font-size:10px !important; }
 /* the panel seam: the top clearance stays, the bottom padding goes */
-.reel > .panel{ padding-bottom:8px !important; }
+.reel > .panel{ padding-bottom:22px !important; }
