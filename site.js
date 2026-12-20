@@ -51,6 +51,105 @@
   };
   [].forEach.call(document.querySelectorAll('.navlinks a, .sheet a'), mark);
 
+  /* ---------- the page pill: pick it up and drop it on another page ---------- */
+  (function () {
+    var links = document.querySelector('.navlinks');
+    if (!links || !window.PointerEvent) return;
+    var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    var ghost = null, origin = null, target = null;
+    var startX = 0, startY = 0, moved = false, box = null, baseLeft = 0, dead = false;
+
+    var clamp = function (v, a, b) { return v < a ? a : (v > b ? b : v); };
+
+    var targetAt = function (x, y) {
+      var items = links.querySelectorAll('a');
+      for (var i = 0; i < items.length; i++) {
+        var r = items[i].getBoundingClientRect();
+        if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return items[i];
+      }
+      return null;
+    };
+    var clearTarget = function () {
+      if (target) target.classList.remove('droptarget');
+      target = null;
+    };
+    var blockDrag = function (ev) { ev.preventDefault(); };
+    var off = function (e) {
+      removeEventListener('pointermove', onMove);
+      removeEventListener('pointerup', onUp);
+      removeEventListener('pointercancel', onUp);
+      removeEventListener('dragstart', blockDrag, true);
+      links.classList.remove('dragging');
+      document.documentElement.style.cursor = '';
+      if (origin) { try { origin.releasePointerCapture(e.pointerId); } catch (err) {} }
+    };
+
+    function onMove(e) {
+      var dx = e.clientX - startX, dy = e.clientY - startY;
+      if (!moved && Math.abs(dx) + Math.abs(dy) < 5) return;
+      if (!moved) { moved = true; document.documentElement.style.cursor = 'grabbing'; }
+      var x = clamp(baseLeft + dx, box.left, box.right - ghost.offsetWidth);
+      ghost.style.transform = 'translate3d(' + (x - baseLeft) + 'px,0,0)';
+      var t = targetAt(e.clientX, e.clientY);
+      if (t !== target) {
+        clearTarget();
+        if (t && t !== origin) { target = t; target.classList.add('droptarget'); }
+      }
+      if (e.cancelable) e.preventDefault();
+    }
+
+    function onUp(e) {
+      off(e);
+      if (e.type === 'pointercancel') {
+        clearTarget();
+        if (ghost) { ghost.remove(); ghost = null; }
+        return;
+      }
+      if (!moved) {
+        if (ghost) { ghost.remove(); ghost = null; }
+        return;
+      }
+      /* the browser still fires a click on the pill we picked up; swallow it */
+      var kill = function (ev) { ev.preventDefault(); ev.stopPropagation(); removeEventListener('click', kill, true); };
+      addEventListener('click', kill, true);
+      var herePage = (location.pathname.split('/').pop() || 'index.html');
+      var href = target ? (target.getAttribute('href') || '').split('#')[0] : '';
+      if (href && href !== herePage) { location.href = href; return; }
+      clearTarget();
+      var g = ghost; ghost = null;
+      g.classList.remove('live');
+      g.style.transform = 'translate3d(0,0,0)';
+      setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 220);
+    }
+
+    links.addEventListener('pointerdown', function (e) {
+      if (dead || e.button !== 0 || e.pointerType !== 'mouse') return;
+      if (reduce && reduce.matches) return;
+      var a = e.target.closest ? e.target.closest('a') : null;
+      if (!a || !a.classList.contains('on')) return;
+      origin = a; startX = e.clientX; startY = e.clientY; moved = false; target = null;
+      box = links.getBoundingClientRect();
+      var r = a.getBoundingClientRect();
+      baseLeft = r.left;
+      ghost = document.createElement('span');
+      ghost.className = 'dragpill live';
+      ghost.setAttribute('aria-hidden', 'true');
+      ghost.style.left = r.left + 'px';
+      ghost.style.top = r.top + 'px';
+      ghost.style.width = r.width + 'px';
+      ghost.style.height = r.height + 'px';
+      document.body.appendChild(ghost);
+      links.classList.add('dragging');
+      addEventListener('dragstart', blockDrag, true);
+      try { a.setPointerCapture(e.pointerId); } catch (err) {}
+      addEventListener('pointermove', onMove);
+      addEventListener('pointerup', onUp);
+      addEventListener('pointercancel', onUp);
+    });
+
+    if (reduce && reduce.addEventListener) reduce.addEventListener('change', function (e) { dead = e.matches; });
+  })();
+
   /* ---------- the field behind the page ---------- */
   (function () {
     var c = document.getElementById('stars');

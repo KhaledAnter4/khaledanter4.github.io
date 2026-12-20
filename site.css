@@ -47,6 +47,16 @@ main{position:relative;z-index:var(--z-page)}
 .navlinks a.on{color:var(--ink);font-weight:500;background:var(--pill-on-bg);box-shadow:var(--pill-on-ring)}
 .navlinks a.on i{opacity:1}
 .navlinks a:focus-visible,.brand:focus-visible{outline:1px solid var(--accent);outline-offset:var(--r-xs)}
+/* the page pill can be picked up and dragged onto another page */
+.navlinks a.on{cursor:grab}
+.navlinks.dragging a.on{background:none;box-shadow:none;cursor:grabbing}
+.navlinks a.droptarget{color:var(--ink)}
+.navlinks a.droptarget i{opacity:1}
+.dragpill{position:fixed;z-index:41;pointer-events:none;border-radius:999px;
+  background:var(--pill-on-bg);box-shadow:var(--pill-on-ring);
+  transition:transform .18s var(--ease),opacity .18s var(--ease)}
+.dragpill.live{transition:none}
+@media (prefers-reduced-motion: reduce){.navlinks a.on{cursor:pointer}}
 .menubtn{display:none;align-items:center;gap:var(--s-2);background:none;border:0;padding:8px 0;cursor:pointer;
   font-family:var(--font-mono);font-weight:500;font-size:var(--type-label);letter-spacing:var(--track-nav);text-transform:uppercase;color:var(--ink-2)}
 .menubtn span{display:block;width:16px;height:var(--hairline);background:currentColor;position:relative}
