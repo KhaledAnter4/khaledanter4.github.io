@@ -266,3 +266,6 @@ html{ scroll-behavior:smooth; }
 /* the index sits clear of the content, not on top of it */
 body:not(.on-home) .reel > .panel{ padding-right:calc(var(--page-pad) + 34px) !important; }
 @media (max-width:760px){ body:not(.on-home) .reel > .panel{ padding-right:var(--page-pad-sm) !important; } }
+
+/* on a phone the kick row keeps its own spacing: centring it crowds the bars */
+@media (max-width:760px){ .vw{ text-align:left; } .kick{ align-items:flex-start; } }
