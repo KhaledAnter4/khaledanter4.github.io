@@ -269,3 +269,24 @@ body:not(.on-home) .reel > .panel{ padding-right:calc(var(--page-pad) + 34px) !i
 
 /* on a phone the kick row keeps its own spacing: centring it crowds the bars */
 @media (max-width:760px){ .vw{ text-align:left; } .kick{ align-items:flex-start; } }
+
+/* ---- fixes from the review ---- */
+/* the tag strip was inheriting the notes-wall card: no frame, no minimum height */
+.pcard .note{ min-height:0; padding:0; border:0; background:none; }
+.pcard .tags{ font-family:var(--font-mono); font-size:10px; letter-spacing:.18em; text-transform:uppercase;
+  color:rgba(150,160,172,.75); margin-top:2px; }
+/* the table is centred between the top of the panel and the band, measured */
+[data-variant="3"] body.page-home .meta{ top:50% !important; transform:translateY(-50%) !important; }
+@media (max-width:760px){ [data-variant="3"] body.page-home .meta{ top:auto !important; transform:none !important; } }
+/* the positions row exists on a phone too */
+@media (max-width:760px){
+  .kick .label{ display:inline !important; font-size:10px !important; letter-spacing:.12em !important; }
+  .kick{ flex-wrap:wrap; gap:8px; }
+  .lab{ display:none !important; }
+}
+.pcard .pc-tags{ margin:2px 0 0; font-family:var(--font-mono); font-size:10px; letter-spacing:.18em;
+  text-transform:uppercase; color:rgba(150,160,172,.75); }
+/* a card with no link still ends on the same rule, so the pair reads as a pair */
+.pcard .pc-foot{ min-height:34px; display:flex; align-items:center; }
+.pcard:not(:has(.pc-foot))::after{ content:''; display:block; margin-top:auto; padding-top:12px;
+  border-top:1px solid rgba(255,255,255,.08); }
