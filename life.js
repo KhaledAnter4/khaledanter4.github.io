@@ -22,7 +22,7 @@
 
   var entries = [], plants = [], stars = [], beams = [], flights = [];
   var W = 0, H = 0, dpr = 1, groundY = 0, footH = 62;
-  var hover = null, sprite = null, start = performance.now(), linked = null, linkedAt = 0;
+  var hover = null, sprite = null, start = performance.now(), linked = null, linkedAt = 0, linkedRects = [];
 
   function hash(str) {
     var h = 2166136261;
@@ -210,21 +210,65 @@
     return true;
   }
 
+  /* the beam is light, not ink: it drops almost to nothing as it passes behind
+     any type and comes back to full strength in the open, so it never draws a
+     line through a headline */
+  var CLEAR = 74;
+  function rectDist(x, y, r) {
+    var dx = x < r.x1 ? r.x1 - x : (x > r.x2 ? x - r.x2 : 0);
+    var dy = y < r.y1 ? r.y1 - y : (y > r.y2 ? y - r.y2 : 0);
+    return Math.hypot(dx, dy);
+  }
+  function drawLinked(l, now) {
+    var la = Math.min(1, (now - linkedAt) / 420);
+    var pulse = 0.55 + 0.2 * Math.sin((now - start) * 0.0022);
+    var N = 150;
+    ctx.save();
+    ctx.lineWidth = 1.1;
+    for (var i = 0; i < N; i++) {
+      var t0 = i / N, t1 = (i + 1) / N;
+      var x0 = l.x1 + (l.x2 - l.x1) * t0, y0 = l.y1 + (l.y2 - l.y1) * t0;
+      var x1 = l.x1 + (l.x2 - l.x1) * t1, y1 = l.y1 + (l.y2 - l.y1) * t1;
+      var f = 1;
+      for (var k = 0; k < linkedRects.length; k++) {
+        var d = rectDist((x0 + x1) / 2, (y0 + y1) / 2, linkedRects[k]);
+        if (d < CLEAR) { var g = d / CLEAR; if (g < f) f = g; }
+      }
+      var near = f * f * (3 - 2 * f);
+      var dim = 0.25 + 0.75 * near;
+      ctx.globalAlpha = la * dim * (t0 < 0.5 ? 0.78 : 0.5 + 0.25 * pulse);
+      ctx.strokeStyle = t0 < 0.5 ? 'rgba(255,255,255,0.8)' : 'rgba(120,240,190,0.85)';
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function typeRects() {
+    var out = [], els = document.querySelectorAll('h1,h2,h3,p,.lede,.kick,.phead,.sechead,.prose,.lab,.note,input,textarea,button,label');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i], tag = el.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON') {
+        var r = el.getBoundingClientRect();
+        if (r.width > 1 && r.height > 1) out.push({ x1: r.left, y1: r.top, x2: r.right, y2: r.bottom });
+        continue;
+      }
+      var range = document.createRange();
+      range.selectNodeContents(el);
+      var rs = range.getClientRects();
+      for (var j = 0; j < rs.length; j++) {
+        var q = rs[j];
+        if (q.width > 1 && q.height > 1) out.push({ x1: q.left, y1: q.top, x2: q.right, y2: q.bottom });
+      }
+    }
+    return out;
+  }
+
   function frame(now) {
     ctx.clearRect(0, 0, W, H);
     drawGround();
     for (var i = 0; i < plants.length; i++) drawPlant(plants[i], now);
     for (var j = 0; j < stars.length; j++) drawStar(stars[j], now);
-    if (linked) {
-      var la = Math.min(1, (now - linkedAt) / 420);
-      var g2 = ctx.createLinearGradient(linked.x1, linked.y1, linked.x2, linked.y2);
-      var pulse = 0.55 + 0.2 * Math.sin((now - start) * 0.0022);
-      g2.addColorStop(0, 'rgba(255,255,255,' + (0.62 * la).toFixed(3) + ')');
-      g2.addColorStop(0.5, 'rgba(190,255,225,' + (0.45 * la * pulse).toFixed(3) + ')');
-      g2.addColorStop(1, 'rgba(79,227,164,' + (0.6 * la).toFixed(3) + ')');
-      ctx.strokeStyle = g2; ctx.lineWidth = 1.1;
-      ctx.beginPath(); ctx.moveTo(linked.x1, linked.y1); ctx.lineTo(linked.x2, linked.y2); ctx.stroke();
-    }
+    if (linked) drawLinked(linked, now);
     beams = beams.filter(function (b) { return drawBeam(b, now); });
     flights = flights.filter(function (f) { return drawFlight(f, now); });
     var busy = linked || beams.length || flights.length || plants.some(function (p) { return p.grow < 1; });
@@ -241,7 +285,11 @@
     closePop();
     if (kind === 'star') {
       var home = plants.find(function (q) { return q.e.id === item.e.id; });
-      if (home) { linked = { x1: item.x, y1: item.y, x2: home.x, y2: groundY - home.h }; linkedAt = performance.now(); }
+      if (home) {
+        linked = { x1: item.x, y1: item.y, x2: home.x, y2: groundY - home.h };
+        linkedAt = performance.now();
+        linkedRects = typeRects();
+      }
     }
     pop = document.createElement('div');
     pop.className = 'lifepop';
@@ -249,14 +297,14 @@
     top.textContent = item.e.n || 'someone';
     pop.appendChild(top);
     if (kind === 'star' && item.e.m) {
+      var when = document.createElement('span');
+      when.className = 'when';
+      when.textContent = 'note';
+      pop.appendChild(when);
       var p = document.createElement('p');
       p.textContent = item.e.m;
       pop.appendChild(p);
     }
-    var when = document.createElement('span');
-    when.className = 'when';
-    when.textContent = kind === 'star' ? 'note' : 'name';
-    pop.appendChild(when);
     document.body.appendChild(pop);
     var w = pop.offsetWidth, h = pop.offsetHeight;
     var left = Math.max(12, Math.min(W - w - 12, cx - w / 2));
