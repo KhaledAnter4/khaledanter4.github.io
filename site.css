@@ -1195,3 +1195,19 @@ html body.page-home .reel > section#about.panel .phead.phead--centre{display:blo
 body #about .aboutcol--certs .lister{display:grid!important;grid-template-columns:1fr 1fr!important;column-gap:26px!important;row-gap:0!important;align-content:start!important}
 body #about .aboutcol--certs .lister .it{min-width:0!important}
 @media (max-width:760px){body #about .aboutcol--certs .lister{grid-template-columns:1fr!important}}
+
+
+/* the clock and its table sit at the far right of the panel */
+html body.page-home .meta{right:26px!important;left:auto!important}
+
+/* the section heading's glyphs are taller than its box, so at small widths the copy
+   under it ran into it. give the heading room below its own line box. */
+@media (max-width:760px){
+  body .sechead{padding-bottom:10px!important}
+  body .sechead h2{line-height:1.12!important}
+}
+
+
+/* a section clicked from the navbar lands with its top at the top of the window,
+   so the whole section fills the screen instead of half of it */
+html body.page-home .reel > .panel{scroll-margin-top:0!important}
