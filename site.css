@@ -1322,3 +1322,35 @@ body #clock{display:block;min-width:10ch;white-space:nowrap;text-align:center;fo
 }
 @media (max-width:899px){ .brk{display:none} }
 @media (min-width:901px){ .links .k{margin-left:-8px!important} }
+
+/* ---- 10:21pm batch ---------------------------------------------------- */
+/* the status line under the hero table, wearing the same key-label treatment
+   as the Based, Contact and Flower rows */
+.meta .workstatus{display:flex!important;align-items:center!important;justify-content:center!important;gap:9px;
+  margin:14px 0 0!important;font-family:var(--font-mono)!important;font-size:var(--type-label)!important;
+  letter-spacing:var(--track-tag)!important;text-transform:uppercase!important;color:var(--ink-3)!important;line-height:1.2}
+.meta .workstatus .avail-dot{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 0 3px rgba(76,143,107,.16),0 0 12px rgba(76,143,107,.55)}
+
+/* the availability line: the three phrases carry a light wash of their own,
+   the way a word looks when you have just selected it */
+html body #links .avail{display:block!important;text-align:center!important}
+html body #links .avail .avail-dot{display:inline-block!important;vertical-align:middle!important;
+  margin:0 10px 2px 0!important}
+html body #links .avail .chip{background:rgba(226,232,244,.085);border-radius:3px;padding:2px 6px;
+  margin:0 1px;box-decoration-break:clone;-webkit-box-decoration-break:clone;
+  box-shadow:inset 0 0 0 1px rgba(226,232,244,.05)}
+
+@media (max-width:900px){
+  html body #links .avail .chip{padding:1px 4px}
+  html body #links .avail .avail-dot{margin-right:7px!important}
+}
+/* the phone has no table, so the status sits under the hero copy instead:
+   the block keeps only its status line and joins the hero's own column */
+@media (max-width:760px){
+  html body.page-home #top .meta{display:block!important;position:static!important;right:auto!important;top:auto!important;
+    left:auto!important;width:auto!important;justify-self:center;margin-top:var(--s-6)}
+  html body.page-home #top .meta .row{display:none!important}
+  .meta .workstatus{margin:0!important;justify-content:center!important;font-size:var(--type-label-sm)!important;
+    letter-spacing:var(--track-tag)!important}
+}
