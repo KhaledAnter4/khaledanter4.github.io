@@ -250,14 +250,14 @@ function build(){
       p.x=pad+span*(0.05+0.90*h('px'+e.id))+(b-0.5)*(span/Math.max(10,shown*1.6));
       var mn3=Math.max(26,H*0.07), mx3=Math.min(B.maxH*0.82,Math.min(H*0.22,96+118*c));
       p.hgt=mn3+(mx3-mn3)*c;
-      p.hgt*=p.kind===1?0.62:1.5;   /* the rose half its old size, the tree half again as big */
+      p.hgt*=p.kind===1?0.55:1.32;   /* the rose half its old size, the tree half again as big */
       p.shape=Math.floor(h('sh'+e.id)*3);   /* every plant picks one of three silhouettes */
       p.tint=Math.floor(h('gr'+c)*3);
     }else{
       p.x=pad+span*(0.05+0.90*h('px'+e.id))+(b-0.5)*(span/Math.max(8,shown*1.7));
       var mn2=(V===2?44:32), mx2=Math.min(B.maxH*0.78,(V===2?96:74));
       p.hgt=mn2+(mx2-mn2)*c;
-      p.hgt*=p.kind===1?0.62:1.5;   /* the rose half its old size, the tree half again as big */
+      p.hgt*=p.kind===1?0.55:1.32;   /* the rose half its old size, the tree half again as big */
       p.shape=Math.floor(h('sh'+e.id)*3);   /* every plant picks one of three silhouettes */
     }
     /* never let a plant cross a line of type */
@@ -1144,13 +1144,18 @@ function bird(t,B){
   if(!plants.length) return;
   var dt=Math.min(64,Math.max(0,t-(BIRD.last||t))); BIRD.last=t;
   if(!BIRD.x){ var a0=plantAnchor(plants[plants.length-1]); BIRD.x=a0.x; BIRD.y=a0.y; BIRD.dest=plants[plants.length-1]; }
-  var near=nearestTreeToMouse();
 
-  if(near&&near.d<=BIRD.NEAR_IN&&BIRD.state!=='orbit'){
+  /* the bird lives in the trees at the bottom. It only comes to the cursor when
+     the cursor comes down toward the ground, and it goes back up into the trees
+     as soon as the cursor rises away. */
+  var lowEnter=B.groundY-240, lowLeave=B.groundY-330;
+  var cursorLow=mouse.on&&!touchPointer&&mouse.y>=lowEnter;
+  var cursorGone=!mouse.on||touchPointer||mouse.y<lowLeave;
+  if(cursorLow&&BIRD.state!=='orbit'){
     BIRD.state='orbit'; BIRD.t0=t;
     BIRD.ang=Math.atan2(BIRD.y-mouse.y,BIRD.x-mouse.x);
   }
-  if(BIRD.state==='orbit'&&(!near||near.d>BIRD.NEAR_OUT)){
+  if(BIRD.state==='orbit'&&cursorGone){
     BIRD.state='travel'; BIRD.t0=t; BIRD.from={x:BIRD.x,y:BIRD.y};
     BIRD.dur=1600+Math.random()*800; BIRD.dest0=nextPerch();
   }
