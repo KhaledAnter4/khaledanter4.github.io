@@ -76,6 +76,21 @@
       menuBtn.setAttribute('aria-expanded', 'false');
       document.documentElement.style.overflow = '';
     });
+    /* a menu link closes the menu and takes you to the page */
+    [].forEach.call(sheet.querySelectorAll('a[href^="#"]'), function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        sheet.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+        document.documentElement.style.overflow = '';
+        var id = (a.getAttribute('href') || '').replace('#', '');
+        if (window.__navJump) { window.__navJump(id); return; }
+        var ids = window.__reel ? window.__reel.ids() : [];
+        var k = ids.indexOf(id);
+        if (k >= 0 && window.__reel) window.__reel.go(k);
+        else if (id) location.hash = '#' + id;
+      });
+    });
     addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && sheet.classList.contains('open')) sheetClose.click();
     });
@@ -680,6 +695,11 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
       if (k >= 0 && window.__reel) { window.__reel.go(k); return; }
       location.hash = '#' + id;
     }
+    /* a menu href (#projects) means the first page of that group */
+    window.__navJump = function (id) {
+      var g = GROUPS['#' + String(id).replace('#', '')];
+      jump(g ? g.ids[0] : String(id).replace('#', ''));
+    };
 
     items.forEach(function (a) {
       a.addEventListener('click', function (e) {
@@ -758,8 +778,22 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
     reel.style.transition = anim ? 'transform .34s cubic-bezier(.22,1,.36,1)' : 'none';
     reel.style.transform = 'translate3d(0,'+(-(idx*h)+px)+'px,0)';
   }
+  /* a small bar on the right: one mark per page, the page you are on lit */
+  var ind=document.createElement('div');
+  ind.className='pind'; ind.id='pind'; ind.setAttribute('aria-hidden','true');
+  var marks=[];
+  for(var q=0;q<panels.length;q++){
+    (function(k){
+      var b=document.createElement('b');
+      b.addEventListener('click',function(){ go(k); });
+      ind.appendChild(b); marks.push(b);
+    })(q);
+  }
+  document.body.appendChild(ind);
+
   function markActive(){
     for(var j=0;j<panels.length;j++) panels[j].classList.toggle('is-active', j===idx);
+    for(var j2=0;j2<marks.length;j2++) marks[j2].classList.toggle('on', j2===idx);
     document.body.classList.toggle('on-garden', panels[idx].id==='garden-panel');
     document.body.classList.toggle('on-foot', panels[idx].id==='foot');
     var lbl=document.getElementById('proglabel');
@@ -786,25 +820,48 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
     return null;
   }
 
+  var scroller=null, undecided=false;
   window.addEventListener('touchstart',function(e){
-    if(lock||e.touches.length!==1||innerScroller(e.target)) return;
-    dragging=true; startY=e.touches[0].clientY; startT=Date.now(); dy=0;
+    if(lock||e.touches.length!==1) return;
+    scroller=innerScroller(e.target);
+    undecided=true; dragging=false; startY=e.touches[0].clientY; startT=Date.now(); dy=0;
   },{passive:true});
   window.addEventListener('touchmove',function(e){
-    if(!dragging) return;
+    if(!undecided&&!dragging) return;
     dy=e.touches[0].clientY-startY;
+    if(undecided){
+      if(Math.abs(dy)<6) return;                 /* let the first few pixels settle */
+      var wantsDown=dy<0, wantsUp=dy>0;
+      /* a panel only slightly taller than the screen still flips: scrolling it is
+         not worth a gesture. a genuinely long panel scrolls itself first. */
+      var room=h*0.35, keep=false;
+      if(scroller){
+        if(wantsDown){
+          var left=scroller.scrollHeight-scroller.clientHeight-scroller.scrollTop;
+          keep = left>room;
+        }else{
+          keep = scroller.scrollTop>room;
+        }
+      }
+      if(keep){ undecided=false; scroller=null; return; }
+      undecided=false; dragging=true;
+    }
+    if(!dragging) return;
     e.preventDefault();
     var atFirst=(idx===0&&dy>0), atLast=(idx===panels.length-1&&dy<0);
     apply((atFirst||atLast)?dy*0.35:dy,false);
   },{passive:false});
   window.addEventListener('touchend',function(){
-    if(!dragging) return; dragging=false;
-    var dt=Math.max(1,Date.now()-startT), v=dy/dt, th=h*0.15;
-    if(dy<-th||v<-0.5) go(idx+1);
-    else if(dy>th||v>0.5) go(idx-1);
+    undecided=false;
+    if(!dragging){ scroller=null; return; }
+    dragging=false;
+    var dt=Math.max(1,Date.now()-startT), v=dy/dt, th=h*0.10;
+    if(dy<-th||v<-0.35) go(idx+1);
+    else if(dy>th||v>0.35) go(idx-1);
     else go(idx);
+    scroller=null;
   });
-  window.addEventListener('touchcancel',function(){ if(dragging){ dragging=false; go(idx); } });
+  window.addEventListener('touchcancel',function(){ undecided=false; if(dragging){ dragging=false; go(idx); } scroller=null; });
 
   var acc=0,last=0;
   window.addEventListener('wheel',function(e){
