@@ -632,12 +632,10 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
     var GROUPS = {
       '#top':      { ids: ['top'],                 label: 'Home' },
       '#about':    { ids: ['about', 'skills', 'certs'], label: 'About' },
-      '#projects': { ids: ['pdev', 'ptest'],       label: 'Projects' },
-      '#contact':  { ids: ['links', 'garden-panel', 'foot'], label: 'Contact' }
+      '#projects': { ids: ['pdev'],                label: 'Projects' },
+      '#contact':  { ids: ['links', 'garden-panel'], label: 'Contact' }
     };
-    var SUBS = {
-      '#projects': [['pdev', 'Development'], ['ptest', 'Testing']]
-    };
+    var SUBS = {};
 
     var sub = document.createElement('div');
     sub.className = 'navsub';
@@ -690,9 +688,9 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
     if (anchor) nav.insertBefore(sub, anchor); else nav.appendChild(sub);
 
     function jump(id) {
-      var ids = window.__reel ? window.__reel.ids() : [];
-      var k = ids.indexOf(id);
-      if (k >= 0 && window.__reel) { window.__reel.go(k); return; }
+      if (window.__jump && window.__jump(id)) return;
+      var el = document.getElementById(id);
+      if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
       location.hash = '#' + id;
     }
     /* a menu href (#projects) means the first page of that group */
@@ -768,6 +766,7 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
    native scrolling, because the fixed wrapper only applies under html.flip. */
 (function(){
   var reel=document.getElementById('reel'); if(!reel) return;
+  if(true) return;   /* the reel is retired: the page scrolls normally now */
   var panels=[].slice.call(reel.querySelectorAll(':scope > .panel'));
   if(panels.length<2) return;
   var root=document.documentElement;
@@ -1046,4 +1045,52 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
       'stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
     h.insertBefore(sp, h.firstChild);
   });
+})();
+
+
+/* ---------- an ordinary page: sections scroll, and the page knows which one you are on ---------- */
+(function () {
+  var reel = document.getElementById('reel');
+  if (!reel) return;
+  var panels = [].slice.call(reel.querySelectorAll(':scope > .panel'));
+  if (!panels.length) return;
+
+  /* the small bar on the right: one mark per section, the one you are on lit */
+  var ind = document.createElement('div');
+  ind.className = 'pind'; ind.id = 'pind'; ind.setAttribute('aria-hidden', 'true');
+  var marks = [];
+  panels.forEach(function (p, i) {
+    var b = document.createElement('b');
+    b.addEventListener('click', function () { p.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    ind.appendChild(b); marks.push(b);
+  });
+  document.body.appendChild(ind);
+
+  var cur = -1;
+  function setActive(i) {
+    panels.forEach(function (p, k) { p.classList.toggle('is-active', k === i); });
+    marks.forEach(function (m, k) { m.classList.toggle('on', k === i); });
+    var id = panels[i].id;
+    document.body.classList.toggle('on-garden', id === 'garden-panel');
+    document.body.classList.toggle('on-foot', id === 'foot');
+    if (window.__navSync) window.__navSync(id);
+  }
+  function update() {
+    var line = window.innerHeight * 0.4, best = 0;
+    for (var i = 0; i < panels.length; i++) {
+      if (panels[i].getBoundingClientRect().top <= line) best = i;
+    }
+    if (best !== cur) { cur = best; setActive(best); }
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  window.addEventListener('load', update);
+  update();
+
+  window.__jump = function (id) {
+    for (var i = 0; i < panels.length; i++) {
+      if (panels[i].id === id) { panels[i].scrollIntoView({ behavior: 'smooth', block: 'start' }); return true; }
+    }
+    return false;
+  };
 })();
