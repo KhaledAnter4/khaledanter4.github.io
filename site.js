@@ -1094,17 +1094,4 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
     return false;
   };
 })();
-/* the home table stays where it is: the hero's scroll fade must not fade it away */
-(function(){
-  try{
-    var m=document.querySelector('#top .meta')||document.querySelector('.meta');
-    if(!m) return;
-    var fix=function(){
-      if(m.style.opacity!=='1') m.style.setProperty('opacity','1','important');
-      if(m.style.transform) m.style.setProperty('transform','none','important');
-    };
-    fix();
-    new MutationObserver(fix).observe(m,{attributes:true,attributeFilter:['style','class']});
-    setInterval(fix,250);
-  }catch(e){}
-})();
+/* the home table scrolls and fades with the hero, like the rest of the panel */
