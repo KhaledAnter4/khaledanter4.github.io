@@ -54,6 +54,8 @@ empty.textContent='Nobody has planted yet. The first name becomes the first tree
 layer.appendChild(empty);
 
 var plus=document.createElement('button'); plus.type='button'; plus.className='gl-plus';
+/* the icon is decorative and its label is hidden in this variant, so the button needs a name of its own */
+plus.setAttribute('aria-label','Leave a name');
 plus.setAttribute('aria-expanded','false'); plus.setAttribute('aria-controls','gl-form');
 plus.innerHTML='<span class="gl-plus-g" aria-hidden="true">+</span><span class="gl-plus-l">Leave a name</span>';
 layer.appendChild(plus);
