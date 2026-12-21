@@ -244,7 +244,13 @@
     panels.forEach(function (p) { io.observe(p); });
   })();
 
-  /* ---------- the headline: three roles, one of them showing ---------- */
+  
+/* the section row's date */
+(function(){var d=document.getElementById('sdate');if(!d)return;
+var M=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],n=new Date();
+d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear();})();
+
+/* ---------- the headline: three roles, one of them showing ---------- */
   (function () {
     var lineEl = document.querySelector('.line');
     if (!lineEl) return;
@@ -319,17 +325,13 @@
     }
 
     function paint(i, o, split, sl) {
+      /* the role fades out and in; nothing slides, nothing splits */
       var it = LN[i];
       if (!it) return;
-      var s = split * A, v = VERT * Math.sign(split) * Math.min(1, Math.abs(split));
       it.grp.style.opacity = o;
-      it.r.style.transform = 'translate3d(' + (-s).toFixed(2) + 'px,' + (-v).toFixed(2) + 'px,0)';
-      it.b.style.transform = 'translate3d(' + (s).toFixed(2) + 'px,' + (v).toFixed(2) + 'px,0)';
-      it.r.style.opacity = it.b.style.opacity = split ? 1 : 0;
-      it.sl.forEach(function (n, k) {
-        var off = sl ? sl[k] : 0;
-        n.style.transform = 'translate3d(' + off + 'px,0,0)'; n.style.opacity = sl ? 1 : 0;
-      });
+      if (it.r) { it.r.style.transform = ''; it.r.style.opacity = 0; }
+      if (it.b) { it.b.style.transform = ''; it.b.style.opacity = 0; }
+      it.sl.forEach(function (n) { n.style.transform = ''; n.style.opacity = 0; });
     }
     function clearAll() { LN.forEach(function (it) { it.grp.style.opacity = 0; }); }
 
