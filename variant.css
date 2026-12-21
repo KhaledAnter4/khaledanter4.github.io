@@ -847,3 +847,63 @@ html{ scroll-snap-type:y mandatory !important; scroll-behavior:smooth; }
 }
 =======
 >>>>>>> main
+
+/* ===== desktop set: the rail reads once, the hero fills, the head flows,
+   the plus sits on the bar, and the skills panel centres in its screen ===== */
+
+/* the rail: a section shows its name once, sub-panels keep their own line */
+.rail .rp[data-dup]{ display:none !important; }
+
+/* the hero: the space under the content is spread through the column, so the
+   composition fills its screen instead of ending in a band */
+@media (min-width:1024px){
+  .heroL{ display:flex !important; flex-direction:column !important;
+    justify-content:space-between !important; align-self:stretch !important; }
+  .heroL .kick{ margin-bottom:0 !important; }
+  .heroL h1.line{ margin-top:0 !important; }
+  .heroL .conn{ margin-top:0 !important; }
+  .heroL .sub{ margin-top:0 !important; margin-bottom:0 !important; }
+}
+
+/* the contact header holds its own heading in flow, so the section head
+   starts below it instead of on top of it */
+#links .phead{ flex:0 0 auto !important; height:auto !important; min-height:0 !important; }
+
+/* the plus sits on the footer bar, never over a card */
+.gl-plus{ right:16px !important; bottom:12px !important; left:auto !important;
+  width:44px !important; height:44px !important; }
+
+/* a skills panel shorter than its screen sits centred, not top-heavy */
+@media (min-width:1200px){
+  #skills.panel--sec{ justify-content:center !important; }
+}
+
+/* the facts block anchors to the bottom of the hero, so the screen is held at
+   both ends instead of ending in a band under the paragraph */
+@media (min-width:1024px){
+  .hero .meta{ top:auto !important; bottom:calc(var(--foot-h) + 40px) !important; }
+}
+
+/* the hero composes around the middle of its screen, and the skills grid sits
+   in the middle of its panel instead of hanging from the top */
+@media (min-width:1024px){
+  .hero{ align-content:center !important; }
+  #skills .skills--tiles{ margin-block:auto !important; }
+}
+
+/* the flip: the document does not scroll, the reel is the viewport and moves */
+html.flip, html.flip body{ height:100% !important; overflow:hidden !important; }
+html.flip{ scroll-snap-type:none !important; }
+html.flip #reel{ position:fixed; inset:0; will-change:transform; }
+html.flip .reel > .panel{ height:100svh !important; min-height:0 !important; max-height:100svh !important; }
+
+/* the garden's canvas is fixed while the reel moves, so it showed its plants
+   over every panel: it is only there when the garden is the panel on screen */
+.gl-cv{ opacity:0 !important; transition:opacity .22s ease; }
+body.on-garden .gl-cv{ opacity:1 !important; }
+body.on-garden .gl{ opacity:1 !important; }
+
+/* the hero headline clears the facts column on a 1024 screen */
+@media (min-width:1024px) and (max-width:1179px){
+  .heroL h1.line{ font-size:clamp(28px,3.3vw,44px) !important; }
+}
