@@ -1150,11 +1150,11 @@ function bird(t,B){
   /* the bird's zone is the band its own trees occupy: from just above the
      tallest crown down to the ground, right across the garden. The top edge has
      a gap so the bird does not flicker when the cursor sits on the boundary. */
-  var zTop=B.groundY-240;
+  var zTop=B.groundY-80;                      /* a fallback only; the trees set it */
   for(var zi=0;zi<plants.length;zi++){
     if(plants[zi].kind===0){ var ct=plants[zi].y-plants[zi].hgt; if(ct<zTop) zTop=ct; }
   }
-  zTop-=40;
+  zTop-=60;                                   /* a little air above the tallest crown */
   var zBot=B.groundY+60;
   var inZone=mouse.on&&!touchPointer&&mouse.x>=0&&mouse.x<=W&&mouse.y>=zTop&&mouse.y<=zBot;
   var outZone=!mouse.on||touchPointer||mouse.x<0||mouse.x>W||mouse.y<zTop-90||mouse.y>zBot+90;
