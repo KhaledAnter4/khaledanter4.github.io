@@ -73,7 +73,7 @@ var HOVER_OK=true;   /* the pointer decides, not a media query */
 function tipAt(){
   if(!tip) return;
   if(formOpen||!pop||pop.hidden===false||!mouse.on||touchPointer){ tip.hidden=true; tipPi=-1; return; }
-  var pi=plantAt(mouse.x,mouse.y);
+  var pi=plantHeadAt(mouse.x,mouse.y);
   if(pi<0){ tip.hidden=true; tipPi=-1; return; }
   var p=plants[pi];
   if(pi!==tipPi){ tipPi=pi; tip.textContent=(p.e.n&&p.e.n.trim())?p.e.n:'Visitor'; }
@@ -998,6 +998,18 @@ function plantAt(x,y){
     var p=plants[i], halfW=Math.max(18,p.hgt*0.45), top=p.y-p.hgt-6, bot=p.y+10;
     if(y>=top&&y<=bot&&Math.abs(p.x-x)<=halfW){
       var d=Math.hypot(p.x-x,(p.y-p.hgt*0.5)-y);
+      if(d<bd){ bd=d; best=i; }
+    }
+  }
+  return best;
+}
+/* the name shows over the head of a plant, its topmost part */
+function plantHeadAt(x,y){
+  var best=-1,bd=1e9;
+  for(var i=0;i<plants.length;i++){
+    var p=plants[i], top=p.y-p.hgt, headH=Math.max(14,p.hgt*0.34), halfW=Math.max(14,p.hgt*0.30);
+    if(y>=top-8&&y<=top+headH&&Math.abs(p.x-x)<=halfW){
+      var d=Math.hypot(p.x-x,top+headH*0.5-y);
       if(d<bd){ bd=d; best=i; }
     }
   }
