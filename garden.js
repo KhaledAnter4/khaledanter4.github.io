@@ -17,7 +17,9 @@ var LIGHT={1:{halo:8,glow:110,spill:.35,pool:.5,approach:86,arc:0},
            2:{halo:17,glow:240,spill:1.0,pool:1.0,approach:120,arc:1},
            3:{halo:12,glow:165,spill:.7,pool:.75,approach:70,arc:0}}[V]||{halo:10,glow:120,spill:.5,pool:.6,approach:90,arc:0};
 var mouse={x:-9999,y:-9999,on:false};
-function track(e){ mouse.x=e.clientX; mouse.y=e.clientY; mouse.on=true; hover=starAt(mouse.x,mouse.y); tipAt(); }
+var touchPointer=false;
+function track(e){ if(e&&e.pointerType==='touch'){ touchPointer=true; if(tip) tip.hidden=true; return; } touchPointer=false;
+  mouse.x=e.clientX; mouse.y=e.clientY; mouse.on=true; hover=starAt(mouse.x,mouse.y); tipAt(); }
 document.addEventListener('pointermove',track,{passive:true});
 document.addEventListener('mousemove',track,{passive:true});
 document.addEventListener('pointerleave',function(){ mouse.on=false; if(tip) tip.hidden=true; });
@@ -58,8 +60,8 @@ layer.appendChild(plus);
 
 var form=document.createElement('form'); form.className='gl-form'; form.id='gl-form'; form.noValidate=true;
 form.innerHTML='<div class="gl-fhead"><span>Plant your name</span><button type="button" class="gl-x" aria-label="Close">Close</button></div>'+
- '<label class="gl-f"><span>Your name <em>optional</em></span><input name="name" type="text" maxlength="24" autocomplete="nickname" placeholder="leave it blank and you show as Visitor"></label>'+
- '<label class="gl-f"><span>A note <em>optional</em></span><input name="note" type="text" maxlength="140" placeholder="something to leave in the sky"></label>'+
+ '<label class="gl-f"><span>Your name <em>optional</em></span><input name="name" type="text" maxlength="24" autocomplete="nickname" placeholder="Your name"></label>'+
+ '<label class="gl-f"><span>A note <em>optional</em></span><input name="note" type="text" maxlength="140" placeholder="Say something"></label>'+
  '<p class="gl-priv">Your name and note appear on this page for everyone who visits.</p>'+
  '<div class="gl-frow"><button type="submit" class="gl-send">Plant it</button><span class="gl-say" role="status" aria-live="polite"></span></div>';
 layer.appendChild(form);
@@ -67,10 +69,10 @@ layer.appendChild(form);
 var tip=document.createElement('div'); tip.className='gl-tip'; tip.hidden=true; tip.setAttribute('aria-hidden','true');
 document.body.appendChild(tip);
 var tipPi=-1;
-var HOVER_OK=!!(window.matchMedia&&window.matchMedia('(hover:hover)').matches);
+var HOVER_OK=true;   /* the pointer decides, not a media query */
 function tipAt(){
   if(!tip) return;
-  if(!HOVER_OK||formOpen||!pop||pop.hidden===false||!mouse.on){ tip.hidden=true; tipPi=-1; return; }
+  if(formOpen||!pop||pop.hidden===false||!mouse.on||touchPointer){ tip.hidden=true; tipPi=-1; return; }
   var pi=plantAt(mouse.x,mouse.y);
   if(pi<0){ tip.hidden=true; tipPi=-1; return; }
   var p=plants[pi];
@@ -102,10 +104,12 @@ layer.appendChild(live);
 
 function sayLive(){
   if(!notes.length){
-    live.innerHTML='<span class="gl-k">Nobody has planted yet</span>';
-    empty.hidden=false; empty.textContent='Nobody has planted yet. The first name becomes the first tree.';
+    /* an empty garden says nothing at all */
+    live.hidden=true; live.textContent='';
+    empty.hidden=true; empty.textContent='';
     return;
   }
+  live.hidden=false;
   if(overflowN>0){
     empty.hidden=false;
     empty.textContent=MAXP+' plants are on the ground, and '+(overflowN-MAXS>0?overflowN-MAXS:0)+' more notes are in the wall';
@@ -208,13 +212,13 @@ function build(){
     if(V===3){
       /* flat 2D: one row, one baseline, one scale. no depth rows, no back row. */
       p.z=1; p.s=1;
-      p.x=pad+span*slot+(b-0.5)*(span/Math.max(10,shown*1.6));
+      p.x=pad+span*(0.05+0.90*h('px'+e.id))+(b-0.5)*(span/Math.max(10,shown*1.6));
       var mn3=Math.max(18,H*0.05), mx3=Math.min(B.maxH*0.78,Math.min(H*0.13,64+78*c));
       p.hgt=mn3+(mx3-mn3)*c;
       if(p.kind===1) p.hgt*=0.7;          /* the flowers sit shorter than the trees */
       p.tint=Math.floor(h('gr'+c)*3);
     }else{
-      p.x=pad+span*slot+(b-0.5)*(span/Math.max(8,shown*1.7));
+      p.x=pad+span*(0.05+0.90*h('px'+e.id))+(b-0.5)*(span/Math.max(8,shown*1.7));
       var mn2=(V===2?44:32), mx2=Math.min(B.maxH*0.78,(V===2?96:74));
       p.hgt=mn2+(mx2-mn2)*c;
       if(p.kind===1) p.hgt*=0.7;
@@ -236,17 +240,15 @@ function build(){
       }
     }
     plants.push(p);
-    var placed=false, bandH=Math.max(40,B.skyBottom-B.skyTop);
-    for(var t=0;t<16&&!placed;t++){
-      var fx=((i*0.6180339887+t*0.381966)%1), fy=((i*0.7548776662+t*0.236068)%1);
-      var sx0=pad+span*fx, sy0=B.skyTop+8+fy*(bandH-16);
-      if(V===3) sy0=B.skyTop+8+fy*(bandH-16)*(0.4+0.6*p.z);
-      sx0=Math.max(pad*0.9,Math.min(W-pad*0.9,sx0)); sy0=Math.max(B.skyTop+10,Math.min(B.skyBottom-10,sy0));
-      if(sx0>leftGuard&&!blocked(R2,sx0,sy0,12)){
-        stars.push({x:sx0,y:sy0,r:0.7+1.5*d,ph:d*6.28,e:e,pi:i,tint:TINTS[Math.floor(h('tn'+i)*TINTS.length)]});
-        placed=true;
-      }
-    }
+    var bandH=Math.max(40,B.skyBottom-B.skyTop);
+    /* the star belongs over its own plant: straight above it, or above and to its right
+       when the plant stands on the left. no dice roll, so it never moves once placed. */
+    var over=p.x, sy0=B.skyTop+10+(bandH-20)*(0.25+0.6*h('sy'+e.id));
+    if(p.x<W*0.45) over=p.x+Math.min(Math.max(48,W*0.06),Math.max(40,W*0.5-p.x));
+    over=Math.max(Math.max(pad,leftGuard+12),Math.min(W-pad,over));
+    sy0=Math.max(B.skyTop+10,Math.min(B.skyBottom-10,sy0));
+    for(var t=0;t<8&&blocked(R2,over,sy0,10);t++){ sy0=Math.max(B.skyTop+10,sy0-14); }
+    stars.push({x:over,y:sy0,r:1.5+2.6*d,ph:d*6.28,e:e,pi:i,tint:TINTS[Math.floor(h('tn'+i)*TINTS.length)]});
   }
   for(var k=shown;k<n&&extra<MAXS;k++){
     extra++;
@@ -255,7 +257,7 @@ function build(){
       var fx2=((k*0.6180339887+t2*0.271828)%1), fy2=((k*0.7548776662+t2*0.314159)%1);
       var sx1=pad+span*fx2, sy1=B.skyTop+8+fy2*(Math.max(40,B.skyBottom-B.skyTop)-16);
       sx1=Math.max(pad*0.9,Math.min(W-pad*0.9,sx1)); sy1=Math.max(B.skyTop+10,Math.min(B.skyBottom-10,sy1));
-      if(sx1>leftGuard&&!blocked(R2,sx1,sy1,12)){ stars.push({x:sx1,y:sy1,r:0.7+1.3*dd,ph:dd*6.28,e:e2,pi:0,tint:TINTS[Math.floor(h('tx'+k)*TINTS.length)]}); done=true; }
+      if(sx1>leftGuard&&!blocked(R2,sx1,sy1,12)){ var ownp=Math.min(k,plants.length-1); stars.push({x:sx1,y:sy1,r:1.5+2.3*dd,ph:dd*6.28,e:e2,pi:ownp,tint:TINTS[Math.floor(h('tx'+k)*TINTS.length)]}); done=true; }
     }
   }
   var na=V===3?0:(V===2?3:2);
