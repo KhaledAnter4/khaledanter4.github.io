@@ -321,3 +321,12 @@ body.page-home .gl{z-index:1!important}
   .srow a{white-space:nowrap;font-size:9px;letter-spacing:.1em}
   .scount,.sdate{font-size:9px;letter-spacing:.1em}
 }
+/* the section row clears the canopy */
+.srow{bottom:132px!important}
+.scount,.sdate{bottom:108px!important}
+@media (max-width:760px){.srow{bottom:120px!important}.scount,.sdate{bottom:98px!important}}
+@media (max-width:520px){
+  .srow{grid-template-columns:repeat(3,auto)!important;justify-content:space-between;gap:6px}
+  .srow a{font-size:8.5px!important;letter-spacing:.05em!important}
+  .scount,.sdate{font-size:8.5px!important;letter-spacing:.05em!important}
+}

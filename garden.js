@@ -96,6 +96,7 @@ sayLive();
 
 
 /* ---------- geometry ---------- */
+var NOTE_IS_STAR=true;
 var overflowN=0,W=0,H=0,DPR=1,g=null,stars=[],plants=[],animals=[],spots=[],dust=[],ground=[],hover=-1,sel=-1,t0=performance.now(),revealed=false,formOpen=false;
 var cvs=cv.getContext('2d');
 
@@ -118,7 +119,7 @@ function bands(){
   /* nothing may touch the hairline above the band: leave a clear gap */
   var clear=Math.max(14,Math.round(B*0.14));
   var capH=Math.max(48,Math.min(maxH,Math.round(B-clear)));
-  return {band:B,groundY:H-6,skyTop:skyTop,skyBottom:skyBottom,maxH:capH,capH:capH};
+  return {band:B,groundY:H-6,skyTop:skyTop,skyBottom:skyBottom,maxH:Math.min(capH,Math.round(H*0.10)),capH:capH};
 }
 
 function textRects(){
@@ -192,7 +193,8 @@ function build(){
         p.x = (right<W-pad*0.5) ? right : (left>pad*0.5 ? left : p.x);
       }
     }
-    plants.push(p);
+    /* a planted note shows as a star in the sky, not as a stalk on the ground */
+    if(!NOTE_IS_STAR) plants.push(p);
     var placed=false, bandH=Math.max(40,B.skyBottom-B.skyTop);
     for(var t=0;t<16&&!placed;t++){
       var fx=((i*0.6180339887+t*0.381966)%1), fy=((i*0.7548776662+t*0.236068)%1);
