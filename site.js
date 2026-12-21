@@ -888,7 +888,7 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
     'API Testing': '<path d="M5.6 3.2c-1.4 0-1.6.7-1.6 2s-.5 2.3-2 2.3c1.5 0 2 .9 2 2.3s.2 2 1.6 2"/><path d="M9.4 3.2c1.4 0 1.6.7 1.6 2s.5 2.3 2 2.3c-1.5 0-2 .9-2 2.3s-.2 2-1.6 2"/>',
     'Test Management and Tools': '<rect x="1.8" y="2.4" width="11.4" height="3.2"/><rect x="1.8" y="9.4" width="11.4" height="3.2"/><path d="M4.2 4h.01M4.2 11h.01"/>',
     'Technical and Security': '<path d="M7.5 1.8l4.7 1.7v3.7c0 2.6-1.9 4.6-4.7 5.9-2.8-1.3-4.7-3.3-4.7-5.9V3.5z"/><path d="M5.4 7.5l1.5 1.5 2.8-2.9"/>',
-    'Client Side': '<path d="M4.6 4.4L1.9 7.5l2.7 3.1"/><path d="M10.4 4.4l2.7 3.1-2.7 3.1"/><path d="M8.7 2.6l-2.4 9.8"/>',
+    'Client and Server': '<path d="M4.6 4.4L1.9 7.5l2.7 3.1"/><path d="M10.4 4.4l2.7 3.1-2.7 3.1"/><path d="M8.7 2.6l-2.4 9.8"/>',
     'Server Side': '<rect x="1.8" y="2.6" width="11.4" height="4"/><rect x="1.8" y="8.4" width="11.4" height="4"/><path d="M4.1 4.6h.01M4.1 10.4h.01"/>'
   };
   var FALLBACK = '<circle cx="7.5" cy="7.5" r="5.4"/>';
