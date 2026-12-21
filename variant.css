@@ -1,0 +1,909 @@
+/* the site keeps its own surfaces. the field only adds light. */
+:root{ --red-deep:#F2565C; --accent:#86D4BA; }#stars,#life,#veil{ display:none !important; }.pf input{ border-color:rgba(255,255,255,.30) !important; }.kick .label,.meta .k,.navbar .nbi .l{ font-size:11.5px; }.gl{ background:none; }/* ---- the layer ---- */
+.gl{ position:fixed; inset:0; pointer-events:none; z-index:4; }.gl-cv{ position:fixed; inset:0; display:block; z-index:1; pointer-events:none; }.gl-wash{ position:fixed; inset:0; z-index:1; pointer-events:none; mix-blend-mode:screen; }main,.reel,.foot{ position:relative; z-index:2; }.gl-empty{ position:fixed; z-index:3; margin:0; font-family:var(--font-mono); font-size:11px; letter-spacing:.18em;
+  text-transform:uppercase; color:rgba(206,224,244,.55); pointer-events:none; }.gl-empty[hidden]{ display:none; }.gl-plus{ position:fixed; z-index:6; pointer-events:auto; display:flex; align-items:center; justify-content:center; gap:10px;
+  font-family:var(--font-mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:#EAF2FF;
+  background:rgba(10,14,20,.55); border:1px solid rgba(200,225,255,.26); cursor:pointer;
+  opacity:0; transform:translateY(8px); transition:opacity .5s ease, transform .5s ease, border-color .2s;
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }.gl.ready .gl-plus{ opacity:1; transform:none; }.gl-plus:hover{ border-color:rgba(210,232,255,.55); }.gl-plus-g{ font-family:var(--font-display,inherit); font-size:20px; line-height:1; font-weight:300; transition:transform .3s ease; }.gl-plus-l{ display:none; }.gl-plus[aria-expanded="true"] .gl-plus-g{ transform:rotate(45deg); }.gl-form{ position:fixed; z-index:7; pointer-events:auto; display:none; gap:12px;
+  background:#080B0F; border:1px solid rgba(190,220,255,.24); padding:16px;
+  box-shadow:0 24px 70px rgba(0,0,0,.72); }.gl-form.on{ display:grid; }.gl-fhead{ display:flex; align-items:center; justify-content:space-between; font-family:var(--font-mono);
+  font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:rgba(220,234,248,.8); }.gl-x{ background:none; border:0; color:rgba(200,220,240,.6); font-family:var(--font-mono); font-size:10px;
+  letter-spacing:.16em; text-transform:uppercase; cursor:pointer; padding:2px 0; }.gl-x:hover{ color:#EAF2FF; }.gl-f{ display:grid; gap:6px; }.gl-f span{ font-family:var(--font-mono); font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:rgba(190,210,230,.75); }.gl-f em{ font-style:normal; opacity:.6; }.gl-f input{ background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.30); color:#F2F6FA;
+  font-family:var(--font-text,inherit); font-size:14px; padding:9px 11px; width:100%; box-sizing:border-box; }.gl-f input::placeholder{ color:rgba(190,205,220,.45); }.gl-f input:focus{ outline:none; border-color:color-mix(in srgb, var(--accent) 75%, transparent); }.gl-priv{ margin:0; font-size:11.5px; line-height:1.5; color:rgba(180,198,216,.7); }.gl-frow{ display:flex; align-items:center; gap:12px; }.gl-send{ background:rgba(79,227,164,.14); border:1px solid rgba(79,227,164,.55); color:#DFF9EC;
+  font-family:var(--font-mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase; padding:9px 16px; cursor:pointer; }.gl-send:hover{ background:rgba(79,227,164,.22); }.gl-say{ font-size:11.5px; color:rgba(200,220,238,.85); }.gl-say.bad{ color:#FFB4B8; }.gl-pop{ position:fixed; z-index:8; width:290px; padding:14px 16px 12px; pointer-events:auto;
+  background:rgba(8,10,14,.94); border:1px solid rgba(190,220,255,.18);
+  -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); }.gl-pop[hidden]{ display:none; }.gl-pop .gl-x{ position:absolute; right:10px; top:10px; }.gl-pn{ display:block; font-size:13px; letter-spacing:.02em; color:#F2F6FA; }.gl-pw{ display:block; margin-top:2px; font-family:var(--font-mono); font-size:10px; letter-spacing:.16em;
+  text-transform:uppercase; color:rgba(180,200,220,.6); }.gl-pm{ margin:10px 0 0; font-size:14px; line-height:1.5; color:rgba(226,236,246,.92); }.gl-pm:empty{ display:none; }.gl-pact{ display:flex; gap:14px; margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,.08); }.gl-pact button{ background:none; border:0; padding:0; cursor:pointer; font-family:var(--font-mono); font-size:10px;
+  letter-spacing:.18em; text-transform:uppercase; color:rgba(190,212,234,.7); }.gl-pact button:hover{ color:#EAF2FF; }/* ---- variant 1: starlight, a horizon at the foot of every page ---- */
+[data-variant="1"] .gl-wash{ background:
+  radial-gradient(540px 400px at 20% 16%, rgba(150,190,240,.06), transparent 70%),
+  radial-gradient(720px 440px at 80% 40%, rgba(120,170,225,.05), transparent 72%),
+  radial-gradient(980px 320px at 50% 98%, rgba(120,170,225,.055), transparent 75%); }[data-variant="1"] .gl-plus{ right:26px; bottom:136px; width:44px; height:44px; border-radius:50%; }[data-variant="1"] .gl-form{ right:26px; bottom:196px; width:322px; grid-template-columns:1fr; }[data-variant="1"] .gl-empty{ left:50%; transform:translateX(-50%); bottom:86px; }/* ---- variant 2: the clearing, the garden is the bottom third ---- */
+[data-variant="2"] .gl-wash{ background:
+  radial-gradient(1200px 520px at 50% 100%, rgba(96,136,176,.18), transparent 72%),
+  radial-gradient(700px 260px at 50% 88%, rgba(150,190,225,.08), transparent 70%); }[data-variant="2"] .gl-plus{ left:50%; transform:translateX(-50%) translateY(8px); bottom:20px; height:46px;
+  padding:0 24px; border-radius:999px; }[data-variant="2"] .gl.ready .gl-plus{ transform:translateX(-50%); }[data-variant="2"] .gl-plus-l{ display:inline; }[data-variant="2"] .gl-form{ left:50%; transform:translateX(-50%); bottom:calc(var(--band) + 34px); width:min(600px,calc(100% - 28px));
+  grid-template-columns:1fr 1.25fr; }[data-variant="2"] .gl-form .gl-fhead,[data-variant="2"] .gl-form .gl-priv,[data-variant="2"] .gl-form .gl-frow{ grid-column:1 / -1; }[data-variant="2"] .gl-empty{ left:50%; transform:translateX(-50%); bottom:52px; }/* ---- variant 3: the field in perspective, the garden is the whole viewport ---- */
+[data-variant="3"] .gl-wash{ background:
+  radial-gradient(1150px 760px at 85% 10%, rgba(38,38,38,.80), rgba(22,22,22,.42) 34%, rgba(13,13,13,.18) 62%, rgba(6,6,6,.04) 82%, transparent 96%); }[data-variant="3"] .gl-plus{ left:26px; bottom:26px; width:58px; height:58px; border-radius:50%; }[data-variant="3"] .gl-form{ left:26px; bottom:100px; width:min(340px,calc(100% - 52px)); grid-template-columns:1fr; }[data-variant="3"] .gl-empty{ left:50%; transform:translateX(-50%); bottom:64px; }[data-variant="3"] .heroL{ max-width:660px; }[data-variant="3"] .meta{ opacity:.92; }[data-variant="3"] .panel--hero{ padding-bottom:120px; }
+
+@media (max-width:760px){.gl-plus{ right:16px !important; left:auto !important; bottom:96px !important; transform:none !important; width:44px; height:44px; border-radius:50%; }/* on a phone the labelled pill has nowhere to sit clear of the copy: it becomes the corner + */
+  [data-variant="2"] .gl-plus-l{ display:none; }.gl-form{ left:12px !important; right:12px !important; width:auto !important; transform:none !important;
+    bottom:150px !important; grid-template-columns:1fr !important; }[data-variant="2"] .gl-form{ bottom:80px !important; }.gl-empty{ left:50% !important; right:auto !important; transform:translateX(-50%) !important; bottom:64px !important;
+    width:calc(100% - 40px); text-align:center; }.gl-pop{ width:calc(100% - 24px); left:12px !important; }}/* ---- reserved bands: stars in the sky strip, plants in the ground strip ---- */
+:root{ --band:190px; }.foot{ height:var(--band) !important; align-items:flex-start !important; padding-top:6px !important;
+  background:none !important; border-top-color:rgba(255,255,255,.10) !important; }.foot .in{ align-items:flex-start !important; }.panel{ padding-bottom:calc(var(--band) + 12px) !important; padding-top:calc(var(--nav-h) + 74px) !important; }.hero{ padding-bottom:calc(var(--band) + 16px); }
+@media (max-width:760px){:root{ --band:150px; }.panel{ padding-bottom:calc(var(--band) + 8px) !important; }}/* ---- the empty space, one use per variant ---- */
+.gl-side,.gl-live,.gl-index{ display:none; }.gl-k{ display:block; font-family:var(--font-mono); font-size:10px; letter-spacing:.2em; text-transform:uppercase;
+  color:rgba(170,192,214,.72); }.gl-side p{ margin:6px 0 0; }.gl-side .gl-v{ font-size:16px; line-height:1.45; color:rgba(226,236,246,.9); max-width:24ch; }.gl-side .gl-m{ font-family:var(--font-mono); font-size:11px; letter-spacing:.08em; color:rgba(180,200,220,.7); }.gl-side a,.gl-index a{ display:inline-block; margin-top:14px; font-family:var(--font-mono); font-size:10px;
+  letter-spacing:.2em; text-transform:uppercase; color:color-mix(in srgb, var(--accent) 90%, transparent); text-decoration:none;
+  border-bottom:1px solid rgba(79,227,164,.35); padding-bottom:2px; pointer-events:auto; }.gl-side a:hover,.gl-index a:hover{ color:#DFF9EC; border-bottom-color:color-mix(in srgb, var(--accent) 90%, transparent); }.gl-index ol{ list-style:none; margin:10px 0 0; padding:0; }.gl-index li{ display:flex; gap:14px; align-items:baseline; padding:4px 0; border-top:1px solid rgba(255,255,255,.07);
+  font-size:14px; color:rgba(226,236,246,.9); }.gl-index li b{ font-family:var(--font-mono); font-size:10px; font-weight:400; letter-spacing:.14em; color:rgba(170,192,214,.6); }.gl-live{ margin:0; font-family:var(--font-mono); font-size:10px; letter-spacing:.18em; text-transform:uppercase;
+  color:rgba(170,192,214,.72); text-align:right; }.gl-live b{ font-weight:400; color:rgba(226,236,246,.92); letter-spacing:.1em; }.gl-live .gl-k{ display:inline; margin-right:10px; }[data-variant="1"] .gl-side{ display:block; position:fixed; right:var(--page-pad); top:152px; width:262px; z-index:3; }[data-variant="2"] .gl-live{ display:block; position:fixed; right:var(--page-pad); bottom:calc(var(--band) - 26px); z-index:3; }[data-variant="3"] .gl-index{ display:block; position:fixed; right:var(--page-pad); top:120px; width:250px; z-index:3; }[data-variant="2"] .gl.is-empty .gl-empty{ display:none; }
+@media (max-width:1180px){[data-variant="1"] .gl-side,[data-variant="3"] .gl-index{ width:220px; top:118px; }}
+@media (max-width:760px){[data-variant="1"] .gl-side,[data-variant="3"] .gl-index{ display:none; }/* the footer line and the band leave no room for both on a phone: the pill carries it */
+  [data-variant="2"] .gl-live{ display:none; }[data-variant="2"] .gl-form{ bottom:calc(var(--band) + 34px) !important; }}/* while the composer is open it owns the corner: the empty-space block steps aside */
+.gl.editing .gl-side,.gl.editing .gl-index,.gl.editing .gl-live{ opacity:0; pointer-events:none; }.gl-side,.gl-index,.gl-live{ transition:opacity .25s ease; }/* the composer is a small modal: the page behind it dims, so nothing reads as crossed type */
+.gl.editing::after{ content:''; position:fixed; inset:0; z-index:5; background:rgba(5,6,9,.66); }.gl-form{ z-index:9; }.gl-plus{ z-index:9; }.gl-pop{ z-index:10; }/* the type is Unbounded for display, Inter for body, JetBrains Mono for labels */
+h1.line,.phead h1,.phead h2,.sechead h2,.row h3{ font-weight:300; letter-spacing:-.021em; }.sub,.lede,.row p{ font-weight:350; letter-spacing:.004em; }/* ---- V3 this round: darker page, no glow in the sky, the facts table at the far right ---- */
+html[data-variant="3"]{ --base:#000000; }[data-variant="3"] .gl-wash{ background:radial-gradient(1150px 760px at 85% 10%, rgba(38,38,38,.80), rgba(22,22,22,.42) 34%, rgba(13,13,13,.18) 62%, rgba(6,6,6,.04) 82%, transparent 96%); }[data-variant="3"] .meta{ right:0; width:392px; }[data-variant="3"] .meta .row{ padding-right:26px; }[data-variant="3"] .meta .row--clock{ justify-content:center; gap:9px; padding-right:0;
+  font-family:var(--font-mono); font-size:var(--type-label); letter-spacing:var(--track-nav);
+  color:var(--ink-2); }[data-variant="3"] .meta .row--clock b{ font-weight:400; color:var(--ink-2);
+  font-variant-numeric:tabular-nums; letter-spacing:inherit; }[data-variant="3"] .meta .row--clock .tz{ opacity:.5; }
+@media (max-width:1180px){[data-variant="3"] .meta{ width:300px; }}/* below the desktop breakpoint the facts table folds away, but the clock stays */
+@media (max-width:1180px){
+  [data-variant="3"] .meta{ display:block; right:var(--page-pad-md); top:var(--top-tr); width:auto; }
+  [data-variant="3"] .meta .row{ display:none; }
+  [data-variant="3"] .meta .row--clock{ display:flex; border-top:0; padding:0; }
+}
+@media (max-width:760px){/* the clock sits under the nav on a phone, clear of the copy */
+  [data-variant="3"] .meta{ position:fixed; top:62px; right:var(--page-pad-sm); left:auto; width:auto; }}/* the copy lifts a little (the home hero is a centred grid, so lift by transform) */
+[data-variant="3"] body.page-home .heroL,
+[data-variant="3"] body.page-home .meta{ transform:translateY(-26px); }
+@media (max-width:760px){[data-variant="3"] body.page-home .heroL{ transform:translateY(-12px); }[data-variant="3"] body.page-home .meta{ transform:none; }}/* ---- short windows: the closing band has a fixed height, so on a laptop the
+   hero copy lifts by the height it is short of, and clears the footer ---- */
+@media (min-width:761px) and (min-height:521px) and (max-height:900px){
+  [data-variant="3"] body.page-home .hero{ overflow:visible; }
+  [data-variant="3"] body.page-home .heroL{
+    transform:translateY(max(-140px, calc(-26px - (900px - 100vh) * .5)));
+  }
+}/* ---- round two: the reference language ----
+   the nav is a rectangle with one cell per page, the clock and the table sit at
+   the far right, the hero is bracketed, the dust is denser, and the ground band
+   is shorter and lighter so the type owns the screen */
+
+[data-variant="3"] .navbar{
+  left:auto; right:var(--page-pad); top:15px; transform:none;
+  gap:0; padding:0; border-radius:0;
+  border:1px solid rgba(255,255,255,.15);
+  background:rgba(9,11,15,.55); box-shadow:none;
+}[data-variant="3"] .navbar .nbi{
+  border-radius:0; padding:9px 20px; border-left:1px solid rgba(255,255,255,.15);
+  color:rgba(210,224,240,.60); font-size:10px; letter-spacing:.22em;
+}[data-variant="3"] .navbar .nbi:first-child{ border-left:0; }[data-variant="3"] .navbar .nbi .n{ display:none; }[data-variant="3"] .navbar .nbi:hover{ background:rgba(255,255,255,.05); color:#EAF2FA; }[data-variant="3"] .navbar .nbi.on{ background:rgba(255,255,255,.09); color:#F4F8FC; }/* the clock sits above the table, at the far right edge */
+[data-variant="3"] .meta .row--clock{ justify-content:flex-end; gap:8px; padding:0 0 20px; border-top:0; }[data-variant="3"] .meta .row--clock b{ font-weight:400; color:rgba(226,238,250,.9); }[data-variant="3"] .meta .row--clock .tz{ opacity:.45; }/* bracket marks around the copy, the way the reference frames its type */
+[data-variant="3"] body.page-home .heroL{ position:relative; }[data-variant="3"] body.page-home .heroL::before{
+  content:''; position:absolute; inset:-16px -26px -14px -26px; pointer-events:none; z-index:0;
+  background:
+    linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,.24)) left top/1px 18px no-repeat,
+    linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,.24)) left top/18px 1px no-repeat,
+    linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,.24)) right top/1px 18px no-repeat,
+    linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,.24)) right top/18px 1px no-repeat,
+    linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,.24)) left bottom/1px 18px no-repeat,
+    linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,.24)) left bottom/18px 1px no-repeat,
+    linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,.24)) right bottom/1px 18px no-repeat,
+    linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,.24)) right bottom/18px 1px no-repeat;
+}/* the facts table keeps the reference's little green lamp on every label */
+[data-variant="3"] .meta .k::before{ background:var(--accent); box-shadow:0 0 6px rgba(79,227,164,.55); }/* a shorter, lighter ground band: the planting is a low hedge, not a fence */
+:root{ --band:152px; }
+@media (max-width:760px){:root{ --band:128px; }}/* the brackets need room the phone does not have */
+@media (max-width:760px){ [data-variant="3"] body.page-home .heroL::before{ display:none; } }/* the connector is out of sight: hidden rather than deleted, because the hero's
+   columns are laid out around it and taking the element out moved the facts
+   table off the right edge */
+[data-variant="3"] body.page-home .conn{ visibility:hidden; }/* the section tick cluster reads as stray marks under a subtitle, and the rail
+   already carries the page's position, so it comes off the body entirely */
+[data-variant="3"] .tick,[data-variant="3"] .ticklab{ display:none; }/* the chromatic headline animation is back on: red, blue and the sliced copies */ }/* ------------------------------------------------------------------
+   SHORT AND SMALL SCREENS. The home page is one screen only when one
+   screen can hold it. Below 760px wide or 700px tall the closing band
+   stops being fixed and the page scrolls, so the band can never sit on
+   top of the copy. This is where the band used to cross the paragraph
+   on phones and the facts table on short laptops.
+   ------------------------------------------------------------------ */
+@media (max-width:760px),(max-height:700px){
+  body.page-home{ height:auto; min-height:100svh; overflow:visible; }
+  body.page-home .foot{ position:static; }
+  body.page-home .hero{ min-height:0; height:auto; }
+}
+/* the home page is one screen and never snapped. The reel pages snap panel to
+   panel; on home the nav sits in the flow, so a mandatory snap pulled the page
+   down by the height of the nav on load and hid it. */
+html:has(body.page-home){ scroll-snap-type:none; }
+
+/* the nav stays fixed: it sits above the canvas layer for stacking, but it must
+   not be part of the scroll. In the flow it pushed every snapping panel down and
+   the page loaded already scrolled past it. */
+.nav{ position:fixed !important; left:0; right:0; top:0; }
+/* the first panel starts 20px down the document; snap it at the top so the reel
+   pages also load unscrolled */
+.reel > .panel:first-child{ scroll-margin-top:20px; }
+
+/* ------------------------------------------------------------------
+   A panel is one screen only when one screen can hold it. Below 760px
+   wide or 700px tall the panel grows with its content instead of
+   clipping it: the skills lists on About were cut off mid-list on a
+   phone, and the hero headline was clipped away in phone landscape.
+   ------------------------------------------------------------------ */
+@media (max-width:760px),(max-height:700px){
+  .panel{ height:auto; min-height:100svh; max-height:none; }
+  html{ scroll-snap-type:none; }
+}
+@media (max-width:760px),(max-height:700px){
+  /* the hero grows with its copy instead of centring it out of the panel */
+  body.page-home .hero{ height:auto; min-height:0; align-content:start; overflow:visible; }
+}
+
+/* a phone held sideways is 844 wide and 390 tall: the width test calls that a
+   desktop, and 96px type cannot fit a 390px screen. Below 520px of height the
+   headline takes the phone size and wraps. */
+@media (max-height:520px){
+  h1.line{ font-size:var(--type-hero-sm); line-height:var(--lh-hero-sm); white-space:normal; letter-spacing:-.03em; }
+  .line .ln{ line-height:var(--lh-hero-sm); white-space:normal; }
+  body.page-home .hero{ padding-top:calc(var(--nav-h-sm) + 2px); }
+  .sub{ margin-top:var(--s-5); font-size:var(--type-lead-sm); }
+  body.page-home .row--clock{ display:none; }
+}
+
+/* the facts table and the clock sit at the far right edge, the way the earlier
+   versions had them: the hero gives up its right padding and the rows keep 26px
+   of their own so the type never touches the edge. */
+[data-variant="3"] body.page-home .hero{ padding-right:0; }
+[data-variant="3"] .meta{ right:0; }
+[data-variant="3"] .meta .row--clock{ justify-content:flex-end; padding-right:26px; }
+@media (max-width:1180px){ [data-variant="3"] body.page-home .hero{ padding-right:var(--page-pad-md); } }
+
+/* Builder, Rebuild and Breaker a little larger, same shape and colours */
+.vw{ font-size:12.5px; }
+@media (max-width:760px){ .vw{ font-size:11.5px; } }
+
+/* the native cursor everywhere: no custom cursor layer, so links, buttons
+   and text fields keep the cursor the browser gives them */
+
+
+/* ---- the facts table is pinned to the far right at every width, its right edge
+   on the same gutter as the nav, and the rows stay visible above phone ---- */
+[data-variant="3"] .meta{ position:fixed; left:auto; right:var(--page-pad); top:calc(var(--nav-h) + 34px);
+  width:min(392px,calc(100vw - (var(--page-pad) * 2))); }
+@media (max-width:1180px){
+  [data-variant="3"] .meta{ right:var(--page-pad-md); top:calc(var(--nav-h) + 26px);
+    width:min(360px,calc(100vw - (var(--page-pad-md) * 2))); }
+  [data-variant="3"] .meta .row{ display:flex; }
+  [data-variant="3"] .meta .row--clock{ display:flex; }
+}
+@media (max-width:760px){
+  [data-variant="3"] .meta{ right:var(--page-pad-sm); top:calc(var(--nav-h-sm) + 16px);
+    width:min(300px,calc(100vw - (var(--page-pad-sm) * 2))); }
+  [data-variant="3"] .meta .row{ display:none; }
+  [data-variant="3"] .meta .row--clock{ display:flex; }
+}
+
+/* ---- page to page: a cross-document view transition where the browser has the
+   API, and nothing at all where it does not, so a navigation stays instant and
+   the back button restores the page the way the browser normally would ---- */
+@view-transition{ navigation:auto; }
+@media (prefers-reduced-motion: no-preference){
+  ::view-transition-old(root){ animation: vt-out .20s cubic-bezier(.4,0,.2,1) both; }
+  ::view-transition-new(root){ animation: vt-in .26s cubic-bezier(.4,0,.2,1) both; }
+}
+@keyframes vt-out{ to{ opacity:0; transform:translateY(-6px); } }
+@keyframes vt-in{ from{ opacity:0; transform:translateY(8px); } }
+
+/* ---- one page: the reel becomes a vertical track of snap slides ---- */
+html{ scroll-snap-type:y proximity; }
+.reel{ height:auto !important; min-height:0; display:block !important; flex-direction:column !important; overflow:visible; }
+.reel > .panel{ position:relative; height:auto; min-height:100svh; max-height:none;
+  scroll-snap-align:start; scroll-snap-stop:normal; }
+.reel > .panel--hero{ height:100svh; min-height:100svh; }
+/* the document scrolls, not a fixed-height box */
+html{ height:auto !important; overflow-y:auto !important; }
+body{ height:auto !important; min-height:100svh; overflow-y:visible !important; }
+
+/* ============ polish pass, inside the single page ============ */
+/* 1. the facts table sits exactly between the top of the panel and the band */
+[data-variant="3"] .meta{ top:50%; transform:translateY(-50%); }
+@media (max-width:760px){ [data-variant="3"] .meta{ top:auto; transform:none; } }
+/* 2. the role words are centred in their box */
+.vw{ text-align:center; }
+.kick{ align-items:center; }
+/* 6. the nav is a step bigger */
+.nav{ height:calc(var(--nav-h) + 8px); }
+.navbar .nbi{ padding:0 22px; }
+@media (max-width:760px){ .nav{ height:calc(var(--nav-h-sm) + 6px); } }
+/* 7. the surface is pure black: the wash comes down to a whisper */
+[data-variant="3"] .gl-wash{ background:radial-gradient(900px 620px at 85% 12%, rgba(26,26,26,.62), rgba(14,14,14,.30) 38%, rgba(8,8,8,.10) 66%, transparent 92%); }
+/* 8. less dead space per panel: shorter panels, tighter tops */
+.reel > .panel{ min-height:88svh; padding-top:calc(var(--nav-h) + 40px) !important; }
+.reel > .panel--hero{ min-height:100svh; }
+/* 10. the table and the clock belong to the home panel only */
+body:not(.on-home) .meta{ opacity:0 !important; pointer-events:none; }
+[data-variant="3"] .meta{ transition:opacity .18s ease; }
+/* the section index takes the right rail on the other panels */
+.secindex{ position:fixed; right:12px; top:50%; transform:translateY(-50%); z-index:3;
+  display:flex; flex-direction:column; gap:14px; opacity:0; pointer-events:none; transition:opacity .18s ease; }
+body:not(.on-home) .secindex{ opacity:1; pointer-events:auto; }
+.secindex a{ font-family:var(--font-mono); font-size:10px; letter-spacing:.2em; text-transform:uppercase;
+  color:rgba(200,210,220,.45); text-decoration:none; text-align:right; border-right:1px solid rgba(255,255,255,.14);
+  padding-right:12px; }
+.secindex a:hover,.secindex a.on{ color:#86D4BA; border-right-color:#86D4BA; }
+@media (max-width:760px){ .secindex{ display:none; } }
+
+/* 9. the project cards, rebuilt: a framed card with its index in the corner */
+.pgrid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px; }
+.pcard{ position:relative; display:flex; flex-direction:column; gap:10px;
+  padding:26px 24px 20px; border:1px solid rgba(255,255,255,.10); border-radius:2px;
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 60%);
+  transition:border-color .16s ease, background .16s ease, transform .16s ease; }
+.pcard:hover{ border-color:rgba(134,212,186,.45); background:linear-gradient(180deg,rgba(134,212,186,.07),rgba(255,255,255,0) 65%); transform:translateY(-2px); }
+.pc-n{ position:absolute; top:16px; right:18px; font-family:var(--font-mono); font-size:10px; letter-spacing:.18em; color:rgba(134,212,186,.75); }
+.pcard h3{ font-size:clamp(22px,2.2vw,30px); font-weight:300; letter-spacing:-.02em; margin:0; }
+.pcard .note{ margin:0; font-family:var(--font-mono); font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:rgba(134,212,186,.8); }
+.pcard .pc-body{ margin:0; font-size:14.5px; line-height:1.55; color:rgba(214,220,228,.72); }
+.pc-foot{ margin-top:auto; padding-top:12px; border-top:1px solid rgba(255,255,255,.08); }
+.pc-foot .go{ display:inline-flex; align-items:center; gap:8px; font-family:var(--font-mono); font-size:10px;
+  letter-spacing:.2em; text-transform:uppercase; color:#86D4BA; text-decoration:none; }
+.pc-foot .go i{ display:block; width:16px; height:1px; background:currentColor; transition:width .16s ease; }
+.pc-foot .go:hover i{ width:26px; }
+@media (max-width:760px){ .pgrid{ grid-template-columns:1fr; gap:14px; } .pcard{ padding:20px 18px 16px; } }
+
+/* 5. the page change is a quick cut, not a scene change */
+@media (prefers-reduced-motion: no-preference){
+  ::view-transition-old(root){ animation: vt-out .10s cubic-bezier(.4,0,.2,1) both; }
+  ::view-transition-new(root){ animation: vt-in .14s cubic-bezier(.4,0,.2,1) both; }
+}
+html{ scroll-behavior:smooth; }
+@media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
+
+/* the index sits clear of the content, not on top of it */
+body:not(.on-home) .reel > .panel{ padding-right:calc(var(--page-pad) + 34px) !important; }
+@media (max-width:760px){ body:not(.on-home) .reel > .panel{ padding-right:var(--page-pad-sm) !important; } }
+
+/* on a phone the kick row keeps its own spacing: centring it crowds the bars */
+@media (max-width:760px){ .vw{ text-align:left; } .kick{ align-items:flex-start; } }
+
+/* ---- fixes from the review ---- */
+/* the tag strip was inheriting the notes-wall card: no frame, no minimum height */
+.pcard .note{ min-height:0; padding:0; border:0; background:none; }
+.pcard .tags{ font-family:var(--font-mono); font-size:10px; letter-spacing:.18em; text-transform:uppercase;
+  color:rgba(150,160,172,.75); margin-top:2px; }
+/* the table is centred between the top of the panel and the band, measured */
+[data-variant="3"] body.page-home .meta{ top:50% !important; transform:translateY(-50%) !important; }
+@media (max-width:760px){ [data-variant="3"] body.page-home .meta{ top:auto !important; transform:none !important; } }
+/* the positions row exists on a phone too */
+@media (max-width:760px){
+  .kick .label{ display:inline !important; font-size:10px !important; letter-spacing:.12em !important; }
+  .kick{ flex-wrap:wrap; gap:8px; }
+  .lab{ display:none !important; }
+}
+.pcard .pc-tags{ margin:2px 0 0; font-family:var(--font-mono); font-size:10px; letter-spacing:.18em;
+  text-transform:uppercase; color:rgba(150,160,172,.75); }
+/* a card with no link still ends on the same rule, so the pair reads as a pair */
+.pcard .pc-foot{ min-height:34px; display:flex; align-items:center; }
+.pcard:not(:has(.pc-foot))::after{ content:''; display:block; margin-top:auto; padding-top:12px;
+  border-top:1px solid rgba(255,255,255,.08); }
+
+/* the rotating role word cuts instead of fading: no ghost of the last word */
+.vw i{ transition:none !important; }
+.vw i:not(.on){ opacity:0 !important; visibility:hidden !important; }
+/* on a phone the clock has no table to head, so it does not float alone */
+@media (max-width:760px){ [data-variant="3"] .meta{ display:none !important; } }
+
+/* ============ compact squares: the panel content fills the box ============ */
+/* the section body uses the whole width, and the head sits tight above it */
+.panel--sec{ display:flex; flex-direction:column; justify-content:center; gap:22px;
+  padding-top:calc(var(--nav-h) + 26px) !important; padding-bottom:calc(var(--band) + 22px) !important; }
+.panel--sec .sechead{ margin-bottom:0; }
+.panel--sec > .skills, .panel--sec > .two-up{ width:100%; }
+
+/* ============================================================
+   sections as compact tiles: one panel each, no dead space
+   ============================================================ */
+
+/* skills: six groups in one panel, tiles fill the box */
+.panel--sec:has(.skills--tiles){ height:auto; min-height:0; gap:12px; padding-bottom:calc(var(--band) + 16px) !important; }
+.skills.skills--tiles{ display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));
+  grid-template-rows:none; gap:10px; height:auto; min-height:0; width:100%; align-items:stretch; }
+.skills.skills--tiles .sk{ aspect-ratio:auto; height:auto; min-height:0; overflow:hidden;
+  display:flex; flex-direction:column; gap:4px; padding:8px 14px 8px;
+  border:1px solid rgba(255,255,255,.10); border-radius:2px;
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 62%);
+  transition:border-color .16s ease, background .16s ease; }
+.skills.skills--tiles .sk:hover{ border-color:rgba(134,212,186,.42); background:linear-gradient(180deg,rgba(134,212,186,.06),rgba(255,255,255,0) 66%); }
+.skills.skills--tiles .sk .n{ font-family:var(--font-mono); font-size:9.5px; letter-spacing:.2em; color:rgba(134,212,186,.7); }
+.skills.skills--tiles .sk h3{ margin:0; font-size:clamp(15px,1.25vw,19px); font-weight:400; letter-spacing:-.01em; line-height:1.2; }
+.skills.skills--tiles .sk ul.plain{ margin:14px 0 0; padding:0; list-style:none;
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  column-gap:24px; row-gap:12px; align-content:start; flex:0 0 auto; }
+.skills.skills--tiles .sk ul.plain li{ font-size:11.5px; line-height:1.24; color:rgba(196,204,214,.72); margin:0; }
+.skills.skills--tiles .sk ul.plain li:last-child{ margin-bottom:0; }
+/* sub-columns appear only once the tile is wide enough to keep an item on one line */
+
+/* certifications and courses: one shared row grid, rows filling the panel */
+.panel--sec:has(.two-up){ height:100svh; min-height:0; padding-bottom:calc(var(--band) + 16px) !important; }
+.two-up{ display:grid; grid-template-columns:1fr 1fr; column-gap:26px; row-gap:0;
+  flex:1 1 auto; min-height:0; align-items:stretch; }
+.two-up .col{ display:flex; flex-direction:column; min-height:0; }
+.two-up .col .lister{ flex:1; min-height:0; display:grid; grid-template-columns:1fr; grid-template-rows:repeat(6,minmax(0,1fr)); border-bottom:0; }
+.two-up .colh{ margin:0; align-self:start; text-align:left; padding-bottom:6px;
+  font-family:var(--font-mono); font-size:10px; letter-spacing:.2em;
+  text-transform:uppercase; color:rgba(134,212,186,.8); font-weight:400; }
+.two-up .it{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:16px; align-items:center;
+  border-top:1px solid rgba(255,255,255,.10); }
+.two-up .it:last-child{ border-bottom:1px solid rgba(255,255,255,.10); }
+.two-up .it .nm{ font-size:13.5px; line-height:1.25; }
+.two-up .it .mt{ font-size:10px; text-align:right; }
+
+@media (max-width:1100px){
+  .skills.skills--tiles .sk h3{ font-size:15px; }
+  .skills.skills--tiles .sk ul.plain li{ font-size:10.5px; line-height:1.26; }
+}
+
+@media (max-width:760px){
+  .panel--sec:has(.skills--tiles){ height:auto; min-height:0; padding-top:calc(var(--nav-h-sm) + 6px);
+    padding-bottom:calc(var(--band) + 8px) !important; gap:10px; justify-content:flex-start; }
+  .skills.skills--tiles{ gap:8px; align-content:start; }
+  .skills.skills--tiles .sk{ min-height:0; padding:8px 13px 8px; gap:3px; }
+  .skills.skills--tiles .sk .n{ font-size:9px; }
+  .skills.skills--tiles .sk h3{ font-size:14px; }
+  .skills.skills--tiles .sk ul.plain{ margin:14px 0 0; column-gap:18px; row-gap:12px; }
+  .skills.skills--tiles .sk ul.plain li{ font-size:10.5px; line-height:1.28; margin-bottom:5px; }
+
+  .panel--sec:has(.two-up){ height:auto; min-height:100svh; padding-top:calc(var(--nav-h-sm) + 6px);
+    padding-bottom:calc(var(--band) + 4px) !important; gap:10px; justify-content:flex-start; }
+  .two-up{ grid-template-columns:1fr; grid-template-rows:none; column-gap:0; row-gap:0; flex:0 0 auto; }
+  .two-up .col:nth-child(1), .two-up .col:nth-child(2){ display:flex; flex-direction:column; min-height:0;
+    grid-row:auto; grid-column:auto; grid-template-rows:none; }
+  .two-up .col .lister{ display:flex; flex-direction:column; flex:0 0 auto; min-height:0; grid-template-rows:none; }
+  .two-up .colh{ align-self:start; padding:10px 0 4px; font-size:9px; }
+  .two-up .it{ grid-template-columns:minmax(0,1fr); gap:1px; padding:4px 0; }
+  .two-up .it .nm{ font-size:11.5px; line-height:1.16; }
+  .two-up .it .mt{ font-size:8px; line-height:1.1; text-align:left; }
+}
+
+/* ============================================================
+   dead space pass: no panel is padded out to fill a screen
+   ============================================================ */
+/* every panel is its own height: the gap under its last row is the panel's
+   own bottom padding, and the next panel starts right there */
+.reel > .panel{ height:auto !important; min-height:0 !important; max-height:none !important;
+  justify-content:flex-start !important; align-content:start !important; }
+.reel > .panel--hero{ height:100svh !important; min-height:100svh !important; }
+.reel > .panel--sec{ padding-bottom:calc(var(--nav-h) + 26px) !important; }
+/* the two panels that carry their own padding rules follow the same rule */
+.panel--sec:has(.skills--tiles),.panel--sec:has(.two-up){ padding-bottom:calc(var(--nav-h) + 26px) !important; }
+@media (max-width:760px){ .reel > .panel--sec,.panel--sec:has(.skills--tiles),.panel--sec:has(.two-up){ padding-bottom:calc(var(--nav-h-sm) + 26px) !important; } }
+/* a tile is as tall as its own bullets, so a short tile keeps no empty bottom */
+.skills.skills--tiles{ align-items:stretch; }
+/* certifications and courses: rows sized by their content, panel by its rows */
+.panel--sec:has(.two-up){ height:auto !important; min-height:0 !important; }
+.two-up{ flex:0 0 auto; }
+.two-up .col .lister{ flex:0 0 auto; grid-template-rows:none; }
+
+/* a panel ends where its content ends: no trailing margin under the last block */
+.reel > .panel > :last-child{ margin-bottom:0 !important; }
+
+/* a card with no link ends on its last line: no rule with nothing under it */
+.pcard:not(:has(.pc-foot))::after{ content:none; }
+.pcard:not(:has(.pc-foot)) > .pc-body{ margin-bottom:0; }
+
+/* ============================================================
+   certifications and courses on a phone: tiles, not a list
+   ============================================================ */
+@media (max-width:760px){
+  #certs .sechead h2{ font-size:17px; letter-spacing:-.01em; white-space:nowrap; }
+  .two-up{ display:block; }
+  .two-up .col{ margin:0 0 18px; }
+  .two-up .colh{ margin:0 0 8px; padding:0; }
+  .two-up .col .lister{ display:flex; flex-direction:column; gap:8px; border-bottom:0; }
+  .two-up .it{ display:flex; flex-direction:column; align-items:flex-start; gap:2px;
+    padding:8px 10px; border:1px solid rgba(255,255,255,.10); border-radius:2px;
+    background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 62%); }
+  .two-up .it:last-child{ border-bottom:1px solid rgba(255,255,255,.10); }
+  .two-up .it .nm{ font-size:12px; line-height:1.22; }
+  .two-up .it .mt{ font-size:9px; letter-spacing:.14em; text-align:left; }
+}
+
+/* the section number needs room from the heading on a narrow screen */
+@media (max-width:760px){ #certs .sechead{ gap:14px !important; } #certs .sechead .n{ margin-right:8px; } }
+/* and the certifications panel does not need a screen's worth of tail */
+@media (min-width:761px){ #certs{ padding-bottom:96px !important; } }
+
+/* the shorter column stops at its own content instead of stretching to the taller one */
+.two-up{ align-items:start; }
+
+/* ============================================================
+   merged title screens, one navigation, and the footer in a box
+   ============================================================ */
+/* the group title heads its first panel, clearly larger than the section head under it */
+.phead--inline{ display:block; margin:0 0 26px; padding:0; }
+.phead--inline h1{ margin:0 0 6px; font-size:clamp(26px,3vw,42px); line-height:1.05; letter-spacing:-.02em; }
+.phead--inline .lede{ margin:0; max-width:54ch; font-size:14px; line-height:1.5; color:rgba(182,192,204,.75); }
+
+/* one section gap between panels, not two screens of padding */
+.reel > .panel--sec{ padding-top:calc(var(--nav-h) + 18px) !important; padding-bottom:64px !important; }
+#certs{ padding-bottom:64px !important; }
+@media (max-width:760px){
+  .reel > .panel--sec{ padding-top:calc(var(--nav-h-sm) + 14px) !important; padding-bottom:56px !important; }
+}
+
+/* the rail is the navigation: a group title, then its panels nested under it */
+.rail{ position:fixed; right:20px; top:50%; transform:translateY(-50%); width:auto; height:auto;
+  display:flex; flex-direction:column; gap:0; z-index:4; }
+.rail b{ display:none; }
+.rail .rg{ display:block; font-family:var(--font-mono); font-size:9.5px; letter-spacing:.2em;
+  text-transform:uppercase; color:rgba(134,212,186,.9); text-decoration:none; padding:10px 0 4px; }
+.rail .rg.on{ color:#fff; }
+.rail .rp{ display:block; padding:7px 0 7px 12px; min-height:24px; font-size:11px; line-height:1.2;
+  color:rgba(178,188,200,.6); text-decoration:none; border-left:1px solid rgba(255,255,255,.12); }
+.rail .rp.on{ color:#eaf2ee; border-left-color:var(--accent); }
+.rail .rp:hover{ color:#fff; }
+@media (max-width:760px){
+  .rail{ right:10px; }
+  .rail .rp{ display:none; }
+  .rail .rg{ font-size:8px; letter-spacing:.14em; padding:6px 0 2px; }
+}
+
+/* one navigation: the rail carries it on desktop, MENU on a phone */
+@media (min-width:761px){ .navbar{ display:none !important; } }
+
+/* the footer line keeps its own rectangle, and what passes behind it blurs */
+.foot{ left:20px; right:20px; bottom:16px; height:auto !important; padding:10px 14px !important;
+  border:1px solid rgba(255,255,255,.10) !important; border-radius:3px;
+  background:rgba(10,12,14,.42);
+  -webkit-backdrop-filter:blur(18px) saturate(1.15); backdrop-filter:blur(18px) saturate(1.15); }
+@media (max-width:760px){ .foot{ left:12px; right:12px; bottom:10px; padding:8px 10px !important; } }
+
+/* ---- rail clearance, footer box, panel seams, one navigation ---- */
+.secindex{ display:none !important; }
+
+/* panels clear the rail and stop double-padding the seam between two panels */
+.reel > .panel{ padding-top:74px !important; padding-bottom:40px !important; padding-right:200px !important; }
+@media (max-width:1179px){ .reel > .panel{ padding-right:104px !important; } }
+@media (max-width:760px){ .reel > .panel{ padding-right:20px !important; padding-top:62px !important; padding-bottom:34px !important; } }
+
+/* the rail: a narrow strip on the right edge, labels right-aligned, never over content */
+.rail{ position:fixed !important; right:14px !important; top:50% !important; transform:translateY(-50%) !important;
+  display:flex !important; flex-direction:column !important; align-items:flex-end !important; gap:0 !important;
+  width:auto !important; max-width:170px; z-index:6 !important; }
+.rail b{ display:none !important; }
+.rail .rg{ display:block; padding:10px 0 3px; font-size:9px; letter-spacing:.16em; text-align:right; white-space:nowrap; }
+.rail .rp{ display:block; padding:4px 0; max-width:158px; font-size:10.5px; line-height:1.3; text-align:right;
+  white-space:normal; border:0 !important; }
+@media (max-width:1179px){ .rail .rp{ display:none !important; } }
+@media (max-width:760px){ .rail{ display:none !important; } }
+
+/* the footer line keeps its own rectangle, and what passes behind it blurs */
+.foot{ position:fixed !important; top:auto !important; left:20px !important; right:20px !important; bottom:14px !important;
+  height:44px !important; min-height:44px !important; max-height:44px !important; padding:0 14px !important;
+  display:flex !important; align-items:center !important; border:1px solid rgba(255,255,255,.12) !important; border-radius:3px;
+  background:rgba(9,11,13,.55) !important; z-index:3 !important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.15); backdrop-filter:blur(16px) saturate(1.15); }
+.foot .in{ display:none !important; }
+.gl-empty{ position:fixed !important; left:20px !important; right:20px !important; width:auto !important; transform:none !important;
+  bottom:14px !important; height:44px !important; margin:0 !important; padding:0 14px !important;
+  display:flex !important; align-items:center !important; justify-content:center !important; z-index:6 !important; }
+@media (max-width:760px){
+  .foot{ left:12px !important; right:12px !important; bottom:10px !important;
+    height:52px !important; min-height:52px !important; max-height:52px !important; }
+  .gl-empty{ left:12px !important; right:12px !important; bottom:10px !important; height:52px !important;
+    font-size:9px !important; letter-spacing:.12em !important; line-height:1.35; text-align:center; }
+}
+
+/* the hero's absolute meta column sits inside the panel's rail clearance too */
+.meta{ right:200px !important; }
+@media (max-width:1179px){ .meta{ right:104px !important; } }
+@media (max-width:760px){ .meta{ right:20px !important; } }
+
+/* the rail sits clear of the viewport edge and its longest label wraps inside it */
+.rail{ right:40px !important; }
+.rail .rp{ max-width:120px !important; font-size:10px !important; }
+/* the panel seam: the top clearance stays, the bottom padding goes */
+.reel > .panel{ padding-bottom:22px !important; }
+
+/* the hero reads as one block: the connector stops being a 132px hole */
+.conn{ position:relative !important; margin:12px 0 0 !important; width:104px !important; height:22px !important;
+  border:0 !important; overflow:visible !important; visibility:visible !important; }
+.conn svg{ display:none !important; }
+.conn::before{ content:''; position:absolute; left:0; top:0; width:1px; height:22px;
+  background:color-mix(in srgb, var(--accent) 90%, transparent); box-shadow:0 0 10px color-mix(in srgb, var(--accent) 45%, transparent); }
+.conn::after{ content:''; position:absolute; left:0; bottom:0; width:104px; height:1px;
+  background:color-mix(in srgb, var(--accent) 90%, transparent); box-shadow:0 0 10px color-mix(in srgb, var(--accent) 45%, transparent); }
+.sub{ margin-top:18px !important; }
+
+/* the block never resizes with the role: the h1 keeps a reserved slot */
+.heroL{ position:relative !important; }
+#roles{ min-height:calc(var(--lh-hero) * 1.02); }
+
+/* the corner box hugs the block itself, an even margin on all four sides */
+.heroL::after{ content:''; position:absolute; inset:-16px; pointer-events:none; z-index:1;
+  background:
+    linear-gradient(color-mix(in srgb, var(--accent) 75%, transparent),color-mix(in srgb, var(--accent) 75%, transparent)) left top / 16px 1px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--accent) 75%, transparent),color-mix(in srgb, var(--accent) 75%, transparent)) left top / 1px 16px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--accent) 75%, transparent),color-mix(in srgb, var(--accent) 75%, transparent)) right top / 16px 1px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--accent) 75%, transparent),color-mix(in srgb, var(--accent) 75%, transparent)) right top / 1px 16px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--accent) 75%, transparent),color-mix(in srgb, var(--accent) 75%, transparent)) left bottom / 16px 1px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--accent) 75%, transparent),color-mix(in srgb, var(--accent) 75%, transparent)) left bottom / 1px 16px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--accent) 75%, transparent),color-mix(in srgb, var(--accent) 75%, transparent)) right bottom / 16px 1px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--accent) 75%, transparent),color-mix(in srgb, var(--accent) 75%, transparent)) right bottom / 1px 16px no-repeat;
+  filter:drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 45%, transparent)); }
+
+/* Testing is one section: four rectangles, no gap between them */
+.pgrid--four{ grid-template-columns:1fr 1fr !important; gap:0 !important; }
+.pgrid--four .pcard{ border-radius:0 !important; }
+.pgrid--four .pcard:nth-child(1){ border-right:0 !important; border-bottom:0 !important; }
+.pgrid--four .pcard:nth-child(2){ border-bottom:0 !important; }
+.pgrid--four .pcard:nth-child(3){ border-right:0 !important; }
+@media (max-width:760px){ .pgrid--four{ grid-template-columns:1fr !important; }
+  .pgrid--four .pcard{ border-right:0 !important; border-bottom:0 !important; }
+  .pgrid--four .pcard:last-child{ border-bottom:1px solid rgba(255,255,255,.10) !important; } }
+
+/* a tile ends where its own content ends */
+.sk{ height:auto !important; align-self:start !important; }
+.skills,.skills--tiles{ align-items:start !important; }
+
+/* deeper black, and the two chromatic accents placed rather than washed */
+.gl-wash{ background:
+  radial-gradient(1150px 760px at 85% 10%, rgba(26,26,26,.80), rgba(14,14,14,.42) 34%, rgba(8,8,8,.18) 62%, rgba(4,4,4,.04) 82%, transparent 96%) !important; }
+
+/* the last panel clears the fixed bar by real space, at every width */
+.reel > .panel:last-child{ padding-bottom:132px !important; }
+@media (max-width:760px){ .reel > .panel:last-child{ padding-bottom:124px !important; } }/* stretched tiles need 16px more room at the bottom of the skills panel */
+.panel--sec:has(.skills--tiles){ padding-bottom:calc(var(--nav-h) + 56px) !important; }
+@media (max-width:760px){ .panel--sec:has(.skills--tiles){ padding-bottom:calc(var(--nav-h-sm) + 56px) !important; } }
+/* skills: packed columns, each card ends at its own content, no row edges */
+.skills.skills--tiles{ display:block !important; column-count:2; column-gap:10px; }
+.skills.skills--tiles .sk{ break-inside:avoid; page-break-inside:avoid; margin:0 0 10px !important;
+  height:auto !important; align-self:auto !important; display:flex; flex-direction:column; }
+.skills.skills--tiles .sk:last-child{ margin-bottom:0 !important; }
+@media (max-width:900px){ .skills.skills--tiles{ column-count:1; } }
+
+/* the header hides what passes under it */
+.nav{ transition:background .18s ease, backdrop-filter .18s ease, -webkit-backdrop-filter .18s ease; }
+body.scrolled .nav{ background:rgba(6,6,6,.80) !important;
+  backdrop-filter:blur(16px) saturate(115%); -webkit-backdrop-filter:blur(16px) saturate(115%);
+  border-bottom:1px solid rgba(255,255,255,.08); }
+body.scrolled .nav *{ text-shadow:none !important; }
+
+/* the role slot: one clip box, both roles slide inside it */
+#roles{ position:relative !important; overflow:hidden;
+  padding-left:20px; margin-left:-20px; padding-right:20px; margin-right:-20px; }
+#roles .grp{ display:inline-block; }
+/* neutral: the page carries no hue except the accent and the kicker split */
+.gl-wash{ mix-blend-mode:normal !important; }
+html,body{ background:#000 !important; }
+@media (max-width:760px){ .kick .label{ font-size:clamp(7.4px,2.15vw,9px) !important; letter-spacing:.06em !important; white-space:nowrap !important; } }
+/* the rail group label holds one line */
+.rail .rg{ white-space:nowrap !important; letter-spacing:.1em !important; font-size:9px !important; }
+/* flat black: nothing painted behind the page at all */
+.gl-wash{ background:none !important; }
+.gl{ background:none !important; }
+
+/* colour lives in exactly two places: the scroll indicator, and the edges */
+.proglabel{ position:fixed; right:16px; top:5px; z-index:42; pointer-events:none;
+  font-family:var(--font-mono); font-size:9px; letter-spacing:.16em; text-transform:uppercase;
+  color:color-mix(in srgb, var(--accent) 72%, #ffffff); opacity:0; transition:opacity .18s ease; }
+.proglabel.on{ opacity:1; }
+@media (max-width:760px){ .proglabel{ right:12px; top:4px; font-size:8.5px; letter-spacing:.12em; } }
+.foot{ border-top-color:color-mix(in srgb, var(--accent) 34%, transparent) !important; }
+.foot .in{ border-color:color-mix(in srgb, var(--accent) 22%, transparent) !important; }
+.panel{ border-color:color-mix(in srgb, var(--accent) 18%, transparent) !important; }
+.pcard,.sk,.links a,.links .static,.cvrow,.row,.meta .row,.two-up .it,.wall,.note,.garden,.pform input,.pf input{
+  border-color:color-mix(in srgb, var(--accent) 26%, transparent) !important; }
+.sechead .r{ background:linear-gradient(90deg,color-mix(in srgb, var(--accent) 55%, transparent),color-mix(in srgb, var(--split-b) 30%, transparent)) !important; }
+.rail .rp{ border-left-color:color-mix(in srgb, var(--accent) 28%, transparent) !important; }
+.rail .rg{ color:color-mix(in srgb, var(--accent) 70%, #ffffff) !important; }
+.rail .rp.on{ border-left-color:var(--accent) !important; }
+/* the display face reads as itself at 400 */
+.line,.line .ln,.line .ca,.line .slice,.sechead h2,.phead h1,.phead h1.line{ font-weight:400 !important; }
+@media (max-width:760px){ .line,.line .ln,.line .ca,.line .slice{ letter-spacing:-.03em !important; } }
+/* snap: one screen per section on wide screens, proximity on the phone */
+@media (min-width:761px){
+  html{ scroll-snap-type:y mandatory !important; }
+  .reel > .panel{ scroll-snap-align:start !important; scroll-snap-stop:always !important; min-height:100svh; }
+}
+@media (max-width:760px){
+  html{ scroll-snap-type:y proximity !important; }
+  .reel > .panel{ scroll-snap-align:start !important; scroll-snap-stop:normal !important; }
+  .reel > .panel:last-child{ padding-bottom:150px !important; }
+}
+/* nothing paints behind the page: #veil was the white radial cloud in the hero */
+#veil{ display:none !important; background:none !important; }
+/* 390: skills and links compressed to fit one screen */
+@media (max-width:760px){
+  .skills.skills--tiles{ column-count:2 !important; column-gap:8px !important; }
+  .skills.skills--tiles .sk{ margin:0 0 8px !important; padding:5px 8px 6px !important; gap:2px !important; }
+  .skills.skills--tiles .sk .n{ display:none !important; }
+  .skills.skills--tiles .sk h3{ font-size:12px !important; line-height:1.15 !important; }
+  .skills.skills--tiles .sk ul.plain{ margin:5px 0 0 !important; }
+  .skills.skills--tiles .sk ul.plain li{ font-size:9px !important; line-height:1.16 !important; margin-bottom:1px !important; }
+  .links a,.links .static{ padding:6px 0 !important; gap:2px 8px !important; }
+  .links a .v{ font-size:12px !important; }
+  .cvrow{ padding:10px 0 !important; gap:8px !important; }
+  .cvrow h3{ font-size:14px !important; }
+  .cvrow p{ font-size:11px !important; }
+  .panel--sec:has(.skills--tiles),.panel--sec:has(.links--grid){ padding-bottom:calc(var(--nav-h-sm) + 90px) !important; }
+}
+@media (max-width:760px){
+  .skills.skills--tiles .sk ul.plain li{ line-height:1.12 !important; margin-bottom:0 !important; }
+  .skills.skills--tiles .sk{ padding:4px 7px 5px !important; }
+  .links a,.links .static{ padding:4px 0 !important; }
+  .cvrow{ padding:6px 0 !important; }
+  #certs .row{ padding:7px 0 !important; }
+  #certs .row h3{ font-size:12px !important; }
+  #certs .row .side{ font-size:8.5px !important; }
+}
+@media (max-width:760px){
+  .skills.skills--tiles .sk{ overflow:visible !important; }
+  .skills.skills--tiles .sk ul.plain li{ white-space:normal !important; overflow-wrap:anywhere !important; word-break:normal !important; }
+}
+@media (max-width:760px){
+  .links a,.links .static{ padding:2px 0 !important; }
+  .links--grid{ gap:4px !important; }
+  .cvrow{ padding:4px 0 !important; margin-top:4px !important; }
+  #links .sechead{ margin-bottom:10px !important; }
+}
+/* wide screens: exactly one screen per panel, hard snap. phones: panels size to content */
+@media (min-width:761px){
+  .reel > .panel{ height:100svh !important; max-height:100svh !important; min-height:100svh !important; overflow:hidden !important; }
+  html{ scroll-snap-type:y mandatory !important; }
+}
+@media (max-width:760px){
+  .reel > .panel{ height:auto !important; max-height:none !important; min-height:0 !important; overflow:visible !important; }
+  html{ scroll-snap-type:y proximity !important; }
+}
+@media (max-width:760px){
+  #ptest .pcard{ padding:8px 10px !important; }
+  #ptest .pcard h3{ font-size:13px !important; }
+  #ptest .pc-body{ font-size:10.5px !important; line-height:1.3 !important; }
+  #ptest .pc-note,#ptest .note{ font-size:9.5px !important; }
+  #ptest .pgrid{ gap:6px !important; }
+  #ptest .sechead{ margin-bottom:8px !important; }
+}
+
+
+/* ===== 360 pass: the four phone breakages ===== */
+@media (max-width:760px){
+  /* skills: exactly two columns, nothing past the edge, labels wrap inside the tile */
+  .skills.skills--tiles{ display:grid !important; column-count:auto !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:8px !important;
+    align-items:start !important; width:100% !important; max-width:100% !important; }
+  .skills.skills--tiles .sk{ min-width:0 !important; max-width:100% !important; overflow:hidden !important;
+    margin:0 !important; padding:5px 8px 6px !important; }
+  .skills.skills--tiles .sk h3{ overflow-wrap:anywhere !important; }
+  .skills.skills--tiles .sk ul.plain{ display:grid !important; grid-template-columns:minmax(0,1fr) !important;
+    column-gap:0 !important; row-gap:0 !important; margin:5px 0 0 !important; }
+  .skills.skills--tiles .sk ul.plain li{ min-width:0 !important; max-width:100% !important;
+    white-space:normal !important; overflow-wrap:anywhere !important; word-break:normal !important; }
+  /* contact: the head and the section head never share space */
+  #links{ display:flex !important; flex-direction:column !important; justify-content:flex-start !important; }
+  #links .phead{ position:relative !important; z-index:2 !important; margin:0 0 30px !important; }
+  #links .sechead{ position:relative !important; z-index:1 !important; margin:0 0 12px !important; }
+  /* the CV card: the link clears the card's bottom edge */
+  .cvrow{ padding:10px 0 20px !important; margin-top:6px !important; }
+}
+/* the hero fills the phone screen: copy at the top, the paragraph low, the facts closing it */
+@media (max-width:760px){
+  body.page-home #top{ display:flex !important; flex-direction:column !important;
+    min-height:100svh !important; height:auto !important;
+    padding:calc(var(--nav-h-sm) + 14px) var(--page-pad-sm) calc(var(--foot-h) + 8px) !important; }
+  body.page-home .hero{ display:flex !important; flex-direction:column !important; flex:1 1 auto !important;
+    min-height:0 !important; overflow:visible !important; padding:0 !important; }
+  body.page-home .heroL{ display:flex !important; flex-direction:column !important; flex:1 1 auto !important; }
+  body.page-home .heroL .sub{ margin-top:auto !important; padding-bottom:26px !important; }
+  #roles{ padding-left:0 !important; margin-left:0 !important; padding-right:0 !important; margin-right:0 !important; }
+  h1.line{ font-size:clamp(30px,9vw,42px) !important; }
+  .line .ln,.line .ca,.line .slice{ line-height:1.06 !important; white-space:normal !important; }
+  body.page-home .meta{ position:static !important; display:grid !important;
+    grid-template-columns:minmax(0,1fr) !important; width:100% !important;
+    right:auto !important; top:auto !important; transform:none !important; opacity:1 !important;
+    margin:0 !important; padding:0 0 calc(var(--foot-h) + 10px) !important; }
+  body.page-home .meta .row{ display:flex !important; justify-content:space-between !important;
+    gap:12px !important; padding:7px 0 !important; border-top:1px solid rgba(255,255,255,.09) !important; }
+  body.page-home .meta .row:last-child{ border-bottom:1px solid rgba(255,255,255,.09) !important; }
+  body.page-home .meta .row--clock{ justify-content:flex-start !important; gap:8px !important;
+    border-top:0 !important; padding:0 0 9px !important; }
+  /* the kicker: the label owns its lines, the chip sits under it, nothing overlaps */
+  .kick{ display:grid !important; grid-template-columns:minmax(0,1fr) !important; gap:6px !important;
+    width:100% !important; max-width:100% !important; }
+  .kick .bar{ display:none !important; }
+  .kick .label{ width:auto !important; max-width:100% !important; font-size:9px !important;
+    line-height:1.45 !important; letter-spacing:.08em !important; white-space:normal !important; }
+  .kick .vw{ justify-self:start !important; margin:0 !important; }
+  /* the fixed bar hides what passes under it, the way the nav does */
+  .foot{ background:#000 !important; }
+  /* the skills panel ends closer to its last tile */
+  #skills.panel--sec{ padding-bottom:calc(var(--foot-h) + 30px) !important; }
+}
+
+
+/* ===== round 2: the label names the panel on screen, heads settle fast,
+   the hero paragraph follows the rule, one panel per screen on the phone,
+   and the skills panel grows instead of clipping on a laptop ===== */
+.sechead.rv{ transition-duration:.2s !important; transition-delay:0s !important; }
+@media (max-width:760px){
+  /* every panel fills at least one screen: nothing of the next one shows */
+  .reel > .panel{ min-height:100svh !important; }
+  /* the paragraph follows the green rule; the facts block absorbs the rest */
+  body.page-home .heroL .sub{ margin-top:26px !important; padding-bottom:0 !important; }
+  body.page-home .meta{ margin-top:auto !important; }
+  body.page-home .meta .row{ padding:18px 0 !important; }
+}
+@media (min-width:761px) and (max-width:1400px){
+  /* the six skill tiles need more room than one screen here: let the panel grow */
+  html{ scroll-snap-type:y proximity !important; }
+  #skills.panel--sec{ height:auto !important; max-height:none !important;
+    min-height:100svh !important; overflow:visible !important; }
+}
+
+@media (max-width:760px){
+  /* the section head clears the nav and its fade: nothing paints a heading half-dim */
+  .reel > .panel{ padding-top:calc(var(--nav-h-sm) + 46px) !important; }
+}
+
+
+@media (min-width:761px) and (max-width:1400px){
+  /* the skills panel grows here, so its head can clear the nav like it does at 1440 */
+  #skills.panel--sec{ padding-top:calc(var(--nav-h) + 74px) !important; }
+}
+/* the first role is on screen before the script paints anything */
+.line .grp:first-child{ opacity:1; }
+@media (max-width:760px){
+  /* the bar is opaque, so nothing of the next panel reads through it, and it stays
+     under the garden line so that line keeps its words */
+  .foot{ background:#000 !important; }
+}
+@media (max-width:760px){
+  /* the bar sits 10px off the bottom edge: fill that gap so no heading shows under it */
+  body::after{ content:''; position:fixed; left:0; right:0; bottom:0; height:14px;
+    background:#000; z-index:3; pointer-events:none; }
+}
+
+/* the wall's empty line: the [hidden] rule above loses to the pill's
+   display:flex !important, so the "nobody has planted yet" line never went
+   away once a name was planted. this restores it. */
+.gl-empty[hidden]{ display:none !important; }
+<<<<<<< desktop/snap-tiles
+
+/* ===== one gesture, one panel: the reel snaps a full screen at a time ===== */
+html{ scroll-snap-type:y mandatory !important; scroll-behavior:smooth; }
+.reel > .panel{ scroll-snap-align:start !important; scroll-snap-stop:always !important; }
+@media (prefers-reduced-motion:reduce){ html{ scroll-behavior:auto; } }
+
+
+/* seven tiles on one screen: three columns once there is room, and a phone that just fits */
+@media (min-width:900px){
+  #skills .skills--tiles{ display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:14px 12px !important; }
+  #skills.panel--sec{ padding-top:calc(var(--nav-h) + 48px) !important; padding-bottom:calc(var(--foot-h) + 8px) !important; }
+}
+@media (max-width:760px){
+  #skills.panel--sec{ padding-top:calc(var(--nav-h-sm) + 22px) !important; padding-bottom:calc(var(--foot-h) + 4px) !important; }
+  #skills .skills--tiles{ gap:8px !important; }
+  #skills .sk{ padding:9px 10px !important; }
+}
+
+/* the long lists split inside the tile instead of stretching the panel */
+@media (min-width:900px){
+  /* one list column per tile: eight narrow text columns read as a wall */
+  #skills .sk ul.plain{ display:block !important; columns:auto !important; }
+  #skills .sk ul.plain li{ margin:0 0 2px !important; line-height:1.28 !important; }
+  #skills .skills--tiles{ gap:10px 12px !important; }
+  #skills.panel--sec{ padding-top:calc(var(--nav-h) + 30px) !important; padding-bottom:calc(var(--foot-h) + 4px) !important; }
+}
+
+/* three panels were taller than a phone screen: the fat is padding and gaps, not content */
+@media (max-width:760px){
+  #certs.panel--sec{ padding-top:96px !important; padding-bottom:54px !important; }
+  #certs .two-up .col{ margin-bottom:8px !important; }
+  #certs .it{ padding:4px 0 !important; }
+  #pdev.panel--sec{ padding-top:96px !important; padding-bottom:18px !important; }
+  #pdev .phead{ margin-bottom:6px !important; }
+  #pdev .pgrid{ gap:6px !important; }
+  #links.panel--sec{ padding-top:96px !important; padding-bottom:72px !important; }
+  #links .phead{ margin-bottom:14px !important; }
+  #links .sechead{ margin-bottom:6px !important; }
+  #links .links a, #links .links .static{ padding:2px 0 !important; margin-bottom:4px !important; }
+  #links .cvrow{ margin-top:2px !important; padding:6px 0 8px !important; }
+}
+@media (max-width:760px){
+  /* the project cards end above the bar, with their text inside the panel */
+  #pdev .pcard{ padding:10px 0 8px !important; }
+  #pdev .pgrid{ gap:4px !important; }
+}
+
+/* a tablet in portrait: three columns keep the seven tiles on one screen */
+@media (min-width:761px) and (max-width:899px){
+  #skills .skills--tiles{ display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:12px 12px !important; }
+  #skills.panel--sec{ padding-top:calc(var(--nav-h) + 30px) !important; padding-bottom:calc(var(--foot-h) + 4px) !important; }
+  #skills .sk ul.plain{ display:block !important; }
+  #skills .sk ul.plain li{ margin:0 0 2px !important; line-height:1.28 !important; }
+}
+
+/* the sections fade and rise in when their panel lands, and out when it leaves.
+   Driven by .is-active from the snap, so a panel at rest is never half-faded.
+   Transform and opacity only: no layout, no height, no effect on the fit. */
+.reel > .panel > *{ transition:opacity .24s ease, transform .24s cubic-bezier(.22,1,.36,1); }
+.reel > .panel:not(.is-active) > *{ opacity:0; transform:translateY(12px); }
+.reel > .panel.is-active > *{ opacity:1; transform:none; }
+@media (prefers-reduced-motion:reduce){
+  .reel > .panel > *{ transition:none; }
+  .reel > .panel:not(.is-active) > *{ opacity:1; transform:none; }
+}
+
+/* at 320 the panels cannot hold their content at a readable size: each one
+   scrolls inside itself, and the snap still lands one panel per gesture */
+@media (max-width:340px){
+  .reel > .panel{ height:100svh !important; min-height:0 !important; max-height:100svh !important;
+    overflow-y:auto !important; overscroll-behavior:contain; }
+}
+=======
+>>>>>>> main
+
+/* ===== desktop set: the rail reads once, the hero fills, the head flows,
+   the plus sits on the bar, and the skills panel centres in its screen ===== */
+
+/* the rail: a section shows its name once, sub-panels keep their own line */
+.rail .rp[data-dup]{ display:none !important; }
+
+/* the hero: the space under the content is spread through the column, so the
+   composition fills its screen instead of ending in a band */
+@media (min-width:1024px){
+  .heroL{ display:flex !important; flex-direction:column !important;
+    justify-content:space-between !important; align-self:stretch !important; }
+  .heroL .kick{ margin-bottom:0 !important; }
+  .heroL h1.line{ margin-top:0 !important; }
+  .heroL .conn{ margin-top:0 !important; }
+  .heroL .sub{ margin-top:0 !important; margin-bottom:0 !important; }
+}
+
+/* the contact header holds its own heading in flow, so the section head
+   starts below it instead of on top of it */
+#links .phead{ flex:0 0 auto !important; height:auto !important; min-height:0 !important; }
+
+/* the plus sits on the footer bar, never over a card */
+.gl-plus{ right:16px !important; bottom:12px !important; left:auto !important;
+  width:44px !important; height:44px !important; }
+
+/* a skills panel shorter than its screen sits centred, not top-heavy */
+@media (min-width:1200px){
+  #skills.panel--sec{ justify-content:center !important; }
+}
+
+/* the facts block anchors to the bottom of the hero, so the screen is held at
+   both ends instead of ending in a band under the paragraph */
+@media (min-width:1024px){
+  .hero .meta{ top:auto !important; bottom:calc(var(--foot-h) + 40px) !important; }
+}
+
+/* the hero composes around the middle of its screen, and the skills grid sits
+   in the middle of its panel instead of hanging from the top */
+@media (min-width:1024px){
+  .hero{ align-content:center !important; }
+  #skills .skills--tiles{ margin-block:auto !important; }
+}
+
+/* the flip: the document does not scroll, the reel is the viewport and moves */
+html.flip, html.flip body{ height:100% !important; overflow:hidden !important; }
+html.flip{ scroll-snap-type:none !important; }
+html.flip #reel{ position:fixed; inset:0; will-change:transform; }
+html.flip .reel > .panel{ height:100svh !important; min-height:0 !important; max-height:100svh !important; }
+
+/* the garden's canvas is fixed while the reel moves, so it showed its plants
+   over every panel: it is only there when the garden is the panel on screen */
+.gl-cv{ opacity:0 !important; transition:opacity .22s ease; }
+body.on-garden .gl-cv{ opacity:1 !important; }
+body.on-garden .gl{ opacity:1 !important; }
+
+/* the hero headline clears the facts column on a 1024 screen */
+@media (min-width:1024px) and (max-width:1179px){
+  .heroL h1.line{ font-size:clamp(28px,3.3vw,44px) !important; }
+}
