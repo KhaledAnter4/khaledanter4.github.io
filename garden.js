@@ -1420,9 +1420,10 @@ form.addEventListener('submit',function(e){
     ni.value=''; mi.value='';
     setTimeout(function(){ setForm(false); },900);
   }
-  function lost(){
+  function lost(err){
     say.classList.add('bad');
-    say.textContent='that did not save, so nothing was planted. try again';
+    var why=(err&&(err.reason||err.message))?String(err.reason||err.message):'';
+    say.textContent=why?('that did not save: '+why):'that did not save, so nothing was planted. try again';
   }
   /* the plant is drawn only once the write resolves: nothing on screen that is not saved */
   if(window.NotesStore&&window.NotesStore.add){ window.NotesStore.add(entry).then(landed).catch(lost); }
