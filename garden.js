@@ -67,6 +67,9 @@ pop.innerHTML='<button type="button" class="gl-x" aria-label="Close">Close</butt
  '<div class="gl-pact"><button type="button">Edit</button><button type="button">Remove</button></div>';
 layer.appendChild(pop);
 document.body.appendChild(layer);
+/* the note card lives on the page, not inside the fading garden layer, so the
+   text you opened stays readable when you scroll on to another page */
+document.body.appendChild(pop);
 /* ---------- what the empty space carries, one per variant ---------- */
 var side=document.createElement('aside'); side.className='gl-side';
 side.innerHTML='<span class="gl-k">Open to</span>'+
