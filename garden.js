@@ -62,8 +62,8 @@ layer.appendChild(plus);
 
 var form=document.createElement('form'); form.className='gl-form'; form.id='gl-form'; form.noValidate=true;
 form.innerHTML='<div class="gl-fhead"><span>Plant your name</span><button type="button" class="gl-x" aria-label="Close">Close</button></div>'+
- '<label class="gl-f"><span>Your name <em>optional</em></span><input name="name" type="text" maxlength="24" autocomplete="nickname" placeholder="Your name"></label>'+
- '<label class="gl-f"><span>A note <em>optional</em></span><input name="note" type="text" maxlength="140" placeholder="Say something"></label>'+
+ '<label class="gl-f"><span>Your name <em>optional</em></span><input name="name" type="text" maxlength="24" autocomplete="nickname" placeholder="Your name" dir="auto"></label>'+
+ '<label class="gl-f"><span>A note <em>optional</em></span><input name="note" type="text" maxlength="140" placeholder="Say something" dir="auto"></label>'+
  '<p class="gl-priv">Your name and note appear on this page for everyone who visits.</p>'+
  '<div class="gl-frow"><button type="submit" class="gl-send">Plant it</button><span class="gl-say" role="status" aria-live="polite"></span></div>';
 layer.appendChild(form);
@@ -86,7 +86,7 @@ function tipAt(){
   tip.style.left=Math.round(x)+'px'; tip.style.top=Math.round(y)+'px';
 }
 var pop=document.createElement('div'); pop.className='gl-pop'; pop.hidden=true;
-pop.innerHTML='<button type="button" class="gl-x" aria-label="Close">Close</button><b class="gl-pn"></b><p class="gl-pm"></p>';
+pop.innerHTML='<button type="button" class="gl-x" aria-label="Close">Close</button><b class="gl-pn" dir="auto"></b><p class="gl-pm" dir="auto"></p>';
 layer.appendChild(pop);
 document.body.appendChild(layer);
 /* the note card lives on the page, not inside the fading garden layer, so the
@@ -117,7 +117,7 @@ function sayLive(){
     empty.textContent=MAXP+' plants are on the ground, and '+(overflowN-MAXS>0?overflowN-MAXS:0)+' more notes are in the wall';
   } else { empty.hidden=true; }
   var last=notes[notes.length-1], m=Math.max(1,Math.round((Date.now()-last.t)/60000));
-  live.innerHTML='<span class="gl-k">Last planted</span><b>'+last.n.replace(/[<>&]/g,'')+'</b> '+(m<60?m+'m ago':Math.round(m/60)+'h ago');
+  live.innerHTML='<span class="gl-k">Last planted</span><b dir="auto">'+last.n.replace(/[<>&]/g,'')+'</b> '+(m<60?m+'m ago':Math.round(m/60)+'h ago');
 }
 sayLive();
 
@@ -1109,7 +1109,7 @@ function draw(t){
 var BIRD={i:0,t0:0,flying:true,FLY:3800,WAIT:5000};
 var BIRD={state:'perch',t0:0,i:0,ang:0,x:0,y:0,dir:1,flap:0,last:0,from:null,dest:null,dur:3000,
   perchFor:4200,shape:0,
-  NEAR_IN:180, NEAR_OUT:250, ORBIT_R:46, SPIN:1.55,
+  NEAR_IN:180, NEAR_OUT:250, ORBIT_R:46, SPIN:1.55, FOLLOW:260,
   PERCH_MIN:3200, PERCH_MAX:5200, TRAVEL_MIN:2200, TRAVEL_MAX:4000};
 
 function plantAnchor(p){
@@ -1163,6 +1163,9 @@ function bird(t,B){
      included, over a distance-scaled arc. It is a real flight, never a jump. */
   if(inZone&&BIRD.state!=='toCursor'&&BIRD.state!=='orbit'){
     BIRD.state='toCursor'; BIRD.t0=t; BIRD.from={x:BIRD.x,y:BIRD.y};
+    /* the point the bird circles is its own: it starts where the cursor is and
+       is then dragged along at the bird's speed, never the cursor's */
+    BIRD.cx=mouse.x; BIRD.cy=mouse.y;
     BIRD.ang=Math.atan2(BIRD.y-mouse.y,BIRD.x-mouse.x);
     var d0=Math.hypot(mouse.x-BIRD.x,mouse.y-BIRD.y);
     BIRD.dur=Math.max(1200,Math.min(2200,700+d0*1.55));
@@ -1170,14 +1173,22 @@ function bird(t,B){
   /* the cursor leaves the zone: fly back to a tree, circling as it goes. */
   if(outZone&&(BIRD.state==='orbit'||BIRD.state==='toCursor')){
     BIRD.state='fromCursor'; BIRD.t0=t; BIRD.from={x:BIRD.x,y:BIRD.y};
-    BIRD.dur=1500+Math.random()*700; BIRD.dest0=nextPerch(); BIRD.ang0=BIRD.ang||0;
+    BIRD.dur=1500+Math.random()*700; BIRD.dest0=nextPerch(); BIRD.ang0=BIRD.ang||0; BIRD.cx=null; BIRD.cy=null;
   }
 
   if(BIRD.state==='orbit'){
+    /* the centre chases the cursor at a capped speed: a cursor flung across the
+       garden leaves the bird behind instead of carrying it along */
+    if(BIRD.cx==null){ BIRD.cx=mouse.x; BIRD.cy=mouse.y; }
+    var mdx=mouse.x-BIRD.cx, mdy=mouse.y-BIRD.cy, md=Math.hypot(mdx,mdy);
+    if(md>0.5){
+      var step=Math.min(md, BIRD.FOLLOW*dt/1000);
+      BIRD.cx+=mdx/md*step; BIRD.cy+=mdy/md*step;
+    }
     BIRD.ang+=dt*0.001*BIRD.SPIN;
     var r=BIRD.ORBIT_R*(0.86+0.14*Math.sin(t*0.0016));
-    BIRD.x=mouse.x+Math.cos(BIRD.ang)*r;
-    BIRD.y=mouse.y+Math.sin(BIRD.ang)*r*0.60-6;
+    BIRD.x=BIRD.cx+Math.cos(BIRD.ang)*r;
+    BIRD.y=BIRD.cy+Math.sin(BIRD.ang)*r*0.60-6;
     BIRD.dir=Math.cos(BIRD.ang)>=0?1:-1;
     BIRD.flap=Math.sin(t*0.013);
   } else if(BIRD.state==='toCursor'){
@@ -1185,7 +1196,7 @@ function bird(t,B){
     var eT=fT<0.5?2*fT*fT:1-Math.pow(-2*fT+2,2)/2;
     BIRD.ang+=dt*0.001*BIRD.SPIN*1.35;
     var rT=BIRD.ORBIT_R*(0.86+0.14*Math.sin(t*0.0016));
-    var tx=mouse.x+Math.cos(BIRD.ang)*rT, ty=mouse.y+Math.sin(BIRD.ang)*rT*0.60-6;
+    var tx=(BIRD.cx==null?mouse.x:BIRD.cx)+Math.cos(BIRD.ang)*rT, ty=(BIRD.cy==null?mouse.y:BIRD.cy)+Math.sin(BIRD.ang)*rT*0.60-6;
     BIRD.x=BIRD.from.x+(tx-BIRD.from.x)*eT;
     BIRD.y=BIRD.from.y+(ty-BIRD.from.y)*eT-Math.sin(fT*Math.PI)*(28+Math.hypot(tx-BIRD.from.x,ty-BIRD.from.y)*0.10);
     BIRD.dir=(tx>=BIRD.x)?1:-1;
