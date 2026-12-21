@@ -118,7 +118,7 @@ function bands(){
   /* nothing may touch the hairline above the band: leave a clear gap */
   var clear=Math.max(14,Math.round(B*0.14));
   var capH=Math.max(48,Math.min(maxH,Math.round(B-clear)));
-  return {band:B,groundY:H-6,skyTop:skyTop,skyBottom:skyBottom,maxH:capH,capH:capH};
+  return {band:B,groundY:H-6,skyTop:skyTop,skyBottom:skyBottom,maxH:Math.min(capH,Math.round(H*0.20)),capH:capH};
 }
 
 function textRects(){
@@ -155,6 +155,15 @@ function controlRects(){
     }
   }
   return out;
+}
+function star5(c,x,y,R,r,rot){
+  c.beginPath();
+  for(var k=0;k<10;k++){
+    var a=rot+k*Math.PI/5, rr=(k%2)?r:R;
+    var px=x+Math.cos(a-Math.PI/2)*rr, py=y+Math.sin(a-Math.PI/2)*rr;
+    if(k) c.lineTo(px,py); else c.moveTo(px,py);
+  }
+  c.closePath();
 }
 function build(){
   var B=bands(),R2=textRects(),n=notes.length,ctrlRects=controlRects();
@@ -710,8 +719,10 @@ function draw(t){
       ng.addColorStop(0.35,'rgba(200,224,255,'+(0.20*tw)+')');
       ng.addColorStop(1,'rgba(190,215,255,0)');
       cvs.fillStyle=ng; cvs.beginPath(); cvs.arc(st.x,st.y,ncore*3.0,0,6.28318); cvs.fill();
+      /* a note reads as a star: five points, not a dot */
       cvs.fillStyle='rgba(244,250,255,'+(0.90*tw)+')';
-      cvs.beginPath(); cvs.arc(st.x,st.y,ncore,0,6.28318); cvs.fill();
+      star5(cvs,st.x,st.y,ncore*2.0,ncore*0.72,t*0.00025+st.ph);
+      cvs.fill();
     }
   }
   /* beams from plant to star */

@@ -236,3 +236,101 @@ h1.line .ln{
   font-family:var(--font-mono);font-size:var(--type-label);letter-spacing:var(--track-nav);text-transform:uppercase;
   color:var(--ink-3);transition:background var(--dur-1) var(--ease),color var(--dur-1) var(--ease)}.navbar .nbi .n{font-size:9px;letter-spacing:.1em;color:var(--ink-4)}.navbar .nbi:hover{background:rgba(255,255,255,.06);color:var(--ink)}.navbar .nbi:focus-visible{outline:1px solid var(--accent);outline-offset:2px}.navbar .nbi.on{background:rgba(79,227,164,.10);color:var(--ink)}.navbar .nbi.on .n{color:var(--accent)}
 @media (max-width:900px){.navbar{display:none}}
+/* ============================================================
+   CENTRED HERO — the rail, the connector and the footer band are
+   gone; the headline, the eyebrow above it and the copy below it
+   share one centred measure.
+   ============================================================ */
+.foot{display:none!important}
+body.page-home .hero{grid-template-columns:minmax(0,1fr)!important;justify-items:center;align-content:center;
+  text-align:center;padding-bottom:var(--s-10)!important}
+body.page-home .heroL{display:flex!important;flex-direction:column;align-items:center;text-align:center;
+  width:100%!important;max-width:none!important}
+body.page-home .kick{justify-content:center;margin-left:auto;margin-right:auto}
+h1.line{text-align:center}
+.line .ln,.line .ca,.line .slice{left:0;right:0;text-align:center}
+body.page-home .sub{margin-left:auto;margin-right:auto;text-align:center;max-width:54ch}
+@media (max-width:760px){
+  body.page-home .hero{padding-bottom:var(--s-8)!important}
+  body.page-home .sub{max-width:none}
+}
+body.page-home .heroL h1.line{width:100%;max-width:none}
+.grp,.line .ln,.line .ca,.line .slice{left:0;right:0}
+.line .ln,.line .ca,.line .slice{text-align:center}
+.rail,.secindex{display:none!important}
+/* the nav: the reference's bar, drawn as rectangles */
+header .navbar{display:flex!important;position:absolute;right:var(--page-pad);top:50%;transform:translateY(-50%);
+  border:1px solid rgba(255,255,255,.14);border-radius:0;background:rgba(9,11,15,.55);overflow:hidden}
+.navbar .nbi{border-radius:0!important;padding:9px 15px;border-left:1px solid rgba(255,255,255,.10)}
+.navbar .nbi:first-child{border-left:0}
+.navbar .nbi.on{background:rgba(255,255,255,.10)}
+.navbar .nbi.on::after,.navbar .nbi::before{display:none!important}
+@media (max-width:760px){header .navbar{display:none!important}}
+/* the facts table keeps its place: far right, top of the first screen */
+body.page-home .meta{top:calc(var(--nav-h) + 10px)!important;right:var(--page-pad)!important;left:auto;bottom:auto;width:var(--meta-w)}
+.kick{flex-wrap:wrap;justify-content:center}
+.kick .vw{flex:0 0 100%;display:flex;justify-content:center;margin-top:6px}
+@media (max-width:760px){body.page-home .meta{display:none!important}}
+body.page-home .heroL{max-width:900px!important;margin-left:auto;margin-right:auto}
+body.page-home .heroL .kick{max-width:100%}
+.proglabel{display:none!important}
+@media (max-width:1180px){body.page-home .heroL{max-width:min(900px,92vw)!important}}
+.kick .vw{position:static!important;transform:none!important;left:auto!important;right:auto!important;top:auto!important;
+  flex:0 0 100%;display:flex;justify-content:center;margin:8px auto 0}
+/* ---- the section row, on the trees, with nothing boxed over it ---- */
+.srow{position:fixed;left:var(--page-pad);right:var(--page-pad);bottom:52px;z-index:6;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-6)}
+.srow a{display:block;padding-top:7px;border-top:1px solid rgba(255,255,255,.13);text-decoration:none;
+  font-family:var(--font-mono);font-weight:500;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-4)}
+.srow a.on{color:var(--ink-2)}
+.scount,.sdate{position:fixed;bottom:26px;z-index:6;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--ink-4)}
+.scount{left:var(--page-pad)}.scount b{color:var(--ink-3);font-weight:500}
+.sdate{right:var(--page-pad)}
+@media (max-width:760px){.srow{bottom:40px;gap:var(--s-4)}.srow a{font-size:9.5px;letter-spacing:.14em}.scount,.sdate{bottom:18px;font-size:9px}}
+/* the chip: its own centred line under the kicker */
+.kick .vw{position:relative!important;width:100%!important;flex:0 0 100%!important;display:block!important;
+  margin:10px 0 0!important;text-align:center}
+.kick .vw i{position:absolute!important;left:50%!important;top:0!important;right:auto!important;
+  transform:translateX(-50%)!important;white-space:nowrap}
+.kick .vw i.on{transform:translateX(-50%)!important}
+/* the hero clears the facts table: nothing overlaps */
+body.page-home .hero{padding-right:calc(var(--page-pad) + 360px)!important}
+body.page-home .heroL{max-width:760px!important}
+/* the forest and the stars show through the page */
+body.page-home .reel,body.page-home .panel,body.page-home .panel--hero{background:transparent!important}
+body.page-home{background:#050506}
+/* skills: attached rectangles, not chips */
+.skills--tiles{display:grid!important;gap:1px!important;background:rgba(255,255,255,.11)!important}
+.skills--tiles .sk{border-radius:0!important;border:0!important;margin:0!important;background:#070708!important}
+@media (max-width:1180px){body.page-home .hero{padding-right:var(--page-pad)!important}body.page-home .heroL{max-width:min(760px,92vw)!important}}
+@media (max-width:760px){body.page-home .meta{display:none!important}}
+/* centre each role by its own text width, so the fit-to-measure still works */
+.grp{left:50%!important;right:auto!important;transform:translateX(-50%)}
+.line .ln,.line .ca,.line .slice{left:0!important;right:auto!important;width:max-content!important;text-align:left!important}
+.line .ln,.line .ca,.line .slice{transform:translateX(-50%)!important}
+/* the forest and the stars are drawn dim; lift them so the scene reads */
+body.page-home .gl-cv{filter:brightness(2.6) contrast(1.05);opacity:1!important;z-index:1!important}
+body.page-home .gl{z-index:1!important}
+@media (max-width:760px){
+  #top .meta{display:none!important}
+  .grp{left:0!important;right:0!important;transform:none!important}
+  .line .ln,.line .ca,.line .slice{left:0!important;right:0!important;width:auto!important;
+    white-space:normal!important;transform:none!important;text-align:center!important}
+  body.page-home .hero{padding-right:var(--page-pad-sm)!important}
+  .srow a{white-space:nowrap;font-size:9px;letter-spacing:.1em}
+  .scount,.sdate{font-size:9px;letter-spacing:.1em}
+}
+/* the section row clears the canopy */
+.srow{bottom:132px!important}
+.scount,.sdate{bottom:108px!important}
+@media (max-width:760px){.srow{bottom:120px!important}.scount,.sdate{bottom:98px!important}}
+@media (max-width:520px){
+  .srow{grid-template-columns:repeat(3,auto)!important;justify-content:space-between;gap:6px}
+  .srow a{font-size:8.5px!important;letter-spacing:.05em!important}
+  .scount,.sdate{font-size:8.5px!important;letter-spacing:.05em!important}
+}
+/* the row sits above the canopy, not on it */
+.srow{bottom:230px!important}
+.scount,.sdate{bottom:206px!important}
+@media (max-width:760px){.srow{bottom:230px!important}.scount,.sdate{bottom:206px!important}}
