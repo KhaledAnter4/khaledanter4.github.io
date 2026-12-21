@@ -121,6 +121,7 @@ sayLive();
 
 
 /* ---------- geometry ---------- */
+var GROW={id:null,t0:0,GROW:900,LIFT:1200};
 var overflowN=0,W=0,H=0,DPR=1,g=null,stars=[],plants=[],animals=[],spots=[],dust=[],ground=[],hover=-1,sel=-1,t0=performance.now(),revealed=false,formOpen=false;
 var cvs=cv.getContext('2d');
 
@@ -200,6 +201,26 @@ function star5(c,x,y,R,r,rot){
   }
   c.closePath();
 }
+/* one reserved slot per plant along the ground line. The slot width is the row
+   divided by the number of plants; each plant is kept inside its own slot with a
+   margin wider than its own footprint, so nothing can overlap whatever the count.
+   The jitter is a hash of the note id, so a plant lands in the same spot on every
+   reload and the row does not reshuffle. */
+function placeRow(list,pad,span){
+  var n=list.length; if(!n) return;
+  var slot=span/n, i, p;
+  for(i=0;i<n;i++){
+    p=list[i];
+    var maxHw=Math.max(3.2,slot/2-4);
+    p.hw=Math.max(5,p.hgt*(p.kind===0?0.34:0.30));
+    if(p.hw>maxHw){ var f=maxHw/p.hw; p.hgt=Math.max(9,p.hgt*f); p.hw=maxHw; }
+    var free=Math.max(0,slot-2*p.hw-8);
+    var j=(h('jx'+p.e.id)-0.5)*free;
+    p.x=pad+slot*(i+0.5)+j;
+    p.x=Math.max(pad+p.hw,Math.min(W-pad-p.hw,p.x));
+  }
+}
+
 function build(){
   var B=bands(),R2=textRects(),n=notes.length,ctrlRects=controlRects();
   var pad=W<600?22:56, span=W-pad*2;
@@ -212,7 +233,9 @@ function build(){
     if(!r.width) return 0;
     return Math.min(r.right+16,W*0.62);
   })();
-  var shown=Math.min(n,MAXP), MAXS=36, extra=0;
+  /* a plant never gets less than 15px of the row: on a narrow screen with a full
+     store the row shows fewer plants rather than piling them on top of each other */
+  var shown=Math.min(n,MAXP,Math.max(4,Math.floor(span/15))), MAXS=36, extra=0;
   overflowN=Math.max(0,n-shown);
   for(var i=0;i<shown;i++){
     var e=notes[n-shown+i], id=e.n+i, a=h(id+'p'), b=h(id+'k'), c=h(id+'s'), d=h(id+'d');
@@ -260,7 +283,17 @@ function build(){
     over=Math.max(Math.max(pad,leftGuard+12),Math.min(W-pad,over));
     sy0=Math.max(B.skyTop+10,Math.min(B.skyBottom-10,sy0));
     for(var t=0;t<8&&blocked(R2,over,sy0,10);t++){ sy0=Math.max(B.skyTop+10,sy0-14); }
-    stars.push({x:over,y:sy0,r:1.5+2.6*d,ph:d*6.28,e:e,pi:i,pts:4+Math.floor(h('sp'+e.id)*3),tint:TINTS[Math.floor(h('tn'+i)*TINTS.length)]});
+    stars.push({x:over,y:sy0,dx:over-p.x,r:1.5+2.6*d,ph:d*6.28,e:e,pi:i,pts:4+Math.floor(h('sp'+e.id)*3),tint:TINTS[Math.floor(h('tn'+i)*TINTS.length)]});
+  }
+  /* every plant keeps its own reserved slot on the ground line: one slot each,
+     a random spot inside it, so two plants can never sit on top of each other */
+  placeRow(plants,pad,span);
+  for(var sk=0;sk<stars.length;sk++){
+    var stx=stars[sk];
+    if(typeof stx.dx!=='number') continue;
+    var px3=plants[stx.pi]?plants[stx.pi].x:stx.x;
+    stx.x=Math.max(pad,Math.min(W-pad,px3+stx.dx));
+    for(var tn=0;tn<8&&blocked(R2,stx.x,stx.y,10);tn++){ stx.y=Math.max(B.skyTop+10,stx.y-14); }
   }
   for(var k=shown;k<n&&extra<MAXS;k++){
     extra++;
@@ -416,6 +449,144 @@ function taper(x,y,h,wb,wt,sway,tone,litTone,alpha){
   cvs.lineTo(x+wt/2+sway,y-h);
   cvs.quadraticCurveTo(x+wt*0.75+sway*0.3,y-h*0.55,x+wb/2,y);
   cvs.closePath(); cvs.fill(); cvs.globalAlpha=1;
+}
+
+
+/* ---------- the planting, drawn from curves ---------- */
+
+/* a leaf: two bezier edges meeting at a point, a midrib down the middle */
+function leafShape(cx,cy,len,wid,ang,fill,alpha){
+  cvs.save(); cvs.translate(cx,cy); cvs.rotate(ang);
+  cvs.globalAlpha=alpha; cvs.fillStyle=fill;
+  cvs.beginPath(); cvs.moveTo(0,0);
+  cvs.bezierCurveTo(wid*0.95,-len*0.28,wid*0.80,-len*0.76,0,-len);
+  cvs.bezierCurveTo(-wid*0.80,-len*0.76,-wid*0.95,-len*0.28,0,0);
+  cvs.closePath(); cvs.fill();
+  cvs.globalAlpha=alpha*0.45; cvs.strokeStyle=C.leafLit; cvs.lineWidth=Math.max(0.4,len*0.035);
+  cvs.beginPath(); cvs.moveTo(0,0); cvs.lineTo(0,-len*0.94); cvs.stroke();
+  cvs.globalAlpha=1; cvs.restore();
+}
+
+/* an irregular rounded mass: a closed curve through eight points of uneven radius */
+function blob(cx,cy,r,jit,fill,alpha,seedKey){
+  var pts=[],i,a,rr;
+  for(i=0;i<8;i++){
+    a=i/8*6.28318;
+    rr=r*(1-jit*0.5+jit*h(seedKey+i));
+    pts.push([cx+Math.cos(a)*rr,cy+Math.sin(a)*rr]);
+  }
+  cvs.globalAlpha=alpha; cvs.fillStyle=fill;
+  cvs.beginPath(); cvs.moveTo((pts[7][0]+pts[0][0])/2,(pts[7][1]+pts[0][1])/2);
+  for(i=0;i<8;i++){
+    var n1=pts[i],n2=pts[(i+1)%8];
+    cvs.quadraticCurveTo(n1[0],n1[1],(n1[0]+n2[0])/2,(n1[1]+n2[1])/2);
+  }
+  cvs.closePath(); cvs.fill(); cvs.globalAlpha=1;
+}
+
+/* one petal: a curved spoon, narrow at the base, round at the tip */
+function petal(cx,cy,dist,len,wid,ang,fill,alpha){
+  var tx=cx+Math.cos(ang)*dist, ty=cy+Math.sin(ang)*dist;
+  cvs.save(); cvs.translate(tx,ty); cvs.rotate(ang+Math.PI/2);
+  cvs.globalAlpha=alpha; cvs.fillStyle=fill;
+  cvs.beginPath(); cvs.moveTo(0,0);
+  cvs.bezierCurveTo(-wid,-len*0.30,-wid*0.92,-len*0.86,0,-len);
+  cvs.bezierCurveTo(wid*0.92,-len*0.86,wid,-len*0.30,0,0);
+  cvs.closePath(); cvs.fill();
+  cvs.globalAlpha=1; cvs.restore();
+}
+
+/* a tree: a leaning trunk with two branches, and a crown of five uneven masses
+   that overlap, so the silhouette reads as foliage rather than as a shape */
+function treeOrganic(p,t){
+  var x=p.x,y=p.y,hh=p.hgt,s=p.s||1;
+  var sway=Math.sin(t*0.0007+p.ph)*1.6*s;
+  var key='tr'+Math.round(p.x*3);
+  var sk=function(i){return h(key+i);};
+  var A=0.96, tw=Math.max(1.9,hh*0.052), th=hh*0.60, lean=sway*0.6+(sk(9)-0.5)*hh*0.05;
+  var GT=[['#2F5E48','#3E7A5C','#4E9A73'],['#274E3C','#3D7F5F','#4C9470'],['#2C5944','#448A67','#59A67E']][p.tint||0];
+  /* trunk */
+  cvs.globalAlpha=A; cvs.fillStyle=C.trunk;
+  cvs.beginPath();
+  cvs.moveTo(x-tw,y);
+  cvs.bezierCurveTo(x-tw*0.86,y-th*0.42,x+lean-tw*0.56,y-th*0.74,x+lean-tw*0.34,y-th);
+  cvs.lineTo(x+lean+tw*0.34,y-th);
+  cvs.bezierCurveTo(x+lean+tw*0.56,y-th*0.74,x+tw*0.86,y-th*0.42,x+tw,y);
+  cvs.closePath(); cvs.fill();
+  cvs.globalAlpha=A*0.5; cvs.strokeStyle=C.trunkLit; cvs.lineWidth=Math.max(0.5,tw*0.22);
+  cvs.beginPath(); cvs.moveTo(x+tw*0.45,y-tw*0.4);
+  cvs.bezierCurveTo(x+tw*0.3,y-th*0.45,x+lean+tw*0.12,y-th*0.72,x+lean+tw*0.06,y-th*0.94); cvs.stroke();
+  /* two branches */
+  cvs.globalAlpha=A*0.9; cvs.strokeStyle=C.trunk; cvs.lineCap='round';
+  for(var bi=0;bi<2;bi++){
+    var by2=y-th*(0.44+bi*0.22), dir2=bi?-1:1, bl=hh*(0.16+0.06*sk(3+bi));
+    cvs.lineWidth=Math.max(0.8,tw*(0.5-bi*0.16));
+    cvs.beginPath(); cvs.moveTo(x+lean*0.5,by2);
+    cvs.quadraticCurveTo(x+dir2*bl*0.55,by2-hh*0.05,x+dir2*bl,by2-hh*0.13); cvs.stroke();
+  }
+  /* crown */
+  var cy=y-th*0.96, cr=Math.max(8,hh*0.35);
+  for(var i=0;i<5;i++){
+    var ox=(sk(i+10)-0.5)*cr*1.5, oy=(sk(i+20)-0.5)*cr*0.85;
+    var r=cr*(0.62+0.42*sk(i+30));
+    blob(x+lean*0.7+ox, cy+oy, r, 0.42, i<2?GT[0]:(i<4?GT[1]:GT[2]), A*(0.90+i*0.02), key+'b'+i);
+  }
+  /* a lit edge on the upper right, and a few leaves catching it */
+  cvs.globalAlpha=A*0.22; cvs.fillStyle=GT[2];
+  cvs.beginPath(); cvs.arc(x+lean*0.7+cr*0.42,cy-cr*0.38,cr*0.52,0,6.28318); cvs.fill();
+  cvs.globalAlpha=1;
+}
+
+/* a flower: a curved stem, two leaves, and a bloom of petals in three rings
+   around a dark centre, the outer ring open and the inner ring closed */
+function flowerOrganic(p,t){
+  var x=p.x,y=p.y,hh=p.hgt,s=p.s||1;
+  var sway=Math.sin(t*0.0008+p.ph)*1.5*s;
+  var key='fl'+Math.round(p.x*3), sk=function(i){return h(key+i);};
+  var A=0.97, stemH=hh*0.88, topx=x+sway, topy=y-stemH;
+  /* stem */
+  cvs.globalAlpha=A; cvs.strokeStyle=C.stem; cvs.lineWidth=Math.max(1.2,2.1*s); cvs.lineCap='round';
+  cvs.beginPath(); cvs.moveTo(x,y);
+  cvs.bezierCurveTo(x-sway*0.5,y-stemH*0.42,topx-sway*0.4,y-stemH*0.72,topx,topy); cvs.stroke();
+  cvs.globalAlpha=1;
+  /* leaves */
+  leafShape(x-sway*0.25,y-stemH*0.40,stemH*0.32,stemH*0.105,-0.62+0.2*sk(1),C.leaf,A*0.95);
+  leafShape(topx,y-stemH*0.66,stemH*0.26,stemH*0.085,1.05+0.2*sk(2),C.leafLit,A*0.9);
+  /* bloom */
+  var isW=p.tone===1;
+  var dark=isW?C.whiteDark:C.redDark, mid=isW?C.white:C.red, lit=isW?C.whiteLit:C.redLit;
+  var R=Math.max(3.4,hh*0.33);
+  for(var ring=0;ring<3;ring++){
+    var cnt=ring===0?5:6, rr2=R*(0.96-ring*0.26);
+    for(var i=0;i<cnt;i++){
+      var a=i/cnt*6.28318+ring*0.72+sk(ring*7+i)*0.34;
+      var len=R*(0.62-ring*0.10)*(0.9+0.2*sk(ring*11+i));
+      petal(topx,topy,rr2,len,R*0.48, a, ring===0?dark:(ring===1?mid:lit), ring===2?0.62:0.96);
+    }
+  }
+  cvs.globalAlpha=A; cvs.fillStyle=C.centre;
+  cvs.beginPath(); cvs.arc(topx,topy,R*0.30,0,6.28318); cvs.fill();
+  cvs.globalAlpha=A*0.9; cvs.fillStyle=C.stamen;
+  for(var st2=0;st2<5;st2++){
+    var sa=st2/5*6.28318+0.5;
+    cvs.beginPath(); cvs.arc(topx+Math.cos(sa)*R*0.17,topy+Math.sin(sa)*R*0.17,Math.max(0.35,R*0.055),0,6.28318); cvs.fill();
+  }
+  cvs.globalAlpha=1;
+}
+
+/* a tuft: three curved blades, not three blocks */
+function grassOrganic(p,t){
+  var x=p.x,y=p.y,hh=p.hgt,s=p.s||1;
+  var sway=Math.sin(t*0.0009+p.ph)*1.4*s;
+  cvs.strokeStyle=C.leafDeep; cvs.lineCap='round'; cvs.globalAlpha=0.9;
+  for(var b=0;b<3;b++){
+    var bh=hh*(0.45+0.30*h('g'+b+Math.round(p.x))), lean=(b-1)*hh*0.16;
+    cvs.lineWidth=Math.max(0.8,1.6*s);
+    cvs.beginPath(); cvs.moveTo(x+(b-1)*2.2*s,y);
+    cvs.quadraticCurveTo(x+(b-1)*2.4*s+lean*0.4+sway*0.5,y-bh*0.6,x+lean+sway,y-bh);
+    cvs.stroke();
+  }
+  cvs.globalAlpha=1;
 }
 
 function plant(p,t){
@@ -798,6 +969,18 @@ function draw(t){
   }
   for(var i=0;i<stars.length;i++){
     var st=stars[i], tw=0.72+0.28*Math.sin(t*0.0016+st.ph), r=st.r*(i===sel?1.9:1), HR=r*LIGHT.halo;
+    /* a note that has just been planted: the star waits for the plant, then lifts
+       off the plant and settles in its own place in the sky */
+    if(GROW.id&&st.e&&st.e.id===GROW.id){
+      var el4=t-GROW.t0;
+      if(el4<GROW.GROW) continue;
+      var lf=Math.min(1,(el4-GROW.GROW)/GROW.LIFT), e4=1-Math.pow(1-lf,3);
+      var pl4=plants[st.pi], ox4=pl4?pl4.x:st.x, oy4=pl4?pl4.y-pl4.hgt:st.y;
+      if(st._x==null){ st._x=st.x; st._y=st.y; }
+      st.x=ox4+(st._x-ox4)*e4; st.y=oy4+(st._y-oy4)*e4;
+      r*=(0.55+0.45*e4);
+      if(lf>=1){ GROW.id=null; st.x=st._x; st.y=st._y; }
+    }
     if(SKY.glow){
       var halo=cvs.createRadialGradient(st.x,st.y,0,st.x,st.y,HR*1.6);
       halo.addColorStop(0,'rgba(214,236,255,'+(0.42*tw)+')');
@@ -874,45 +1057,110 @@ function draw(t){
   }
   /* plants, far to near */
   var order=plants.slice().sort(function(a,b){return (a.z||1)-(b.z||1);});
-  for(var k2=0;k2<order.length;k2++){ if(V===3) blockPlant(order[k2],t); else plant(order[k2],t); }
+  for(var k2=0;k2<order.length;k2++){
+    var pp=order[k2], _h=pp.hgt;
+    if(GROW.id&&pp.e&&pp.e.id===GROW.id){
+      var el3=t-GROW.t0;
+      if(el3<0) continue;
+      var g3=Math.min(1,el3/GROW.GROW); g3=1-Math.pow(1-g3,3);
+      pp.hgt=Math.max(0.6,_h*g3);
+    }
+    if(pp.kind===0) treeOrganic(pp,t);
+    else if(pp.kind===1) flowerOrganic(pp,t);
+    else grassOrganic(pp,t);
+    pp.hgt=_h;
+  }
   bird(t,B);
 }
 
 /* the bird: it crosses from one tree top to the next, wings working */
 var BIRD={i:0,t0:0,flying:true,FLY:3800,WAIT:5000};
-function birdTargets(){
-  var out=[];
-  for(var i=0;i<plants.length;i++) if(plants[i].kind===0) out.push(plants[i]);
-  if(!out.length) out=plants.slice();
-  return out;
+var BIRD={state:'perch',t0:0,i:0,ang:0,x:0,y:0,dir:1,flap:0,last:0,from:null,dest:null,dur:3000,
+  perchFor:4200,shape:0,
+  NEAR_IN:180, NEAR_OUT:250, ORBIT_R:46, SPIN:1.55,
+  PERCH_MIN:3200, PERCH_MAX:5200, TRAVEL_MIN:2200, TRAVEL_MAX:4000};
+
+function plantAnchor(p){
+  return p.kind===0 ? {x:p.x, y:p.y-p.hgt*0.80} : {x:p.x, y:p.y-p.hgt*0.90};
 }
-function bird(t,B){
-  var T=birdTargets();
-  if(!T.length) return;
-  var n=T.length;
-  if(!BIRD.t0) BIRD.t0=t;
-  var p0=T[BIRD.i%n], p1=T[(BIRD.i+1)%n]||p0;
-  var x,y,dir,flap=0;
-  if(BIRD.flying){
-    var f=Math.min(1,(t-BIRD.t0)/BIRD.FLY);
-    var e=f<0.5?2*f*f:1-Math.pow(-2*f+2,2)/2;
-    var y0=p0.y-p0.hgt*0.94, y1=p1.y-p1.hgt*0.94;
-    x=p0.x+(p1.x-p0.x)*e;
-    y=y0+(y1-y0)*e-Math.sin(f*Math.PI)*30;
-    dir=(p1.x>=p0.x)?1:-1;
-    flap=Math.sin(t*0.008);
-    if(f>=1){ BIRD.flying=false; BIRD.i=(BIRD.i+1)%n; BIRD.t0=t; BIRD.shape=Math.floor(Math.random()*3); }
-  } else {
-    /* it sits on a tree until a click, or five seconds, then goes on to the next one */
-    if(t-BIRD.t0>BIRD.WAIT){ BIRD.flying=true; BIRD.t0=t; BIRD.shape=Math.floor(Math.random()*3); }
-    x=p0.x; y=p0.y-p0.hgt*0.94; dir=1;
-    flap=Math.sin(t*0.0016)*0.25;
+function treesOnly(){ var o=[]; for(var i=0;i<plants.length;i++) if(plants[i].kind===0) o.push(plants[i]); return o; }
+function nearestTreeToMouse(){
+  if(!mouse.on||touchPointer) return null;
+  var T=treesOnly(), best=null, bd=1e9;
+  for(var i=0;i<T.length;i++){
+    var a=plantAnchor(T[i]), d=Math.hypot(mouse.x-a.x,mouse.y-a.y);
+    if(d<bd){ bd=d; best=T[i]; }
   }
+  return best?{p:best,d:bd}:null;
+}
+function nextPerch(){
+  var T=treesOnly(); if(!T.length) return {x:W*0.5,y:bands().skyTop+40};
+  var i=Math.floor(Math.random()*T.length);
+  if(T.length>1&&T[i]===BIRD.dest) i=(i+1)%T.length;
+  BIRD.dest=T[i];
+  return plantAnchor(T[i]);
+}
+
+/* the bird has three states.
+   travel: from one plant to the next, 2.2-4.0s, on an arc;
+   perch:  sits on a tree for 3.2-5.2s, then travels again;
+   orbit:  when the cursor comes within 180px of a tree's crown it flies to the
+           cursor and circles it at 46px radius, 1.55 rad/s, and only leaves when
+           the cursor is more than 250px from every tree (the gap is hysteresis,
+           so it does not flicker at the edge). */
+function bird(t,B){
+  if(!plants.length) return;
+  var dt=Math.min(64,Math.max(0,t-(BIRD.last||t))); BIRD.last=t;
+  if(!BIRD.x){ var a0=plantAnchor(plants[plants.length-1]); BIRD.x=a0.x; BIRD.y=a0.y; BIRD.dest=plants[plants.length-1]; }
+  var near=nearestTreeToMouse();
+
+  if(near&&near.d<=BIRD.NEAR_IN&&BIRD.state!=='orbit'){
+    BIRD.state='orbit'; BIRD.t0=t;
+    BIRD.ang=Math.atan2(BIRD.y-mouse.y,BIRD.x-mouse.x);
+  }
+  if(BIRD.state==='orbit'&&(!near||near.d>BIRD.NEAR_OUT)){
+    BIRD.state='travel'; BIRD.t0=t; BIRD.from={x:BIRD.x,y:BIRD.y};
+    BIRD.dur=1600+Math.random()*800; BIRD.dest0=nextPerch();
+  }
+
+  if(BIRD.state==='orbit'){
+    BIRD.ang+=dt*0.001*BIRD.SPIN;
+    var r=BIRD.ORBIT_R*(0.86+0.14*Math.sin(t*0.0016));
+    BIRD.x=mouse.x+Math.cos(BIRD.ang)*r;
+    BIRD.y=mouse.y+Math.sin(BIRD.ang)*r*0.60-6;
+    BIRD.dir=Math.cos(BIRD.ang)>=0?1:-1;
+    BIRD.flap=Math.sin(t*0.013);
+  } else if(BIRD.state==='travel'){
+    if(!BIRD.from) BIRD.from={x:BIRD.x,y:BIRD.y};
+    if(!BIRD.dest0) BIRD.dest0=nextPerch();
+    var f=Math.min(1,(t-BIRD.t0)/BIRD.dur);
+    var e=f<0.5?2*f*f:1-Math.pow(-2*f+2,2)/2;
+    var A0=BIRD.from, A1=BIRD.dest0;
+    BIRD.x=A0.x+(A1.x-A0.x)*e;
+    BIRD.y=A0.y+(A1.y-A0.y)*e-Math.sin(f*Math.PI)*(30+Math.abs(A1.x-A0.x)*0.06);
+    BIRD.dir=(A1.x>=A0.x)?1:-1;
+    BIRD.flap=Math.sin(t*0.012);
+    if(f>=1){
+      BIRD.state='perch'; BIRD.t0=t; BIRD.x=A1.x; BIRD.y=A1.y; BIRD.from=null; BIRD.dest0=null;
+      BIRD.perchFor=BIRD.PERCH_MIN+Math.random()*(BIRD.PERCH_MAX-BIRD.PERCH_MIN);
+      BIRD.shape=Math.floor(Math.random()*3);
+    }
+  } else {
+    if(t-BIRD.t0>BIRD.perchFor){
+      BIRD.state='travel'; BIRD.t0=t; BIRD.from={x:BIRD.x,y:BIRD.y};
+      BIRD.dur=BIRD.TRAVEL_MIN+Math.random()*(BIRD.TRAVEL_MAX-BIRD.TRAVEL_MIN);
+      BIRD.dest0=nextPerch();
+    }
+    BIRD.flap=0;
+  }
+  BIRD.x=Math.max(16,Math.min(W-16,BIRD.x));
+  BIRD.y=Math.max(B.skyTop+16,Math.min(B.groundY-8,BIRD.y));
+
+  var x=BIRD.x, y=BIRD.y, dir=BIRD.dir||1, flap=BIRD.flap;
   cvs.save(); cvs.translate(x,y); cvs.scale(dir,1);
   cvs.globalAlpha=0.92; cvs.fillStyle=C.trunk;
   var bshape=BIRD.shape||0;
   if(bshape===1){
-    /* a glider: two long wings and a small body */
     cvs.strokeStyle=C.trunk; cvs.lineWidth=1.35; cvs.lineCap='round';
     var wy1=-flap*2.6;
     cvs.beginPath(); cvs.moveTo(0,0); cvs.quadraticCurveTo(-4.2,wy1-2.6,-9.2,wy1-0.4); cvs.stroke();
@@ -921,7 +1169,6 @@ function bird(t,B){
     cvs.globalAlpha=1; cvs.restore(); return;
   }
   if(bshape===2){
-    /* a chunky bird: body, tail and two block wings */
     var bwb=Math.max(2,Math.round(3.2+flap*1.2));
     cvs.beginPath(); cvs.ellipse(0,0,4.0,2.6,0,0,6.28318); cvs.fill();
     cvs.beginPath(); cvs.moveTo(-3.6,-1.0); cvs.lineTo(-6.6,-0.2); cvs.lineTo(-3.6,1.2); cvs.closePath(); cvs.fill();
@@ -933,15 +1180,16 @@ function bird(t,B){
   cvs.beginPath(); cvs.ellipse(0,0,3.4,2.1,0,0,6.28318); cvs.fill();
   cvs.beginPath(); cvs.moveTo(3.2,-0.4); cvs.lineTo(5.8,0.3); cvs.lineTo(3.2,1.0); cvs.closePath(); cvs.fill();
   cvs.strokeStyle=C.trunk; cvs.lineWidth=1.15; cvs.lineCap='round';
-  var wy=-1.4-flap*3.4;
+  var wy=BIRD.state==='perch'?-1.2:-1.4-flap*3.4;
   cvs.beginPath(); cvs.moveTo(-0.6,-0.6); cvs.quadraticCurveTo(-3.4,wy-2.2,-6.4,wy); cvs.stroke();
   cvs.beginPath(); cvs.moveTo(0.6,-0.6); cvs.quadraticCurveTo(2.6,wy-1.6,4.8,wy-0.4); cvs.stroke();
   cvs.globalAlpha=1; cvs.restore();
 }
+
 /* a click on the field sends the perched bird on to the next tree */
 document.addEventListener('pointerdown',function(e){
   if(e.target&&e.target.closest&&e.target.closest('a,button,input,label,form')) return;
-  if(!BIRD.flying){ BIRD.flying=true; BIRD.t0=performance.now(); }
+  if(BIRD.state==='perch'){ BIRD.state='travel'; BIRD.t0=performance.now(); BIRD.from={x:BIRD.x,y:BIRD.y}; BIRD.dur=BIRD.TRAVEL_MIN; BIRD.dest0=nextPerch(); }
 },true);
 
 function step(){
@@ -1070,7 +1318,14 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ closePop(
 function setForm(v){
   formOpen=v; plus.setAttribute('aria-expanded',v?'true':'false');
   form.classList.toggle('on',v); layer.classList.toggle('editing',v); if(v&&tip) tip.hidden=true;
-  if(v){ var f=form.querySelector('input'); if(f) setTimeout(function(){f.focus();},60); }
+  if(v){
+    var say=form.querySelector('.gl-say'); if(say) say.textContent='';
+    var f=form.querySelector('input');
+    if(f) setTimeout(function(){ if(formOpen) f.focus(); },140);
+  } else if(document.activeElement&&form.contains(document.activeElement)){
+    /* closing puts the caret back on the button, so nothing is left focused inside a closed panel */
+    try{ plus.focus({preventScroll:true}); }catch(e){ plus.focus(); }
+  }
 }
 plus.addEventListener('click',function(){ setForm(!formOpen); });
 form.querySelector('.gl-x').addEventListener('click',function(){ setForm(false); });
@@ -1085,6 +1340,7 @@ form.addEventListener('submit',function(e){
   function landed(list){
     if(list&&list.length) notes=list.slice().reverse(); else notes=notes.concat([entry]);
     build(); draw(performance.now()); sayLive();
+    GROW.id=entry.id; GROW.t0=performance.now();
     say.textContent='you are in the ground'+(msg?', and your note is a star':'');
     ni.value=''; mi.value='';
     setTimeout(function(){ setForm(false); },900);
