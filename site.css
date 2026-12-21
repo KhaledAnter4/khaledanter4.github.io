@@ -1263,7 +1263,9 @@ html body .gl-form.on{visibility:visible;opacity:1;pointer-events:auto;transform
   html body #links .phead--inline{display:block!important}
   html body #links .phead--inline h2{max-width:none!important;white-space:nowrap!important}
   html body #links .phead--inline .lede{margin:16px 0 0!important;max-width:54ch!important}
-  html body #links .phead--inline .avail{margin:0 0 18px!important}
+  html body #links .phead--inline{margin-bottom:0!important}
+  html body #links .phead--inline .avail{justify-content:center!important;text-align:center!important;
+    margin:24px 0 12px!important;font-size:14px!important;letter-spacing:.14em!important;color:#c9c9d2!important}
 }
 /* a section subtitle, in the same mono register as the section labels */
 .secsub{margin:14px 0 0;font-family:var(--font-mono);font-size:var(--type-label);
@@ -1297,3 +1299,18 @@ body #clock{display:block;min-width:10ch;white-space:nowrap;text-align:center;fo
   body.page-home #top{padding-right:200px!important}
   body.page-home #top .meta{right:-174px!important}
 }
+
+/* the availability line on a phone: same centred axis, a size that still reads */
+@media (max-width:900px){
+  html body #links .phead--inline .avail{justify-content:center!important;text-align:center!important;
+    margin:20px 0 12px!important;font-size:10.5px!important;letter-spacing:.08em!important;color:#c9c9d2!important}
+}
+
+/* the two-pass sentence: the second line starts at "nobody". The measure is
+   widened just enough for the first line to hold, and the break is desktop only
+   so the phone keeps its own natural wrapping. */
+@media (min-width:900px){
+  body #about .phead--centre .lede{max-width:640px!important;width:640px!important}
+  .brk{display:inline}
+}
+@media (max-width:899px){ .brk{display:none} }
