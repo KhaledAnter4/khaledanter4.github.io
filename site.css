@@ -9,7 +9,7 @@
 /* ---------- frame ---------- */
 html,body{margin:0;padding:0;background:var(--base);overflow-x:clip}body{color:var(--ink);font-family:var(--font-text);-webkit-font-smoothing:antialiased}a{color:inherit}#stars{position:fixed;inset:0;width:100%;height:100%;z-index:var(--z-field);pointer-events:none}/* the light the page is read under: one soft source above the type, nothing behind it */
 #veil{position:fixed;inset:0;z-index:var(--z-field);pointer-events:none;
-  background:radial-gradient(72% 44% at 30% -12%,rgba(255,255,255,.085),rgba(255,255,255,0) 70%)}main{position:relative;z-index:var(--z-page)}.label{font-family:var(--font-mono);font-weight:500;font-size:var(--type-label);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--ink-3)}.bloom{display:none}::selection{background:rgba(78,127,191,.24);color:var(--ink)}/* ============================================================
+  background:radial-gradient(72% 44% at 30% -12%,rgba(255,255,255,.085),rgba(255,255,255,0) 70%)}main{position:relative;z-index:var(--z-page)}.label{font-family:var(--font-mono);font-weight:500;font-size:var(--type-label);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--ink-3)}.bloom{display:none}::selection{background:rgba(76,143,107,.24);color:var(--ink)}/* ============================================================
    THE NAV — no bar. The wordmark sits alone on the left, and one
    control on the right says where you are and opens the index.
    ============================================================ */
@@ -111,14 +111,14 @@ html,body{margin:0;padding:0;background:var(--base);overflow-x:clip}body{color:v
   transition:opacity var(--dur-2) var(--ease);will-change:transform}.cursor.on{opacity:1}.cursor .arw{position:absolute;left:0;top:0;display:block;image-rendering:pixelated;
   filter:drop-shadow(0 0 .7px rgba(0,0,0,.95)) drop-shadow(0 1px 1px rgba(0,0,0,.55));
   transition:transform .1s steps(2)}.cursor.down .arw{transform:translate(1px,1px)}.cursor .caret{position:absolute;left:0;top:0;width:2px;height:22px;margin:-11px 0 0 -1px;background:var(--accent);
-  box-shadow:0 0 9px rgba(78,127,191,.65);opacity:0;transition:opacity .16s var(--ease)}.cursor.text .arw{opacity:0}.cursor.text .caret{opacity:1;animation:caret-blink 1.06s steps(1) infinite}@keyframes caret-blink{0%,49%{opacity:1}50%,100%{opacity:.18}}
+  box-shadow:0 0 9px rgba(76,143,107,.65);opacity:0;transition:opacity .16s var(--ease)}.cursor.text .arw{opacity:0}.cursor.text .caret{opacity:1;animation:caret-blink 1.06s steps(1) infinite}@keyframes caret-blink{0%,49%{opacity:1}50%,100%{opacity:.18}}
 @media (prefers-reduced-motion:reduce){.cursor{display:none}}/* ============================================================
    scroll: what arrives as you move, and the bar that says there is more
    ============================================================ */
 .rv{opacity:0;transform:translate3d(0,var(--reveal-y),0);
   transition:opacity var(--dur-5) var(--ease),transform var(--dur-5) cubic-bezier(.22,1,.36,1);
   transition-delay:calc(var(--d,0) * 70ms)}.rv.in{opacity:1;transform:none}.rv.up{opacity:0;transform:translate3d(0,calc(var(--reveal-y) * -.6),0);transition-delay:0ms}/* the connector answers a click with light */
-.conn .cl{cursor:pointer}.conn path.ln{stroke:var(--hair-line);transition:stroke var(--dur-2) var(--ease)}.conn .cl:hover path.ln{stroke:rgba(255,255,255,.46)}.conn .cl.lit path.ln{stroke:var(--accent);filter:drop-shadow(0 0 5px rgba(78,127,191,.85))}.conn circle{fill:var(--accent);transition:fill var(--dur-2) var(--ease),r var(--dur-2) var(--ease)}.conn .cl.lit circle{fill:#fff;r:5;filter:drop-shadow(0 0 9px rgba(78,127,191,.95))}/* ============================================================
+.conn .cl{cursor:pointer}.conn path.ln{stroke:var(--hair-line);transition:stroke var(--dur-2) var(--ease)}.conn .cl:hover path.ln{stroke:rgba(255,255,255,.46)}.conn .cl.lit path.ln{stroke:var(--accent);filter:drop-shadow(0 0 5px rgba(76,143,107,.85))}.conn circle{fill:var(--accent);transition:fill var(--dur-2) var(--ease),r var(--dur-2) var(--ease)}.conn .cl.lit circle{fill:#fff;r:5;filter:drop-shadow(0 0 9px rgba(76,143,107,.95))}/* ============================================================
    page to page: a native view transition where it exists, a fade where it does not
    ============================================================ */
 @view-transition{navigation:auto}::view-transition-old(root){animation:vt-out .3s var(--ease) both}::view-transition-new(root){animation:vt-in .46s cubic-bezier(.22,1,.36,1) both}@keyframes vt-out{to{opacity:0;transform:translateY(-12px)}}@keyframes vt-in{from{opacity:0;transform:translateY(16px)}}main,.foot{transition:opacity .3s var(--ease),transform .3s var(--ease)}html.leaving main,html.leaving .foot{opacity:0;transform:translateY(-10px)}@keyframes page-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}html.js main{animation:page-in .5s cubic-bezier(.22,1,.36,1) both}
@@ -172,7 +172,7 @@ h1.line .ln{
   background:linear-gradient(to bottom,rgba(0,0,0,.96),rgba(0,0,0,.82) 55%,rgba(0,0,0,0));
   opacity:0;transition:opacity .3s var(--ease);pointer-events:none}.nav.scrolled::before{opacity:1}.rail{position:fixed;right:20px;top:50%;transform:translateY(-50%);height:var(--rail-h);width:14px;
   display:flex;flex-direction:column;align-items:flex-end;gap:6px;z-index:var(--z-ind);pointer-events:auto}.rail::before{content:'';position:absolute;right:2px;top:-10px;bottom:-10px;width:1px;background:rgba(255,255,255,.07)}.rail b{flex:1 1 0;width:5px;background:rgba(255,255,255,.18);border-radius:1px;cursor:pointer;position:relative;
-  transition:width .3s cubic-bezier(.22,1,.36,1),background .3s var(--ease),box-shadow .3s var(--ease)}.rail b:hover{background:rgba(255,255,255,.5);width:9px}.rail b.on{background:var(--accent);width:9px;box-shadow:0 0 14px rgba(78,127,191,.55)}.rail b:focus-visible{outline:1px solid var(--accent);outline-offset:4px}
+  transition:width .3s cubic-bezier(.22,1,.36,1),background .3s var(--ease),box-shadow .3s var(--ease)}.rail b:hover{background:rgba(255,255,255,.5);width:9px}.rail b.on{background:var(--accent);width:9px;box-shadow:0 0 14px rgba(76,143,107,.55)}.rail b:focus-visible{outline:1px solid var(--accent);outline-offset:4px}
 @media (max-width:760px){.rail{right:7px;width:9px;gap:4px}.rail b{width:3px}.rail b.on,.rail b:hover{width:7px}}.phead .tick{position:relative;left:auto;bottom:auto;display:flex;align-items:flex-end;gap:2px;height:26px;
   margin-top:var(--s-10);opacity:.55;transition:opacity .25s var(--ease)}.phead .tick:hover{opacity:1}.tick .tb{padding:0;margin:0;border:0;background:none;height:100%;display:flex;align-items:flex-end;cursor:pointer}.tick .tb i{display:block;width:1px;height:var(--h,8px);background:var(--ink);opacity:.32;
   transition:opacity .18s var(--ease),background .18s var(--ease),height .18s var(--ease)}.tick .tb:hover i{opacity:.9;background:#fff}.tick .tb.on i{opacity:1;background:var(--accent);height:26px}.tick .tb:focus-visible{outline:1px solid var(--accent);outline-offset:2px}.ticklab{position:absolute;left:0;margin-top:-18px;font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;
@@ -234,7 +234,7 @@ h1.line .ln{
   box-shadow:0 22px 50px -26px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.10);
   pointer-events:auto}.navbar .nbi{display:flex;align-items:center;gap:8px;padding:8px 15px;border-radius:999px;text-decoration:none;
   font-family:var(--font-mono);font-size:var(--type-label);letter-spacing:var(--track-nav);text-transform:uppercase;
-  color:var(--ink-3);transition:background var(--dur-1) var(--ease),color var(--dur-1) var(--ease)}.navbar .nbi .n{font-size:9px;letter-spacing:.1em;color:var(--ink-4)}.navbar .nbi:hover{background:rgba(255,255,255,.06);color:var(--ink)}.navbar .nbi:focus-visible{outline:1px solid var(--accent);outline-offset:2px}.navbar .nbi.on{background:rgba(78,127,191,.10);color:var(--ink)}.navbar .nbi.on .n{color:var(--accent)}
+  color:var(--ink-3);transition:background var(--dur-1) var(--ease),color var(--dur-1) var(--ease)}.navbar .nbi .n{font-size:9px;letter-spacing:.1em;color:var(--ink-4)}.navbar .nbi:hover{background:rgba(255,255,255,.06);color:var(--ink)}.navbar .nbi:focus-visible{outline:1px solid var(--accent);outline-offset:2px}.navbar .nbi.on{background:rgba(76,143,107,.10);color:var(--ink)}.navbar .nbi.on .n{color:var(--accent)}
 @media (max-width:900px){.navbar{display:none}}
 /* ============================================================
    CENTRED HERO — the rail, the connector and the footer band are
@@ -310,7 +310,7 @@ body.page-home{background:#050506}
 .line .ln,.line .ca,.line .slice{left:0!important;right:auto!important;width:max-content!important;text-align:left!important}
 .line .ln,.line .ca,.line .slice{transform:translateX(-50%)!important}
 /* the forest and the stars are drawn dim; lift them so the scene reads */
-body.page-home .gl-cv{filter:brightness(2.6) contrast(1.05);opacity:1!important;z-index:1!important}
+body.page-home .gl-cv{filter:brightness(2.6) contrast(1.05);z-index:1!important}
 body.page-home .gl{z-index:1!important}
 @media (max-width:760px){
   #top .meta{display:none!important}
@@ -553,4 +553,130 @@ body .line .ca{filter:blur(.7px)}
 @media (max-width:760px){
   body:not(:has(#sheet.open)) header .navsub{display:none!important}
   body header .navsub{position:fixed;right:var(--page-pad-sm);top:calc(var(--nav-h-sm) + 6px);z-index:60}
+}
+
+/* ===== the bar comes back as liquid glass, and the sub-pages ride inside it ===== */
+body header .navbar{
+  display:flex!important;align-items:center;gap:2px;
+  position:fixed;right:var(--page-pad);top:calc((var(--nav-h) - 38px) / 2);
+  z-index:80;padding:4px;border-radius:999px;
+  background:rgba(16,20,18,.40);
+  -webkit-backdrop-filter:blur(20px) saturate(170%);
+  backdrop-filter:blur(20px) saturate(170%);
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 1px 0 rgba(255,255,255,.16) inset, 0 -1px 0 rgba(0,0,0,.35) inset, 0 14px 40px rgba(0,0,0,.45);
+}
+body header .navbar .nbi{
+  border:0!important;border-left:0!important;border-radius:999px!important;
+  padding:8px 15px!important;position:relative;
+  transition:background .22s ease,color .22s ease;
+}
+body header .navbar .nbi.on{background:rgba(255,255,255,.11)}
+body header .navbar .nbi:hover{background:rgba(255,255,255,.07)}
+body header .navsub{
+  display:none;align-items:center;gap:6px;margin:0 4px;
+}
+body header .navsub.on{display:flex}
+body header .navsub .nsi{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:6px 12px;border-radius:8px;
+  font-family:var(--font-mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink-3);background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.13);
+  text-decoration:none;white-space:nowrap;
+  transition:background .22s ease,color .22s ease,border-color .22s ease;
+}
+body header .navsub .nsi.on{color:var(--ink);background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.26)}
+body header .navsub .nsi:hover{color:var(--ink)}
+@media (max-width:760px){
+  body header .navbar{display:none!important}
+  body header .navsub{display:none!important}
+}
+
+/* ===== the about page: the line sits in the middle, and the page carries more ===== */
+body #about .phead--centre{text-align:center;align-items:center}
+body #about .phead--centre h2{max-width:none;margin-left:auto;margin-right:auto}
+body #about .phead--centre .lede{margin-left:auto;margin-right:auto;text-align:center}
+body #about .aboutgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px;margin-top:44px}
+body #about .aboutgrid .colh{margin:0 0 14px;font-family:var(--font-mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3)}
+body #about .aboutgrid .colh--second{margin-top:30px}
+body #about .aboutgrid .prose{margin:0 0 14px;max-width:60ch}
+body #about .aboutgrid .lister .it{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid rgba(255,255,255,.07)}
+body #about .aboutgrid .lister .it .mt{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;color:var(--ink-3);text-align:right}
+@media (max-width:860px){body #about .aboutgrid{grid-template-columns:minmax(0,1fr);gap:30px;margin-top:26px}}
+
+/* ===== smaller project boxes ===== */
+body .pgrid{gap:14px!important}
+body .pgrid .pcard{padding:18px 20px!important;min-height:0!important}
+body .pgrid .pcard h3{font-size:clamp(22px,2.1vw,30px)!important;line-height:1.1!important}
+body .pgrid .pcard .pc-body{font-size:13px!important;line-height:1.55!important;margin-top:10px!important}
+body .pgrid .pcard .pc-foot{padding-top:14px!important;margin-top:12px!important}
+body .pgrid .pcard .pc-kick,body .pgrid .pcard .pc-tag{font-size:9px!important}
+
+/* ===== the site itself goes darker ===== */
+html,body{background:#040404}
+body .bokeh{background:#040404}
+
+/* ===== the forest belongs to the foot of the site, not to every page ===== */
+body .gl-cv{opacity:0!important;transition:opacity .35s ease}
+body.on-garden .gl-cv,body.on-foot .gl-cv{opacity:1!important}
+
+/* the pill wins over the rectangular bar: shape, and the sub-pages sit inside it */
+body header nav.navbar.navbar#navbar{
+  border-radius:999px!important;overflow:visible!important;
+  background:rgba(16,20,18,.40)!important;
+}
+body header nav.navbar#navbar > .nbi{border-radius:999px!important}
+body header nav.navbar#navbar > .navsub,
+body header nav.navbar#navbar > .navsub.on{
+  position:static!important;top:auto!important;right:auto!important;left:auto!important;bottom:auto!important;
+  transform:none!important;opacity:1!important;visibility:visible!important;
+  display:flex!important;flex-direction:row!important;
+  margin:0 4px!important;padding:0!important;
+  background:none!important;border:0!important;box-shadow:none!important;
+  width:auto!important;min-width:0!important;height:auto!important;
+}
+body header nav.navbar#navbar > .navsub .nsi{
+  border-radius:8px!important;border:1px solid rgba(255,255,255,.13)!important;
+  padding:6px 11px!important;margin:0!important;background:rgba(255,255,255,.05)!important;
+}
+body header nav.navbar#navbar > .navsub .nsi.on{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.28)!important}
+
+/* the about rows: two columns that never let the value run into the label */
+body #about .aboutgrid .lister .it{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:14px;align-items:baseline}
+body #about .aboutgrid .lister .it .nm{min-width:0}
+body #about .aboutgrid .lister .it .mt{text-align:right;white-space:normal;overflow-wrap:anywhere}
+body #about .aboutgrid .prose{font-size:13.5px;line-height:1.65}
+
+/* ===== about: two clean columns, and a phone that stacks without colliding ===== */
+body #about{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:stretch!important;position:static!important}
+body #about .phead--centre{position:static!important;text-align:center;margin:0 auto 0;max-width:760px}
+body #about .aboutgrid{margin-top:34px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:56px}
+body #about .aboutgrid .colh{margin:0 0 12px;font-family:var(--font-mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3)}
+body #about .aboutgrid .colh--second{margin-top:26px}
+body #about .aboutgrid .prose{margin:0 0 12px;font-size:13.5px;line-height:1.65;max-width:58ch;color:var(--ink-2)}
+body #about .aboutsteps{list-style:none;margin:0;padding:0;counter-reset:s}
+body #about .aboutsteps li{counter-increment:s;display:flex;align-items:baseline;gap:14px;padding:9px 0;border-top:1px solid rgba(255,255,255,.07);font-size:13.5px;color:var(--ink-2)}
+body #about .aboutsteps li::before{content:counter(s,decimal-leading-zero);font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;color:var(--ink-4)}
+body #about .aboutfacts{margin:0;display:block}
+body #about .aboutfacts > div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:baseline;padding:9px 0;border-top:1px solid rgba(255,255,255,.07)}
+body #about .aboutfacts dt{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+body #about .aboutfacts dd{margin:0;font-size:13px;color:var(--ink-2)}
+@media (max-width:860px){
+  body #about{justify-content:flex-start!important;padding-top:calc(var(--nav-h-sm) + 26px)!important;padding-bottom:40px!important}
+  body #about .phead--centre{margin:0 0 22px;text-align:left}
+  body #about .phead--centre h2{font-size:34px;line-height:1.1}
+  body #about .phead--centre .lede{text-align:left;font-size:14px}
+  body #about .aboutgrid{grid-template-columns:minmax(0,1fr);gap:24px;margin-top:0}
+  body #about .aboutfacts > div{grid-template-columns:96px minmax(0,1fr)}
+}
+
+/* a phone: the about page flows normally and scrolls inside its own panel */
+@media (max-width:860px){
+  body #about{display:block!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+  body #about .phead,body #about .phead *{position:static!important;transform:none!important}
+  body #about .phead--centre{height:auto!important;margin:0 0 18px!important}
+  body #about .phead--centre h2{position:static!important;height:auto!important;margin:0 0 10px!important;font-size:32px!important;line-height:1.12!important}
+  body #about .phead--centre .lede{position:static!important;height:auto!important;margin:0 0 18px!important;width:auto!important;font-size:13.5px!important;line-height:1.6!important}
+  body #about .aboutgrid{margin-top:0!important}
 }

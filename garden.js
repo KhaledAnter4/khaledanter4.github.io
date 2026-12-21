@@ -315,8 +315,8 @@ function box(x,y,w,h,r,fill,alpha){
 }
 var C={
   trunk:'#5E3E29', trunkLit:'#82583A',
-  leaf:'#6288BD', leafLit:'#6E97CB', leafDeep:'#47688F', leafDeepest:'#3C5878',
-  stem:'#47688F',
+  leaf:'#3E7A5C', leafLit:'#4E9A73', leafDeep:'#2F5E48', leafDeepest:'#274E3C',
+  stem:'#2F5E48',
   red:'#8E1F2A', redDark:'#6B1520', redLit:'#B8404B',
   white:'#E6DED2', whiteDark:'#C3B9AB', whiteLit:'#FBF7F0',
   centre:'#3A1016', stamen:'#E3C169',
@@ -399,7 +399,7 @@ function plant(p,t){
       cvs.beginPath(); cvs.moveTo(x+sway*0.4,by2); cvs.quadraticCurveTo(x+bl*0.55,by2-bl*0.10,x+bl*0.92,by2-bl*0.30); cvs.stroke();
     }
     cvs.globalAlpha=1;
-    var GT=[['#47688F','#6288BD','#6E97CB'],['#3C5878','#587CAC','#6890C4'],['#42607F','#5F85B9','#739DCF']][p.tint||0];
+    var GT=[['#2F5E48','#3E7A5C','#4E9A73'],['#274E3C','#3D7F5F','#4C9470'],['#2C5944','#448A67','#59A67E']][p.tint||0];
     var R=Math.max(10,hh*0.33)*s, tiers=5;
     for(var ti=0;ti<tiers;ti++){
       var f=ti/(tiers-1);
@@ -410,7 +410,7 @@ function plant(p,t){
       tier(x+sway*(0.3+0.3*f),sy,hw,tH,0,tone,A2,A2*0.42);
     }
     if(G>0.12){
-      cvs.globalAlpha=0.30*G; cvs.fillStyle='#C6D6EC';
+      cvs.globalAlpha=0.30*G; cvs.fillStyle='#A8DCC2';
       cvs.beginPath(); cvs.arc(x+sway*0.55,y-th*0.86,R*0.46,0,6.28318); cvs.fill(); cvs.globalAlpha=1;
     }
   } else if(p.kind===1){
@@ -488,7 +488,7 @@ function blockPlant(p,t){
     pool.addColorStop(1,'rgba(150,190,240,0)');
     cvs.fillStyle=pool; cvs.beginPath(); cvs.arc(x,y,(30+near*LIGHT.glow*0.85)*s,0,6.28318); cvs.fill();
   }
-  var GT=[['#47688F','#6288BD','#6E97CB'],['#3C5878','#587CAC','#6890C4'],['#42607F','#5F85B9','#739DCF']][p.tint||0];
+  var GT=[['#2F5E48','#3E7A5C','#4E9A73'],['#274E3C','#3D7F5F','#4C9470'],['#2C5944','#448A67','#59A67E']][p.tint||0];
 
   if(p.kind===0){
     /* a conifer: a one-block trunk, then a stepped canopy, widest at the foot */
@@ -772,17 +772,27 @@ function draw(t){
 }
 
 /* the bird: it crosses from one tree top to the next, wings working */
+var BIRD={i:0,t0:0,flying:true,FLY:3800,PAUSE:0};
 function bird(t,B){
   if(!plants.length) return;
-  var n=plants.length, span=4600;
-  var i0=Math.floor(t/span)%n, i1=(i0+1)%n;
-  var p0=plants[i0], p1=plants[i1]||plants[i0];
-  var f=(t%span)/span;
-  var e=f<0.5?2*f*f:1-Math.pow(-2*f+2,2)/2;
-  var y0=p0.y-p0.hgt*0.94, y1=p1.y-p1.hgt*0.94;
-  var x=p0.x+(p1.x-p0.x)*e;
-  var y=y0+(y1-y0)*e-Math.sin(f*Math.PI)*34;
-  var dir=(p1.x>=p0.x)?1:-1, flap=Math.sin(t*0.014);
+  var n=plants.length;
+  if(!BIRD.t0) BIRD.t0=t;
+  var p0=plants[BIRD.i%n], p1=plants[(BIRD.i+1)%n]||p0;
+  var x,y,dir,flap=0;
+  if(BIRD.flying){
+    var f=Math.min(1,(t-BIRD.t0)/BIRD.FLY);
+    var e=f<0.5?2*f*f:1-Math.pow(-2*f+2,2)/2;
+    var y0=p0.y-p0.hgt*0.94, y1=p1.y-p1.hgt*0.94;
+    x=p0.x+(p1.x-p0.x)*e;
+    y=y0+(y1-y0)*e-Math.sin(f*Math.PI)*30;
+    dir=(p1.x>=p0.x)?1:-1;
+    flap=Math.sin(t*0.008);
+    if(f>=1){ BIRD.flying=false; BIRD.i=(BIRD.i+1)%n; BIRD.t0=t; }
+  } else {
+    /* perched on the tree until someone clicks: it waits, breathing */
+    x=p0.x; y=p0.y-p0.hgt*0.94; dir=1;
+    flap=Math.sin(t*0.0016)*0.25;
+  }
   cvs.save(); cvs.translate(x,y); cvs.scale(dir,1);
   cvs.globalAlpha=0.92; cvs.fillStyle=C.trunk;
   cvs.beginPath(); cvs.ellipse(0,0,3.4,2.1,0,0,6.28318); cvs.fill();
@@ -793,6 +803,11 @@ function bird(t,B){
   cvs.beginPath(); cvs.moveTo(0.6,-0.6); cvs.quadraticCurveTo(2.6,wy-1.6,4.8,wy-0.4); cvs.stroke();
   cvs.globalAlpha=1; cvs.restore();
 }
+/* a click on the field sends the perched bird on to the next tree */
+document.addEventListener('pointerdown',function(e){
+  if(e.target.closest('a,button,input,label,form')) return;
+  if(!BIRD.flying){ BIRD.flying=true; BIRD.t0=performance.now(); }
+},true);
 
 function step(){
   var now=performance.now(), BB=bands();
