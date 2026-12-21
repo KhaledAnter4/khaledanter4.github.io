@@ -1081,3 +1081,5 @@ body{background:#030304}
 /* the + belongs to the garden: it only shows there, so it never sits over a card */
 body.page-home .gl.ready .gl-plus{opacity:0!important;pointer-events:none!important;transition:opacity .3s ease}
 body.page-home.on-garden .gl.ready .gl-plus{opacity:1!important;pointer-events:auto!important}
+/* a section that is scrolled to lands clear of the fixed bar instead of under it */
+body .panel,body .panel--sec,body .panel--head{scroll-margin-top:calc(var(--nav-h,64px) + 18px)!important}
