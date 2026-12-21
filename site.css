@@ -754,3 +754,87 @@ body .panel--hero{padding-top:calc(var(--nav-h) + 4px)!important}
   body.page-home .panel--hero .kick{margin-top:0!important}
   body.page-home .panel--hero{padding:calc(var(--nav-h-sm) + 10px) 0 0!important}
 }
+
+/* ===== phone hero: back to the middle of the screen, type on the left ===== */
+@media (max-width:760px){
+  body.page-home .panel--hero{padding:calc(var(--nav-h-sm) + 10px) 0 0!important;justify-content:center!important}
+  body.page-home .panel--hero .hero{justify-content:center!important}
+  body.page-home .panel--hero .heroL{display:flex!important;flex-direction:column!important;justify-content:center!important;
+    align-items:flex-start!important;text-align:left!important;height:100%!important;width:100%!important;max-width:100%!important}
+  body.page-home .panel--hero .kick{justify-content:start!important;align-items:flex-start!important;text-align:left!important;margin-left:0!important}
+  body.page-home .panel--hero .kick .label{text-align:left!important}
+  body.page-home .panel--hero h1.line{text-align:left!important;margin-left:0!important}
+  body.page-home .panel--hero .sub{text-align:left!important;margin-left:0!important}
+}
+
+/* the phone menu: the two rectangles are words, not boxes */
+@media (max-width:760px){
+  body #sheet .navsub--sheet .nsi{border:0!important;background:none!important;border-radius:0!important;
+    padding-left:0!important;padding-right:0!important;letter-spacing:.14em!important}
+  body #sheet .navsub--sheet .nsi.on{background:none!important;border:0!important;color:var(--ink)!important}
+  body #sheet .navsub--sheet{background:none!important;border:0!important;padding-left:0!important}
+}
+
+/* ===== the bar: shorter in height, same width, docked to the top instead of floating ===== */
+:root{--bar-h:64px}
+@media (max-width:760px){:root{--bar-h:52px}}
+body header{
+  top:0!important;
+  height:var(--bar-h)!important;
+  border-radius:0 0 14px 14px!important;
+  box-shadow:0 -1px 0 rgba(255,255,255,.10) inset, 0 10px 30px rgba(0,0,0,.38)!important;
+  padding:0 14px!important;
+  display:flex!important;align-items:center!important;
+}
+body header .navbar{height:100%!important;display:flex!important;align-items:center!important;width:100%!important}
+@media (max-width:760px){
+  body header{left:calc(var(--page-pad-sm) - 6px)!important;right:calc(var(--page-pad-sm) - 6px)!important;border-radius:0 0 12px 12px!important}
+}
+body .reel > .panel{padding-top:calc(var(--bar-h) + 22px)!important}
+@media (max-width:760px){body .reel > .panel{padding-top:calc(var(--bar-h) + 20px)!important}}
+body.page-home .panel--hero{padding-top:calc(var(--bar-h) + 6px)!important}
+@media (max-width:760px){body.page-home .panel--hero{padding-top:calc(var(--bar-h) + 6px)!important}}
+body .lab.tr{top:calc(var(--bar-h) + 6px)!important}
+/* keep the bar's own inner layout: just the shorter height, no flex override */
+body header{display:block!important;padding:0 14px!important}
+body header .navbar{width:auto!important}
+body header .navbar > *{height:var(--bar-h)!important;display:flex!important;align-items:center!important}
+/* the bar's own row layout, at the shorter height */
+body header{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  height:var(--bar-h)!important;top:0!important;padding:0 14px!important;
+  border-radius:0 0 14px 14px!important;
+}
+body header .navbar{
+  position:fixed!important;left:auto!important;right:calc(var(--page-pad) + 6px)!important;
+  top:calc((var(--bar-h) - 38px)/2)!important;transform:none!important;
+  height:auto!important;display:flex!important;align-items:center!important;
+  padding:4px!important;border-radius:999px!important;z-index:80!important;
+}
+body header .navbar > *{height:auto!important;display:inline-flex!important;align-items:center!important}
+@media (max-width:760px){
+  body header .navbar{display:none!important}
+  body header{border-radius:0 0 12px 12px!important}
+  body header .menubtn{padding:6px 0!important}
+}
+
+/* ===== no pull-to-refresh, no double scroll: the reel owns the gesture ===== */
+html.flip,html.flip body{overflow:hidden!important;height:100%!important;overscroll-behavior:none!important}
+html.flip #reel{touch-action:pan-y!important;overscroll-behavior:none!important;will-change:transform}
+/* a panel taller than the screen scrolls on its own before the page flips */
+html.flip body .reel > .panel{overflow-y:auto!important;overflow-x:hidden!important;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain!important;touch-action:pan-y!important}
+html.flip body #garden-panel{overflow:hidden!important}
+
+/* ===== the page indicator: a small bar on the right, the page you are on lit ===== */
+.pind{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:85;
+  display:flex;flex-direction:column;align-items:flex-end;gap:7px;pointer-events:auto}
+.pind b{display:block;width:3px;height:15px;border-radius:2px;background:rgba(255,255,255,.16);
+  cursor:pointer;transition:background .25s ease,height .25s ease,box-shadow .25s ease}
+.pind b:hover{background:rgba(255,255,255,.45)}
+.pind b.on{background:var(--accent);height:27px;box-shadow:0 0 12px rgba(76,143,107,.55)}
+@media (max-width:760px){
+  .pind{right:6px;gap:6px}
+  .pind b{width:3px;height:12px}
+  .pind b.on{height:21px}
+}
