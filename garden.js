@@ -181,6 +181,16 @@ function controlRects(){
   }
   return out;
 }
+function starPoly(c,x,y,R,r,rot,pts){
+  pts=pts||5;
+  c.beginPath();
+  for(var k=0;k<pts*2;k++){
+    var a=rot+k*Math.PI/pts, rr=(k%2)?r:R;
+    var px=x+Math.cos(a-Math.PI/2)*rr, py=y+Math.sin(a-Math.PI/2)*rr;
+    if(k) c.lineTo(px,py); else c.moveTo(px,py);
+  }
+  c.closePath();
+}
 function star5(c,x,y,R,r,rot){
   c.beginPath();
   for(var k=0;k<10;k++){
@@ -215,13 +225,15 @@ function build(){
       p.x=pad+span*(0.05+0.90*h('px'+e.id))+(b-0.5)*(span/Math.max(10,shown*1.6));
       var mn3=Math.max(18,H*0.05), mx3=Math.min(B.maxH*0.78,Math.min(H*0.13,64+78*c));
       p.hgt=mn3+(mx3-mn3)*c;
-      if(p.kind===1) p.hgt*=0.7;          /* the flowers sit shorter than the trees */
+      p.hgt*=p.kind===1?0.35:1.5;   /* the rose half its old size, the tree half again as big */
+      p.shape=Math.floor(h('sh'+e.id)*3);   /* every plant picks one of three silhouettes */
       p.tint=Math.floor(h('gr'+c)*3);
     }else{
       p.x=pad+span*(0.05+0.90*h('px'+e.id))+(b-0.5)*(span/Math.max(8,shown*1.7));
       var mn2=(V===2?44:32), mx2=Math.min(B.maxH*0.78,(V===2?96:74));
       p.hgt=mn2+(mx2-mn2)*c;
-      if(p.kind===1) p.hgt*=0.7;
+      p.hgt*=p.kind===1?0.35:1.5;   /* the rose half its old size, the tree half again as big */
+      p.shape=Math.floor(h('sh'+e.id)*3);   /* every plant picks one of three silhouettes */
     }
     /* never let a plant cross a line of type */
     var cap=B.maxH;
@@ -248,7 +260,7 @@ function build(){
     over=Math.max(Math.max(pad,leftGuard+12),Math.min(W-pad,over));
     sy0=Math.max(B.skyTop+10,Math.min(B.skyBottom-10,sy0));
     for(var t=0;t<8&&blocked(R2,over,sy0,10);t++){ sy0=Math.max(B.skyTop+10,sy0-14); }
-    stars.push({x:over,y:sy0,r:1.5+2.6*d,ph:d*6.28,e:e,pi:i,tint:TINTS[Math.floor(h('tn'+i)*TINTS.length)]});
+    stars.push({x:over,y:sy0,r:1.5+2.6*d,ph:d*6.28,e:e,pi:i,pts:4+Math.floor(h('sp'+e.id)*3),tint:TINTS[Math.floor(h('tn'+i)*TINTS.length)]});
   }
   for(var k=shown;k<n&&extra<MAXS;k++){
     extra++;
@@ -257,7 +269,7 @@ function build(){
       var fx2=((k*0.6180339887+t2*0.271828)%1), fy2=((k*0.7548776662+t2*0.314159)%1);
       var sx1=pad+span*fx2, sy1=B.skyTop+8+fy2*(Math.max(40,B.skyBottom-B.skyTop)-16);
       sx1=Math.max(pad*0.9,Math.min(W-pad*0.9,sx1)); sy1=Math.max(B.skyTop+10,Math.min(B.skyBottom-10,sy1));
-      if(sx1>leftGuard&&!blocked(R2,sx1,sy1,12)){ var ownp=Math.min(k,plants.length-1); stars.push({x:sx1,y:sy1,r:1.5+2.3*dd,ph:dd*6.28,e:e2,pi:ownp,tint:TINTS[Math.floor(h('tx'+k)*TINTS.length)]}); done=true; }
+      if(sx1>leftGuard&&!blocked(R2,sx1,sy1,12)){ var ownp=Math.min(k,plants.length-1); stars.push({x:sx1,y:sy1,r:1.5+2.3*dd,ph:dd*6.28,e:e2,pi:ownp,pts:4+Math.floor(h('sp'+e2.id+k)*3),tint:TINTS[Math.floor(h('tx'+k)*TINTS.length)]}); done=true; }
     }
   }
   var na=V===3?0:(V===2?3:2);
@@ -523,7 +535,33 @@ function blockPlant(p,t){
   }
   var GT=[['#2F5E48','#3E7A5C','#4E9A73'],['#274E3C','#3D7F5F','#4C9470'],['#2C5944','#448A67','#59A67E']][p.tint||0];
 
-  if(p.kind===0){
+  if(p.kind===0 && (p.shape||0)===1){
+    /* a round tree: short trunk, a domed block canopy */
+    var Hr=Math.max(u*4,Math.round((H*0.85)/u)*u);
+    var trR=Math.round(Hr*0.34/u)*u;
+    blk(x-u/2,y-trR,u,trR,u,C.trunk,A);
+    blk(x-u/2,y-trR,u,trR*0.5,u,C.trunkLit,A*0.45);
+    var profR=[0.58,0.86,1.0,1.0,0.84,0.52], cwR=Math.round(Hr*0.60/u)*u, stepR=Math.max(u,Math.round(Hr*0.105/u)*u);
+    for(var q4=0;q4<profR.length;q4++){
+      var w4=Math.max(u,Math.round(cwR*profR[q4]/u)*u);
+      var y4=y-trR-q4*stepR;
+      var t4=q4<2?GT[0]:(q4<4?GT[1]:GT[2]);
+      blk(x-w4/2,y4-u,w4,u,u,t4,A);
+      blk(x-w4/2,y4-2*u,w4,u,u,t4,A*0.9);
+      if(q4>0&&q4<4){ blk(x-w4/2-u*2,y4-u,u,u,u,t4,A*0.8); blk(x+w4/2+u,y4-u,u,u,u,t4,A*0.8); }
+    }
+  } else if(p.kind===0 && (p.shape||0)===2){
+    /* a spire: narrow, tall, stepped tiers */
+    var Hs=Math.max(u*5,Math.round((H*1.0)/u)*u);
+    var trS=Math.round(Hs*0.28/u)*u;
+    blk(x-u/2,y-trS,u,trS,u,C.trunk,A);
+    var bwS=Math.round(Hs*0.24/u)*u;
+    for(var q5=0;q5<7;q5++){
+      var w5=Math.max(u,Math.round(bwS*(1-q5*0.11)/u)*u);
+      var y5=y-trS-q5*Math.max(u,Math.round(Hs*0.09/u)*u);
+      blk(x-w5/2,y5-u,w5,u,u,q5<3?GT[0]:(q5<5?GT[1]:GT[2]),A);
+    }
+  } else if(p.kind===0){
     /* a conifer: a one-block trunk, then a stepped canopy, widest at the foot */
     var Hc=Math.max(u*4,Math.round((H*0.85)/u)*u);
     var th=Math.round(Hc*0.46/u)*u;
@@ -540,6 +578,28 @@ function blockPlant(p,t){
       if(r<rows-1) blk(x-w/2+u,ry-2*u,w-2*u,u,u,tone,A*0.92);
     }
     blk(x-u/2,y-th-rows*Math.round(Hc*0.115/u)*u-u,u,u,u,GT[2],A*0.9);
+  } else if(p.kind===1 && (p.shape||0)===1){
+    /* a daisy: a ring of petals round a lit centre, on a thin stem */
+    var Hd=Math.max(u*4,Math.round((H*0.85)/u)*u), stD=Math.round(Hd*0.62/u)*u;
+    blk(x-u/2,y-stD,u,stD,u,C.stem,A);
+    var cxD=Math.round(x/u)*u, cyD=y-stD-u*2;
+    for(var pd=0;pd<6;pd++){
+      var ad=pd/6*6.28318-Math.PI/2;
+      blk(cxD+Math.cos(ad)*u*1.7-u/2, cyD+Math.sin(ad)*u*1.7-u/2, u,u,u, pd%2?C.redLit:C.red, A*0.95);
+    }
+    blk(cxD-u/2,cyD-u/2,u,u,u,C.centre,A);
+  } else if(p.kind===1 && (p.shape||0)===2){
+    /* a tulip: a cup of narrowing rows on a stem, two leaves at the foot */
+    var Ht2=Math.max(u*4,Math.round((H*0.85)/u)*u), stT=Math.round(Ht2*0.58/u)*u;
+    blk(x-u/2,y-stT,u,stT,u,C.stem,A);
+    blk(x-u*2,y-Math.round(stT*0.45/u)*u,u,u,u,C.leaf,A*0.9);
+    blk(x+u,y-Math.round(stT*0.60/u)*u,u,u,u,C.leafLit,A*0.85);
+    var topT=y-stT-u;
+    blk(x-u*2,topT-u*3,u*5,u,u,C.red,A);
+    blk(x-u*1.5,topT-u*4,u*4,u,u,C.red,A);
+    blk(x-u,topT-u*5,u*3,u,u,C.redLit,A);
+    blk(x-u,topT-u*6,u,u,u,C.redLit,A*0.9);
+    blk(x+u,topT-u*6,u,u,u,C.red,A*0.9);
   } else if(p.kind===1){
     /* a rose: a bloom built from stacked block rows, the way the rose emoji
        reads. Dark at the rim and the base, lit across the top, one deep fold
@@ -759,7 +819,7 @@ function draw(t){
       /* a note reads as a star: five points, not a dot, in the note's own colour */
       var tc=st.tint||[244,250,255];
       cvs.fillStyle='rgba('+tc[0]+','+tc[1]+','+tc[2]+','+(0.92*tw)+')';
-      star5(cvs,st.x,st.y,ncore*2.0,ncore*0.72,t*0.00025+st.ph);
+      starPoly(cvs,st.x,st.y,ncore*2.0,ncore*0.72,t*0.00025+st.ph,st.pts||5);
       cvs.fill();
     }
   }
@@ -841,15 +901,35 @@ function bird(t,B){
     y=y0+(y1-y0)*e-Math.sin(f*Math.PI)*30;
     dir=(p1.x>=p0.x)?1:-1;
     flap=Math.sin(t*0.008);
-    if(f>=1){ BIRD.flying=false; BIRD.i=(BIRD.i+1)%n; BIRD.t0=t; }
+    if(f>=1){ BIRD.flying=false; BIRD.i=(BIRD.i+1)%n; BIRD.t0=t; BIRD.shape=Math.floor(Math.random()*3); }
   } else {
     /* it sits on a tree until a click, or five seconds, then goes on to the next one */
-    if(t-BIRD.t0>BIRD.WAIT){ BIRD.flying=true; BIRD.t0=t; }
+    if(t-BIRD.t0>BIRD.WAIT){ BIRD.flying=true; BIRD.t0=t; BIRD.shape=Math.floor(Math.random()*3); }
     x=p0.x; y=p0.y-p0.hgt*0.94; dir=1;
     flap=Math.sin(t*0.0016)*0.25;
   }
   cvs.save(); cvs.translate(x,y); cvs.scale(dir,1);
   cvs.globalAlpha=0.92; cvs.fillStyle=C.trunk;
+  var bshape=BIRD.shape||0;
+  if(bshape===1){
+    /* a glider: two long wings and a small body */
+    cvs.strokeStyle=C.trunk; cvs.lineWidth=1.35; cvs.lineCap='round';
+    var wy1=-flap*2.6;
+    cvs.beginPath(); cvs.moveTo(0,0); cvs.quadraticCurveTo(-4.2,wy1-2.6,-9.2,wy1-0.4); cvs.stroke();
+    cvs.beginPath(); cvs.moveTo(0,0); cvs.quadraticCurveTo(4.2,wy1-2.6,9.2,wy1-0.4); cvs.stroke();
+    cvs.beginPath(); cvs.ellipse(0,0,2.2,1.5,0,0,6.28318); cvs.fill();
+    cvs.globalAlpha=1; cvs.restore(); return;
+  }
+  if(bshape===2){
+    /* a chunky bird: body, tail and two block wings */
+    var bwb=Math.max(2,Math.round(3.2+flap*1.2));
+    cvs.beginPath(); cvs.ellipse(0,0,4.0,2.6,0,0,6.28318); cvs.fill();
+    cvs.beginPath(); cvs.moveTo(-3.6,-1.0); cvs.lineTo(-6.6,-0.2); cvs.lineTo(-3.6,1.2); cvs.closePath(); cvs.fill();
+    cvs.fillRect(-1.2,-bwb,2.4,bwb);
+    cvs.fillRect(-6.4,-bwb*0.7,3.2,Math.max(1.4,bwb*0.7));
+    cvs.beginPath(); cvs.moveTo(3.4,-0.4); cvs.lineTo(5.9,0.4); cvs.lineTo(3.4,1.0); cvs.closePath(); cvs.fill();
+    cvs.globalAlpha=1; cvs.restore(); return;
+  }
   cvs.beginPath(); cvs.ellipse(0,0,3.4,2.1,0,0,6.28318); cvs.fill();
   cvs.beginPath(); cvs.moveTo(3.2,-0.4); cvs.lineTo(5.8,0.3); cvs.lineTo(3.2,1.0); cvs.closePath(); cvs.fill();
   cvs.strokeStyle=C.trunk; cvs.lineWidth=1.15; cvs.lineCap='round';
