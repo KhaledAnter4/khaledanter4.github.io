@@ -998,46 +998,88 @@ html.gl-focus .gl-pop .gl-pm{font-size:15px!important;line-height:1.6!important;
   body #about .prose{max-width:78ch}
 }
 
-/* ===== skills: a dynamic mosaic, not six equal squares. Each cell takes the
-   size its content needs: a wide short rectangle with its list in two columns,
-   a plain block, then a middle row of three, with the longest list running tall
-   beside the last row. Every breakpoint tiles a perfect rectangle, so the block
-   stays one connected piece with no gaps between cells. ===== */
+/* ===== skills: a dynamic mosaic with two dominant cells. Technical & Security
+   and Software Testing take the top band across both axes; the rest sit smaller
+   below, and Development closes it as a wide short bar. Every band tiles a
+   perfect rectangle, and each list is split into as many columns as its cell is
+   wide so the cell hugs its content instead of leaving dead space. ===== */
 body #skills .skills.skills--tiles{grid-template-columns:repeat(8,minmax(0,1fr))!important;
   grid-auto-rows:auto!important;align-items:stretch!important;align-content:stretch!important}
 body #skills .skills.skills--tiles .sk{height:auto!important;min-height:0!important}
-body #skills .skills.skills--tiles .sk ul.plain{display:block!important;column-gap:26px!important}
+body #skills .skills.skills--tiles .sk ul.plain{display:block!important;column-gap:30px!important}
 body #skills .skills.skills--tiles .sk ul.plain li{break-inside:avoid}
-body #skills .skills.skills--tiles .sk:nth-child(1){grid-column:1/6!important;grid-row:1!important}
-body #skills .skills.skills--tiles .sk:nth-child(2){grid-column:6/9!important;grid-row:1!important}
-body #skills .skills.skills--tiles .sk:nth-child(3){grid-column:1/3!important;grid-row:2!important}
-body #skills .skills.skills--tiles .sk:nth-child(4){grid-column:3/6!important;grid-row:2!important}
-body #skills .skills.skills--tiles .sk:nth-child(5){grid-column:6/9!important;grid-row:2/4!important}
-body #skills .skills.skills--tiles .sk:nth-child(6){grid-column:1/6!important;grid-row:3!important}
-/* the wide cells split their list so the rectangle stays short */
+body #skills .skills.skills--tiles .sk:nth-child(1){grid-column:1/5!important;grid-row:1/3!important}
+body #skills .skills.skills--tiles .sk:nth-child(5){grid-column:5/9!important;grid-row:1/3!important}
+body #skills .skills.skills--tiles .sk:nth-child(2){grid-column:1/4!important;grid-row:3!important}
+body #skills .skills.skills--tiles .sk:nth-child(3){grid-column:4/6!important;grid-row:3!important}
+body #skills .skills.skills--tiles .sk:nth-child(4){grid-column:6/9!important;grid-row:3!important}
+body #skills .skills.skills--tiles .sk:nth-child(6){grid-column:1/9!important;grid-row:4!important}
+/* the two dominant cells run their lists in two columns; the small ones follow their width */
 body #skills .skills.skills--tiles .sk:nth-child(1) ul.plain,
-body #skills .skills.skills--tiles .sk:nth-child(4) ul.plain,
-body #skills .skills.skills--tiles .sk:nth-child(6) ul.plain{column-count:2!important;column-width:auto!important}
+body #skills .skills.skills--tiles .sk:nth-child(5) ul.plain,
+body #skills .skills.skills--tiles .sk:nth-child(2) ul.plain,
+body #skills .skills.skills--tiles .sk:nth-child(4) ul.plain{column-count:2!important;column-width:auto!important}
+body #skills .skills.skills--tiles .sk:nth-child(6) ul.plain{column-count:4!important;column-width:auto!important}
 @media (max-width:1080px){
-  body #skills .skills.skills--tiles{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-  body #skills .skills.skills--tiles .sk:nth-child(1){grid-column:1/5!important;grid-row:1!important}
-  body #skills .skills.skills--tiles .sk:nth-child(2){grid-column:1/3!important;grid-row:2!important}
-  body #skills .skills.skills--tiles .sk:nth-child(3){grid-column:3/5!important;grid-row:2!important}
-  body #skills .skills.skills--tiles .sk:nth-child(4){grid-column:1/3!important;grid-row:3!important}
-  body #skills .skills.skills--tiles .sk:nth-child(5){grid-column:3/5!important;grid-row:3/5!important}
-  body #skills .skills.skills--tiles .sk:nth-child(6){grid-column:1/3!important;grid-row:4!important}
-  body #skills .skills.skills--tiles .sk:nth-child(4) ul.plain,
-  body #skills .skills.skills--tiles .sk:nth-child(6) ul.plain{column-count:1!important;column-width:auto!important}
+  body #skills .skills.skills--tiles .sk:nth-child(1){grid-column:1/9!important;grid-row:1/3!important}
+  body #skills .skills.skills--tiles .sk:nth-child(5){grid-column:1/9!important;grid-row:3/5!important}
+  body #skills .skills.skills--tiles .sk:nth-child(2){grid-column:1/4!important;grid-row:5!important}
+  body #skills .skills.skills--tiles .sk:nth-child(3){grid-column:4/6!important;grid-row:5!important}
+  body #skills .skills.skills--tiles .sk:nth-child(4){grid-column:6/9!important;grid-row:5!important}
+  body #skills .skills.skills--tiles .sk:nth-child(6){grid-column:1/9!important;grid-row:6!important}
+  body #skills .skills.skills--tiles .sk:nth-child(1) ul.plain,
+  body #skills .skills.skills--tiles .sk:nth-child(5) ul.plain{column-count:3!important}
 }
 @media (max-width:760px){
   body #skills .skills.skills--tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   body #skills .skills.skills--tiles .sk:nth-child(1){grid-column:1/3!important;grid-row:1!important}
-  body #skills .skills.skills--tiles .sk:nth-child(2){grid-column:1/2!important;grid-row:2/4!important}
-  body #skills .skills.skills--tiles .sk:nth-child(3){grid-column:2/3!important;grid-row:2!important}
+  body #skills .skills.skills--tiles .sk:nth-child(2){grid-column:1/3!important;grid-row:2!important}
+  body #skills .skills.skills--tiles .sk:nth-child(3){grid-column:1/2!important;grid-row:3!important}
   body #skills .skills.skills--tiles .sk:nth-child(4){grid-column:2/3!important;grid-row:3!important}
   body #skills .skills.skills--tiles .sk:nth-child(5){grid-column:1/3!important;grid-row:4!important}
   body #skills .skills.skills--tiles .sk:nth-child(6){grid-column:1/3!important;grid-row:5!important}
   body #skills .skills.skills--tiles .sk:nth-child(1) ul.plain,
+  body #skills .skills.skills--tiles .sk:nth-child(2) ul.plain,
   body #skills .skills.skills--tiles .sk:nth-child(4) ul.plain,
+  body #skills .skills.skills--tiles .sk:nth-child(5) ul.plain,
   body #skills .skills.skills--tiles .sk:nth-child(6) ul.plain{column-count:1!important;column-width:auto!important}
 }
+
+/* ===== polish batch: bigger, warmer type in skills and projects; a calmer
+   blur behind the note card; a blacker field with the light gathered top-right ===== */
+body #skills .skills.skills--tiles .sk h3{font-family:var(--font-text)!important;font-weight:600!important;
+  font-size:16px!important;letter-spacing:-.012em!important;color:#F2F3F1!important;margin:0 0 12px!important}
+body #skills .skills.skills--tiles .sk ul.plain,
+body #skills .skills.skills--tiles .sk ul.plain li{font-family:var(--font-text)!important;
+  font-size:13.5px!important;line-height:1.62!important;color:rgba(255,255,255,.68)!important}
+body #skills .skills.skills--tiles .sk ul.plain li{padding-left:14px!important}
+body #skills .skills.skills--tiles .sk ul.plain li::before{width:5px!important;top:.82em!important;background:rgba(255,255,255,.42)!important}
+/* projects: the card copy was 9px mono, unreadable at any size */
+body .pcard .pc-body,body .pcard p,body .pcard .pc-desc{font-family:var(--font-text)!important;
+  font-size:13px!important;line-height:1.62!important;color:rgba(255,255,255,.66)!important}
+body .pcard .pc-meta,body .pcard .pc-tags,body .pcard .pc-n,body .pcard .tags,body .pcard .tag{
+  font-family:var(--font-text)!important;font-size:11px!important;letter-spacing:.06em!important}
+body .pcard h3{font-family:var(--font-text)!important;font-weight:600!important;font-size:19px!important;
+  letter-spacing:-.012em!important}
+/* the blur steps back: softer radius, slower curve, nothing snaps */
+html.gl-focus .reel,html.gl-focus header,html.gl-focus .pind,html.gl-focus .secindex{
+  filter:blur(3.5px) saturate(.96)!important;transition:filter .5s cubic-bezier(.33,0,.2,1)!important}
+html.gl-closing .reel,html.gl-closing header,html.gl-closing .pind,html.gl-closing .secindex{
+  filter:blur(0) saturate(1)!important}
+html.gl-closing .gl-pop{animation:glPopOut .26s cubic-bezier(.4,0,.7,1) both!important}
+html.gl-closing .gl-pop .gl-pn{animation:glNameOut .26s cubic-bezier(.4,0,.7,1) both!important}
+html.gl-closing .gl-pop .gl-pm{animation:glMsgOut .22s ease both!important}
+@keyframes glPopOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(6px) scale(.985)}}
+@keyframes glNameOut{from{opacity:1;transform:none;letter-spacing:-.01em}to{opacity:0;transform:translateY(6px);letter-spacing:.14em;filter:blur(4px)}}
+@keyframes glMsgOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(4px)}}
+/* the plus and the form have to sit above the page, not behind it */
+body.page-home .gl{z-index:50!important}
+/* blacker field, the white gathered in the top right behind the type, smaller clouds */
+body .bokeh{background:#020203!important}
+body .bokeh i{transform:translate(24vw,-1vh) scale(.68)!important;opacity:.92}
+body{background:#030304}
+/* the + belongs to the garden: it only shows there, so it never sits over a card */
+body.page-home .gl.ready .gl-plus{opacity:0!important;pointer-events:none!important;transition:opacity .3s ease}
+body.page-home.on-garden .gl.ready .gl-plus{opacity:1!important;pointer-events:auto!important}
+/* a section that is scrolled to lands clear of the fixed bar instead of under it */
+body .panel,body .panel--sec,body .panel--head{scroll-margin-top:calc(var(--nav-h,64px) + 18px)!important}
