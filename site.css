@@ -452,3 +452,102 @@ body #skills .skills.skills--tiles .sk ul.plain li::before{content:"";position:a
   body #skills .skills.skills--tiles .sk ul.plain li{font-size:9.8px!important;line-height:1.26!important;padding-left:8px!important}
   body #skills .skills.skills--tiles .sk ul.plain li::before{top:.62em;width:3px}
 }
+
+/* ===== the nav's sub-pages: unfold under the bar while you are inside a page
+   that has them. Same rectangle language, one shared border, soft reveal ===== */
+header .navsub{position:absolute;right:var(--page-pad);top:calc(50% + 26px);
+  display:flex;flex-direction:column;align-items:stretch;min-width:132px;
+  border:1px solid rgba(255,255,255,.12);background:rgba(10,10,12,.72);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  opacity:0;visibility:hidden;transform:translateY(-6px);
+  transition:opacity .28s var(--ease),transform .28s var(--ease),visibility .28s}
+header .navsub.on{opacity:1;visibility:visible;transform:translateY(0)}
+header .navsub .nsi{display:block;padding:8px 14px;font-family:var(--font-mono);font-size:11px;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);text-decoration:none;
+  border-top:1px solid rgba(255,255,255,.08);transition:background .2s var(--ease),color .2s var(--ease)}
+header .navsub .nsi:first-child{border-top:0}
+header .navsub .nsi:hover{background:rgba(255,255,255,.06);color:var(--ink)}
+header .navsub .nsi.on{background:rgba(255,255,255,.10);color:var(--ink)}
+@media (max-width:760px){
+  header .navsub{top:calc(50% + 22px);right:var(--page-pad-sm);min-width:118px}
+}
+
+/* ===== softer edges, gentler dim, slower motion ===== */
+body .pcard{border-radius:12px;overflow:visible}
+body .pcard .pv{border-radius:12px;overflow:hidden}
+body .sk{border-radius:0}
+body #skills .skills.skills--tiles{border-radius:14px;overflow:hidden}
+body #skills .skills.skills--tiles .sk:first-child{border-top-left-radius:14px}
+body #ask textarea,body #ask input[type=text]{border-radius:10px}
+body #ask .ask-entry{border-radius:0}
+body #ask .asklist{border-radius:0}
+body .pbtn,body .gl-plus,body #ask .pbtn{border-radius:10px}
+body header .navsub{border-radius:10px;overflow:hidden}
+body .links--grid a,body .links--grid .static{border-radius:10px}
+body .it{border-radius:8px}
+/* the dim is softer and arrives slower */
+body .pcard,body .sk,body .links--grid a,body .links--grid .static,
+body #ask .ask-entry{transition:opacity .34s cubic-bezier(.22,.61,.36,1)}
+@media (hover:hover) and (pointer:fine){
+  body .pgrid:has(.pcard:hover) .pcard:not(:hover),
+  body .skills--tiles:has(.sk:hover) .sk:not(:hover),
+  body .links--grid:has(a:hover) a:not(:hover),
+  body .links--grid:has(a:hover) .static:not(:hover),
+  body #ask .asklist:has(.ask-entry:hover) .ask-entry:not(:hover){opacity:.55}
+  body .pcard:hover .pv{opacity:1;transform:translateY(0) scale(1)}
+}
+/* the preview panel: a touch smaller, and it arrives slowly rather than snapping */
+body .pcard .pv{width:340px;max-width:min(340px,calc(100vw - (var(--page-pad) * 2)));
+  transition:opacity .38s cubic-bezier(.22,.61,.36,1),transform .46s cubic-bezier(.22,.61,.36,1)}
+
+/* ===== the footer is a page of its own at the end, never a pinned band ===== */
+body .panel.panel--foot{display:flex!important;flex-direction:column!important;justify-content:flex-end!important;align-items:stretch!important}
+body .panel--foot .footin{width:100%;border-top:var(--hairline) solid var(--hair);padding-top:var(--s-7)}
+body .panel--foot .srow{position:static!important;bottom:auto!important;left:auto!important;right:auto!important;top:auto!important;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-6);margin:0;width:100%}
+body .panel--foot .srow a{font-size:11px;letter-spacing:.14em;color:var(--ink-3)}
+body .panel--foot .srow a:hover{color:var(--ink)}
+body .panel--foot .footrow{display:flex;align-items:center;justify-content:space-between;margin-top:var(--s-6)}
+body .panel--foot .scount,body .panel--foot .sdate{position:static!important;bottom:auto!important;left:auto!important;right:auto!important;
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+@media (max-width:760px){
+  body .panel--foot .srow{grid-template-columns:minmax(0,1fr);gap:var(--s-3)}
+  body .panel--foot .srow a{font-size:10.5px}
+}
+
+/* ===== the field: flat near-black, soft monochrome bokeh, fine grain ===== */
+body .bokeh{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#050505}
+body .bokeh i{position:absolute;display:block;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,255,255,.085),rgba(255,255,255,.045) 46%,rgba(255,255,255,0) 72%);
+  filter:blur(6px);will-change:transform}
+body .bokeh i:nth-child(1){width:330px;height:330px;left:30%;top:-4%;opacity:.85}
+body .bokeh i:nth-child(2){width:250px;height:250px;left:55%;top:6%;opacity:.7}
+body .bokeh i:nth-child(3){width:210px;height:210px;left:-3%;top:8%;opacity:.6}
+body .bokeh i:nth-child(4){width:170px;height:170px;left:16%;top:56%;opacity:.5}
+body .bokeh i:nth-child(5){width:300px;height:300px;left:30%;top:86%;opacity:.55}
+body .bokeh i:nth-child(6){width:240px;height:240px;left:80%;top:80%;opacity:.5}
+body .bokeh i:nth-child(7){width:120px;height:120px;left:48%;top:38%;opacity:.4}
+body .bokeh i:nth-child(8){width:150px;height:150px;left:88%;top:36%;opacity:.4}
+body .bokeh i:nth-child(9){width:130px;height:130px;left:66%;top:64%;opacity:.35}
+body .bokeh::after{content:'';position:absolute;inset:-50%;opacity:.05;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+  background-size:160px 160px}
+@keyframes bk1{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(26px,18px,0) scale(1.07)}}
+@keyframes bk2{0%{transform:translate3d(0,0,0) scale(1.05)}100%{transform:translate3d(-22px,26px,0) scale(.96)}}
+body .bokeh i:nth-child(odd){animation:bk1 42s ease-in-out infinite alternate}
+body .bokeh i:nth-child(even){animation:bk2 54s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){body .bokeh i{animation:none}}
+@media (max-width:760px){
+  body .bokeh i:nth-child(1){width:220px;height:220px;left:22%;top:-6%}
+  body .bokeh i:nth-child(2){width:170px;height:170px;left:58%;top:2%}
+  body .bokeh i:nth-child(5){width:200px;height:200px;left:26%;top:84%}
+  body .bokeh i:nth-child(6){width:170px;height:170px;left:74%;top:82%}
+}
+/* the two copies sit a hair off the text, blurred like the reference smear */
+body .line .ca{filter:blur(.7px)}
+
+/* on a phone the sub-pages ride inside the menu sheet, never over the page */
+@media (max-width:760px){
+  body:not(:has(#sheet.open)) header .navsub{display:none!important}
+  body header .navsub{position:fixed;right:var(--page-pad-sm);top:calc(var(--nav-h-sm) + 6px);z-index:60}
+}
