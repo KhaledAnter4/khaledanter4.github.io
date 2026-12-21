@@ -1337,13 +1337,21 @@ body #clock{display:block;min-width:10ch;white-space:nowrap;text-align:center;fo
 html body #links .avail{display:block!important;text-align:center!important}
 html body #links .avail .avail-dot{display:inline-block!important;vertical-align:middle!important;
   margin:0 10px 2px 0!important}
-html body #links .avail .chip{background:rgba(226,232,244,.085);border-radius:3px;padding:2px 6px;
+html body #links .avail .chip{background:rgba(112,20,38,.62);border-radius:3px;padding:2px 6px;
   margin:0 1px;box-decoration-break:clone;-webkit-box-decoration-break:clone;
-  box-shadow:inset 0 0 0 1px rgba(226,232,244,.05)}
+  box-shadow:inset 0 0 0 1px rgba(196,58,84,.16)}
 
 @media (max-width:900px){
   html body #links .avail .chip{padding:1px 4px}
   html body #links .avail .avail-dot{margin-right:7px!important}
+}
+/* on the phone the contact rows lose their outline: the text moves in off the
+   edge, and a hairline between rows keeps them apart instead of a box */
+@media (max-width:760px){
+  html body #links .links a, html body #links .links .static{border:0!important;border-radius:0!important;
+    border-bottom:var(--hairline) solid rgba(255,255,255,.07)!important;
+    padding-left:14px!important;padding-right:14px!important;box-shadow:none!important}
+  html body #links .links a:last-child, html body #links .links .static:last-child{border-bottom:0!important}
 }
 /* the phone has no table, so the status sits under the hero copy instead:
    the block keeps only its status line and joins the hero's own column */
@@ -1354,3 +1362,10 @@ html body #links .avail .chip{background:rgba(226,232,244,.085);border-radius:3p
   .meta .workstatus{margin:0!important;justify-content:center!important;font-size:var(--type-label-sm)!important;
     letter-spacing:var(--track-tag)!important}
 }
+
+/* the status line is a link to the contact section, and keeps the key-label look */
+.meta .workstatus a{color:inherit;text-decoration:none;border-bottom:0;
+  transition:color var(--dur-1) var(--ease)}
+.meta .workstatus a:hover{color:var(--ink-2)}
+.meta .workstatus a:focus-visible{outline:1px solid var(--accent);outline-offset:4px;border-radius:2px}
+@media (max-width:760px){ .meta .workstatus a{padding:4px 2px} }
