@@ -648,3 +648,115 @@
   })();
 
 })();
+
+/* the page flip: one gesture moves exactly one panel, with the panel following
+   the finger and no momentum carry. If this script does not run, the page keeps
+   native scrolling, because the fixed wrapper only applies under html.flip. */
+(function(){
+  var reel=document.getElementById('reel'); if(!reel) return;
+  var panels=[].slice.call(reel.querySelectorAll(':scope > .panel'));
+  if(panels.length<2) return;
+  var root=document.documentElement;
+  var idx=0, h=0, lock=false, dragging=false, startY=0, dy=0, startT=0;
+
+  function measure(){ var r=panels[0].getBoundingClientRect(); h=r.height||window.innerHeight; }
+  function apply(px,anim){
+    reel.style.transition = anim ? 'transform .34s cubic-bezier(.22,1,.36,1)' : 'none';
+    reel.style.transform = 'translate3d(0,'+(-(idx*h)+px)+'px,0)';
+  }
+  function markActive(){
+    for(var j=0;j<panels.length;j++) panels[j].classList.toggle('is-active', j===idx);
+    var id=panels[idx].id;
+    if(id && history.replaceState){ try{ history.replaceState(null,'','#'+id); }catch(e){} }
+  }
+  function go(i,anim){
+    i=Math.max(0,Math.min(panels.length-1,i));
+    if(lock) return;
+    lock=true; idx=i; apply(0,anim!==false); markActive();
+    window.setTimeout(function(){ lock=false; }, 360);
+  }
+  function innerScroller(el){
+    for(var n=el;n&&n!==document.body;n=n.parentElement){
+      var s=getComputedStyle(n);
+      if((s.overflowY==='auto'||s.overflowY==='scroll')&&n.scrollHeight>n.clientHeight+2) return n;
+    }
+    return null;
+  }
+
+  window.addEventListener('touchstart',function(e){
+    if(lock||e.touches.length!==1||innerScroller(e.target)) return;
+    dragging=true; startY=e.touches[0].clientY; startT=Date.now(); dy=0;
+  },{passive:true});
+  window.addEventListener('touchmove',function(e){
+    if(!dragging) return;
+    dy=e.touches[0].clientY-startY;
+    e.preventDefault();
+    var atFirst=(idx===0&&dy>0), atLast=(idx===panels.length-1&&dy<0);
+    apply((atFirst||atLast)?dy*0.35:dy,false);
+  },{passive:false});
+  window.addEventListener('touchend',function(){
+    if(!dragging) return; dragging=false;
+    var dt=Math.max(1,Date.now()-startT), v=dy/dt, th=h*0.15;
+    if(dy<-th||v<-0.5) go(idx+1);
+    else if(dy>th||v>0.5) go(idx-1);
+    else go(idx);
+  });
+  window.addEventListener('touchcancel',function(){ if(dragging){ dragging=false; go(idx); } });
+
+  var acc=0,last=0;
+  window.addEventListener('wheel',function(e){
+    if(Math.abs(e.deltaY)<1) return;
+    e.preventDefault();
+    var now=Date.now(); if(now-last>260) acc=0; last=now;
+    if(lock) return;
+    acc+=e.deltaY;
+    if(Math.abs(acc)>=40){ go(idx+(acc>0?1:-1)); acc=0; }
+  },{passive:false});
+
+  window.addEventListener('keydown',function(e){
+    var t=e.target||{};
+    if(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable) return;
+    var k=e.key;
+    if(k==='PageDown'||k==='ArrowDown'){ e.preventDefault(); go(idx+1); }
+    else if(k==='PageUp'||k==='ArrowUp'){ e.preventDefault(); go(idx-1); }
+    else if(k==='Home'){ e.preventDefault(); go(0); }
+    else if(k==='End'){ e.preventDefault(); go(panels.length-1); }
+  });
+
+  window.addEventListener('hashchange',function(){
+    var k=panels.findIndex(function(p){return p.id===location.hash.replace('#','')});
+    if(k>=0) go(k);
+  });
+
+  var hash=(location.hash||'').replace('#','');
+  if(hash){ var k=panels.findIndex(function(p){return p.id===hash}); if(k>0) idx=k; }
+  measure();
+  root.classList.add('flip');
+  apply(0,false);
+  markActive();
+  window.addEventListener('resize',function(){ measure(); apply(0,false); });
+  window.addEventListener('orientationchange',function(){ measure(); apply(0,false); });
+})();
+
+/* the rail repeated every section name: hide the panel label when the group
+   label above it already says the same thing */
+(function(){
+  function dedupe(){
+    document.querySelectorAll('.rail').forEach(function(rail){
+      var lastGroup='';
+      [].forEach.call(rail.children, function(el){
+        var t=(el.textContent||'').trim().toLowerCase();
+        if(el.classList.contains('rg')){ lastGroup=t; }
+        else if(el.classList.contains('rp')){
+          if(t && t===lastGroup){ el.style.setProperty('display','none','important'); }
+          else { el.style.removeProperty('display'); }
+        }
+      });
+    });
+  }
+  dedupe();
+  window.addEventListener('scroll', dedupe, {passive:true});
+  window.addEventListener('scrollend', dedupe);
+  window.addEventListener('resize', dedupe);
+  document.addEventListener('DOMContentLoaded', dedupe);
+})();
