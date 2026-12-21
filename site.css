@@ -1232,3 +1232,14 @@ body #about .phead--centre .lede{margin-left:auto!important;margin-right:auto!im
 @media (max-width:760px){
   html body #about .phead--centre .lede{text-align:center!important}
 }
+
+/* the + opens the composer: the cross turns into a close mark, and the panel grows
+   out of the button's corner and folds back into it when it closes */
+html body .gl-plus-g{transition:transform .24s cubic-bezier(.2,.7,.3,1)!important}
+html body .gl-plus[aria-expanded="true"] .gl-plus-g{transform:translateY(-1px) rotate(45deg)!important}
+html body .gl-form{display:grid!important;visibility:hidden;opacity:0;pointer-events:none;
+  transform:scale(.88) translateY(10px);transform-origin:100% 100%;
+  transition:opacity .18s ease,transform .26s cubic-bezier(.2,.7,.3,1),visibility 0s linear .26s}
+html body .gl-form.on{visibility:visible;opacity:1;pointer-events:auto;transform:none;
+  transition:opacity .20s ease,transform .26s cubic-bezier(.2,.7,.3,1),visibility 0s linear 0s}
+@media (max-width:760px){html body .gl-form{transform-origin:100% 100%}}
