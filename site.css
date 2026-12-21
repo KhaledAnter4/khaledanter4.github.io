@@ -1211,3 +1211,24 @@ html body.page-home .meta{right:26px!important;left:auto!important}
 /* a section clicked from the navbar lands with its top at the top of the window,
    so the whole section fills the screen instead of half of it */
 html body.page-home .reel > .panel{scroll-margin-top:0!important}
+
+/* the About headline sits on the true centre of the window, not on the centre of
+   a content box whose right padding is wider than its left */
+html body #about .phead.phead--centre{margin-left:auto!important;margin-right:auto!important;
+  transform:translateX(var(--about-shift,0px))!important;text-align:center!important}
+body #about .phead--centre .lede{margin-left:auto!important;margin-right:auto!important}
+
+/* 761–1199px: the copy and the meta table are both absolutely placed, and the
+   headline runs into the table. Keep the copy where it is and drop the table
+   to the bottom right of the hero, clear of both the copy and the foot band. */
+@media (min-width:761px) and (max-width:1199px){
+  html body.page-home .hero{display:flex!important;flex-direction:column!important;justify-content:center!important;gap:68px!important}
+  html body.page-home .heroL{position:static!important;left:auto!important;top:auto!important;right:auto!important;width:auto!important;max-width:none!important;height:auto!important;overflow:visible!important}
+  html body.page-home .meta{position:static!important;top:auto!important;right:auto!important;left:auto!important;bottom:auto!important;
+    width:auto!important;max-width:var(--meta-w)!important;margin:0 0 0 auto!important;align-self:flex-end!important}
+}
+
+/* the sentence under the centred headline sits centred too, at every width */
+@media (max-width:760px){
+  html body #about .phead--centre .lede{text-align:center!important}
+}

@@ -221,7 +221,7 @@
     var panels = [].slice.call(document.querySelectorAll('.reel > .panel'));
     if (!rail || panels.length < 2) { if (rail) rail.parentNode.removeChild(rail); return; }
     var items = [], groups = {};
-    var go = function (p) { p.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' }); };
+    var go = function (p) { window.__snapTo(p, smooth ? 'smooth' : 'auto'); };
     var lastGroup = null, groupEl = null;
     panels.forEach(function (p, i) {
       var group = p.getAttribute('data-group') || p.getAttribute('data-label') || ('Screen ' + (i + 1));
@@ -690,7 +690,7 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
     function jump(id) {
       if (window.__jump && window.__jump(id)) return;
       var el = document.getElementById(id);
-      if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+      if (el) { window.__snapTo(el, 'smooth'); return; }
       location.hash = '#' + id;
     }
     /* a menu href (#projects) means the first page of that group */
@@ -1061,7 +1061,7 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
   var marks = [];
   panels.forEach(function (p, i) {
     var b = document.createElement('b');
-    b.addEventListener('click', function () { p.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    b.addEventListener('click', function () { window.__snapTo(p, 'smooth'); });
     ind.appendChild(b); marks.push(b);
   });
   document.body.appendChild(ind);
@@ -1089,7 +1089,7 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
 
   window.__jump = function (id) {
     for (var i = 0; i < panels.length; i++) {
-      if (panels[i].id === id) { panels[i].scrollIntoView({ behavior: 'smooth', block: 'start' }); return true; }
+      if (panels[i].id === id) { window.__snapTo(panels[i], 'smooth'); return true; }
     }
     return false;
   };
@@ -1112,6 +1112,20 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
 })();
 /* a panel's side padding changes when it becomes active, which shoves its content
    sideways mid-scroll. lock the resting padding on the two panels that showed it. */
+/* a smooth jump can stop short when content above grows mid-scroll (a late font swap);
+   once the scroll settles, put the target's top exactly at the top of the viewport */
+window.__snapTo=function(el,behavior){
+  if(!el) return;
+  el.scrollIntoView({behavior:behavior||'smooth',block:'start'});
+  var done=false;
+  function fix(){
+    if(done) return; done=true;
+    var r=el.getBoundingClientRect();
+    if(r.top>-2&&r.top<60&&Math.abs(r.top)>0.5){ window.scrollTo({top:r.top+window.scrollY,behavior:'auto'}); }
+  }
+  if('onscrollend' in window) window.addEventListener('scrollend',fix,{once:true});
+  setTimeout(fix,2200);
+};
 (function(){
   try{
     function lock(){
@@ -1120,8 +1134,28 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
         var p=document.querySelector(sel); if(!p) return;
         if(wide) p.style.setProperty('padding-right','200px','important');
         else p.style.removeProperty('padding-right');
+        if(sel==='#about'){
+          var cs=getComputedStyle(p);
+          p.style.setProperty('--about-pad-l',cs.paddingLeft);
+          p.style.setProperty('--about-pad-r',cs.paddingRight);
+        }
       });
+      centreHead();
     }
+    function centreHead(){
+      var hd=document.querySelector('#about .phead--centre');
+      if(!hd) return;
+      var tx=0;
+      try{var mm=new DOMMatrixReadOnly(getComputedStyle(hd).transform);if(mm&&mm.m41)tx=mm.m41;}catch(e){}
+      var hr=hd.getBoundingClientRect();
+      var cx=hr.left+hr.width/2-tx;
+      hd.style.setProperty('--about-shift',((window.innerWidth/2)-cx).toFixed(2)+'px');
+    }
+    window.addEventListener('load',centreHead);
+    [120,400,1200,2600].forEach(function(t){setTimeout(centreHead,t);});
+    if(window.ResizeObserver){var ro=new ResizeObserver(centreHead);
+      var ab=document.querySelector('#about');if(ab)ro.observe(ab);
+      var hh=document.querySelector('#about .phead--centre');if(hh)ro.observe(hh);}
     lock();
     window.addEventListener('resize',lock);
   }catch(e){}
