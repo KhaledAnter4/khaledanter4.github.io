@@ -666,6 +666,12 @@
   }
   function markActive(){
     for(var j=0;j<panels.length;j++) panels[j].classList.toggle('is-active', j===idx);
+    var lbl=document.getElementById('proglabel');
+    if(lbl){
+      var nm=panels[idx].getAttribute('data-label')||panels[idx].id||'';
+      if(nm && lbl.textContent!==nm) lbl.textContent=nm;
+      lbl.classList.add('on');
+    }
     var id=panels[idx].id;
     if(id && history.replaceState){ try{ history.replaceState(null,'','#'+id); }catch(e){} }
   }
