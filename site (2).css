@@ -681,7 +681,530 @@ body #about .aboutfacts dd{margin:0;font-size:13px;color:var(--ink-2)}
   body #about .aboutgrid{margin-top:0!important}
 }
 
-/* the about line holds one line on a wide screen */
-body #about .phead--centre{max-width:min(100%,980px)!important}
-body #about .phead--centre h2{white-space:nowrap;font-size:clamp(34px,4.4vw,58px)!important;letter-spacing:-.02em}
-@media (max-width:860px){body #about .phead--centre h2{white-space:normal}}
+/* ===== the phone: the menu carries the same two rectangles ===== */
+body #sheet .navsub--sheet{display:none;flex-direction:column;gap:8px;margin:8px 0 4px;padding-left:18px}
+body #sheet .navsub--sheet.on{display:flex}
+body #sheet .navsub--sheet .nsi{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;border-radius:10px;
+  border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);
+}
+body #sheet .navsub--sheet .nsi.on{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:var(--ink)}
+
+/* ===== the phone: one page fills the screen, and the headline fits it ===== */
+@media (max-width:760px){
+  html.flip body .reel > .panel{height:100svh!important;max-height:100svh!important;overflow:hidden}
+  html.flip #reel{touch-action:none;overscroll-behavior:none}
+  body .panel--hero .hero{justify-content:center!important;gap:0!important;padding-top:calc(var(--nav-h-sm) + 18px)!important;padding-bottom:26px!important}
+  body .panel--hero h1.line,
+  body .panel--hero h1.line .ln{font-size:clamp(24px,8.2vw,42px)!important;line-height:1.1!important;white-space:normal!important;letter-spacing:-.02em!important}
+  body .panel--hero .heroL{width:auto!important;max-width:100%!important}
+  body .panel--hero .sub{font-size:13px!important;line-height:1.6!important;margin-top:14px!important;max-width:100%!important}
+  body .panel--hero .kick .label{font-size:9px!important;letter-spacing:.1em!important}
+}
+
+/* the phone hero fills its screen instead of hanging from the top */
+@media (max-width:760px){
+  body .panel--hero{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:stretch!important}
+  body .panel--hero .hero{display:flex!important;flex-direction:column!important;justify-content:center!important;height:auto!important;padding-top:0!important;padding-bottom:0!important;margin-top:0!important}
+  body .panel--hero .heroL{margin-top:0!important}
+}
+
+/* ===== the whole top bar: one bordered sheet of liquid glass ===== */
+body header{
+  position:fixed!important;left:calc(var(--page-pad) - 6px)!important;right:calc(var(--page-pad) - 6px)!important;
+  top:10px!important;height:calc(var(--nav-h) - 4px)!important;
+  border-radius:16px!important;
+  background:rgba(10,14,12,.42)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(165%)!important;
+  backdrop-filter:blur(22px) saturate(165%)!important;
+  border:1px solid rgba(255,255,255,.13)!important;
+  box-shadow:0 1px 0 rgba(255,255,255,.15) inset, 0 -1px 0 rgba(0,0,0,.4) inset, 0 18px 50px rgba(0,0,0,.42)!important;
+  padding:0 14px!important;z-index:90!important;
+}
+body header::before{display:none!important}
+body header .navbar{
+  position:static!important;background:none!important;border:0!important;
+  box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  padding:0!important;right:auto!important;top:auto!important;
+}
+@media (max-width:760px){
+  body header{left:calc(var(--page-pad-sm) - 6px)!important;right:calc(var(--page-pad-sm) - 6px)!important;top:8px!important;height:calc(var(--nav-h-sm) - 2px)!important;border-radius:14px!important}
+  body .panel--hero .hero{margin-top:0!important}
+}
+
+/* every page clears the glass bar at the top */
+body .reel > .panel{padding-top:calc(var(--nav-h) + 20px)!important}
+@media (max-width:760px){body .reel > .panel{padding-top:calc(var(--nav-h-sm) + 18px)!important}}
+body .panel--hero{padding-top:calc(var(--nav-h) + 4px)!important}
+@media (max-width:760px){body .panel--hero{padding-top:calc(var(--nav-h-sm) + 6px)!important}}
+/* phone: hero sits below the glass bar */
+@media (max-width:760px){
+  body .panel--hero{padding-top:calc(var(--nav-h-sm) + 34px)!important;justify-content:flex-start!important}
+  body .panel--hero .hero{padding-top:0!important;justify-content:flex-start!important}
+  body .panel--hero .lab.tr{top:calc(var(--nav-h-sm) + 40px)!important}
+}
+@media (max-width:760px){
+  body.page-home .panel--hero{padding:calc(var(--nav-h-sm) + 40px) 0 0!important;justify-content:flex-start!important}
+  body.page-home .panel--hero .hero{padding-top:0!important}
+}
+@media (max-width:760px){body.page-home .panel--hero .kick{margin-top:24px!important}}@media (max-width:760px){
+  body.page-home .panel--hero .heroL{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;height:100%!important}
+  body.page-home .panel--hero .kick{margin-top:0!important}
+  body.page-home .panel--hero{padding:calc(var(--nav-h-sm) + 10px) 0 0!important}
+}
+
+/* ===== phone hero: back to the middle of the screen, type on the left ===== */
+@media (max-width:760px){
+  body.page-home .panel--hero{padding:calc(var(--nav-h-sm) + 10px) 0 0!important;justify-content:center!important}
+  body.page-home .panel--hero .hero{justify-content:center!important}
+  body.page-home .panel--hero .heroL{display:flex!important;flex-direction:column!important;justify-content:center!important;
+    align-items:flex-start!important;text-align:left!important;height:100%!important;width:100%!important;max-width:100%!important}
+  body.page-home .panel--hero .kick{justify-content:start!important;align-items:flex-start!important;text-align:left!important;margin-left:0!important}
+  body.page-home .panel--hero .kick .label{text-align:left!important}
+  body.page-home .panel--hero h1.line{text-align:left!important;margin-left:0!important}
+  body.page-home .panel--hero .sub{text-align:left!important;margin-left:0!important}
+}
+
+/* the phone menu: the two rectangles are words, not boxes */
+@media (max-width:760px){
+  body #sheet .navsub--sheet .nsi{border:0!important;background:none!important;border-radius:0!important;
+    padding-left:0!important;padding-right:0!important;letter-spacing:.14em!important}
+  body #sheet .navsub--sheet .nsi.on{background:none!important;border:0!important;color:var(--ink)!important}
+  body #sheet .navsub--sheet{background:none!important;border:0!important;padding-left:0!important}
+}
+
+/* ===== the bar: shorter in height, same width, docked to the top instead of floating ===== */
+:root{--bar-h:64px}
+@media (max-width:760px){:root{--bar-h:52px}}
+body header{
+  top:0!important;
+  height:var(--bar-h)!important;
+  border-radius:0 0 14px 14px!important;
+  box-shadow:0 -1px 0 rgba(255,255,255,.10) inset, 0 10px 30px rgba(0,0,0,.38)!important;
+  padding:0 14px!important;
+  display:flex!important;align-items:center!important;
+}
+body header .navbar{height:100%!important;display:flex!important;align-items:center!important;width:100%!important}
+@media (max-width:760px){
+  body header{left:calc(var(--page-pad-sm) - 6px)!important;right:calc(var(--page-pad-sm) - 6px)!important;border-radius:0 0 12px 12px!important}
+}
+body .reel > .panel{padding-top:calc(var(--bar-h) + 22px)!important}
+@media (max-width:760px){body .reel > .panel{padding-top:calc(var(--bar-h) + 20px)!important}}
+body.page-home .panel--hero{padding-top:calc(var(--bar-h) + 6px)!important}
+@media (max-width:760px){body.page-home .panel--hero{padding-top:calc(var(--bar-h) + 6px)!important}}
+body .lab.tr{top:calc(var(--bar-h) + 6px)!important}
+/* keep the bar's own inner layout: just the shorter height, no flex override */
+body header{display:block!important;padding:0 14px!important}
+body header .navbar{width:auto!important}
+body header .navbar > *{height:var(--bar-h)!important;display:flex!important;align-items:center!important}
+/* the bar's own row layout, at the shorter height */
+body header{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  height:var(--bar-h)!important;top:0!important;padding:0 14px!important;
+  border-radius:0 0 14px 14px!important;
+}
+body header .navbar{
+  position:fixed!important;left:auto!important;right:calc(var(--page-pad) + 6px)!important;
+  top:calc((var(--bar-h) - 38px)/2)!important;transform:none!important;
+  height:auto!important;display:flex!important;align-items:center!important;
+  padding:4px!important;border-radius:999px!important;z-index:80!important;
+}
+body header .navbar > *{height:auto!important;display:inline-flex!important;align-items:center!important}
+@media (max-width:760px){
+  body header .navbar{display:none!important}
+  body header{border-radius:0 0 12px 12px!important}
+  body header .menubtn{padding:6px 0!important}
+}
+
+/* ===== no pull-to-refresh, no double scroll: the reel owns the gesture ===== */
+html.flip,html.flip body{overflow:hidden!important;height:100%!important;overscroll-behavior:none!important}
+html.flip #reel{touch-action:pan-y!important;overscroll-behavior:none!important;will-change:transform}
+/* a panel taller than the screen scrolls on its own before the page flips */
+html.flip body .reel > .panel{overflow-y:auto!important;overflow-x:hidden!important;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain!important;touch-action:pan-y!important}
+html.flip body #garden-panel{overflow:hidden!important}
+
+/* ===== the page indicator: a small bar on the right, the page you are on lit ===== */
+.pind{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:85;
+  display:flex;flex-direction:column;align-items:flex-end;gap:7px;pointer-events:auto}
+.pind b{display:block;width:3px;height:15px;border-radius:2px;background:rgba(255,255,255,.16);
+  cursor:pointer;transition:background .25s ease,height .25s ease,box-shadow .25s ease}
+.pind b:hover{background:rgba(255,255,255,.45)}
+.pind b.on{background:var(--accent);height:27px;box-shadow:0 0 12px rgba(76,143,107,.55)}
+@media (max-width:760px){
+  .pind{right:6px;gap:6px}
+  .pind b{width:3px;height:12px}
+  .pind b.on{height:21px}
+}
+
+/* ===== one page for the garden and the ask ===== */
+.page--both .two{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-12)}
+@media (min-width:1081px){
+  .page--both .two{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:var(--s-14);align-items:start}
+}
+.page--both .twoL,.page--both .twoR{min-width:0}
+.page--both .askblock{min-width:0}
+@media (min-width:1081px){.page--both .askblock{border-left:1px solid rgba(255,255,255,.08);padding-left:var(--s-14)}}
+@media (max-width:1080px){
+  .page--both .askblock{margin-top:var(--s-12);padding-top:var(--s-12);border-top:1px solid rgba(255,255,255,.08)}
+}
+/* the merged page is taller than one screen on a phone, so it scrolls inside itself */
+html.flip body #garden-panel{overflow-y:auto!important}
+
+/* two words that must stay together */
+.nw{white-space:nowrap;display:inline-block}
+
+/* ===== the ask: one small box, no name, nothing else ===== */
+#ask .askform{margin-top:var(--s-5)!important;max-width:440px!important}
+#ask textarea{min-height:64px!important;height:64px!important;font-size:14px!important;padding:10px 12px!important;border-radius:10px!important}
+#ask .askfoot{margin-top:10px!important;justify-content:flex-start!important}
+#ask .askfoot .pbtn{padding:0 20px!important;min-width:0!important}
+#ask .asknote{margin-top:8px!important;font-size:12px!important;line-height:1.5!important}
+#ask .asklist{margin-top:var(--s-6)!important;max-height:22vh!important}
+@media (max-width:760px){
+  #ask textarea{min-height:56px!important;height:56px!important}
+  #ask .asklist{max-height:none!important}
+}
+
+/* ===== phone: the page head stacks, and its title never breaks badly ===== */
+@media (max-width:760px){
+  body .phead{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:12px!important}
+  body .phead h1,body .phead h2{width:100%!important;max-width:none!important;margin:0!important}
+  body .phead .lede{width:100%!important;max-width:none!important;margin:0!important;text-align:left!important}
+  body #about .phead--centre{text-align:left!important;align-items:flex-start!important}
+  body #about .phead--centre .lede{text-align:left!important}
+  body #links .phead .lede{width:100%!important}
+  body .sechead h2{font-size:clamp(22px,7vw,30px)!important;letter-spacing:-.01em!important;line-height:1.15!important}
+  body .sechead{gap:10px!important}
+}
+
+/* ===== the about head: the box sizes itself, the heading gets its room ===== */
+@media (min-width:761px){
+  body #about .phead--centre{height:auto!important;min-height:0!important;display:block!important;
+    padding:0!important;border:0!important;margin:0 auto var(--s-12)!important;max-width:1100px!important}
+  body #about .phead--centre h2{max-width:none!important;width:auto!important;margin:0 0 16px!important;
+    font-size:clamp(40px,5.4vw,78px)!important;line-height:1.02!important;text-align:center!important}
+  body #about .phead--centre .lede{width:auto!important;max-width:56ch!important;margin:0 auto!important;text-align:center!important}
+}
+@media (max-width:760px){
+  body .sechead h2{font-size:clamp(18px,5.6vw,30px)!important;white-space:normal!important;max-width:100%!important;overflow-wrap:break-word!important}
+}
+
+/* the plant card: padding counted inside its width, and never wider than the phone */
+.gl-pop{box-sizing:border-box!important}
+@media (max-width:760px){
+  .gl-pop{width:calc(100vw - 24px)!important;max-width:calc(100vw - 24px)!important;left:12px!important;box-sizing:border-box!important}
+}
+
+/* ==========================================================================
+   PLAIN PAGE — the snap reel is retired, the page scrolls like a page
+   ========================================================================== */
+html{scroll-snap-type:none!important;height:auto!important;overflow-y:auto!important;scroll-behavior:smooth}
+html.flip,html.flip body{overflow:visible!important;height:auto!important;overscroll-behavior:auto!important;position:static!important}
+body.page-home,body.page-home .reel{height:auto!important;min-height:0!important;overflow:visible!important}
+.reel{display:block!important}
+.reel > .panel,.reel > .panel--hero{
+  height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;
+  scroll-snap-align:start!important;padding-bottom:var(--s-15)!important;
+}
+.reel > .panel > *{opacity:1!important;transform:none!important}
+html.flip body .reel > .panel,html.flip body #garden-panel{overflow:visible!important}
+body #top.panel--hero{min-height:calc(100svh - var(--nav-plain))!important}
+
+/* the bar: smaller, transparent, plain links back in their own place */
+:root{--nav-plain:64px}
+@media (max-width:760px){:root{--nav-plain:52px}}
+body header{
+  position:fixed!important;left:0!important;right:0!important;top:0!important;height:var(--nav-plain)!important;
+  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  padding:0 var(--page-pad)!important;z-index:90!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+}
+body header::before{display:block!important}
+body header .navbar{
+  position:static!important;background:none!important;border:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  padding:0!important;gap:0!important;border-radius:0!important;height:auto!important;
+  display:flex!important;align-items:center!important;
+}
+body header .navbar .nbi{border:0!important;border-radius:0!important;background:none!important;padding:7px 11px!important}
+body header .navbar .nbi.on{background:none!important;color:var(--ink)!important}
+body header .navbar .nbi.on .n{color:var(--accent)!important}
+@media (max-width:760px){body header{padding:0 var(--page-pad-sm)!important}}
+
+/* every section clears the bar */
+.reel > .panel{padding-top:calc(var(--nav-plain) + 26px)!important}
+.reel > .panel--hero{padding-top:calc(var(--nav-plain) + 6px)!important}
+
+/* projects: every card smaller, lighter, pressed together on one page */
+.pgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;column-gap:14px!important;border-bottom:0!important}
+.pcard{
+  padding:14px 16px 12px!important;border:1px solid rgba(255,255,255,.055)!important;border-radius:12px!important;
+  background:rgba(255,255,255,.018)!important;
+}
+.pcard:nth-child(1),.pcard:nth-child(2){border-top:1px solid rgba(255,255,255,.055)!important}
+.pgrid{row-gap:10px!important}
+.pcard h3{font-size:16.5px!important;letter-spacing:-.01em!important}
+.pcard .note{font-size:9px!important;letter-spacing:.12em!important}
+.pcard .pc-tags{font-size:9px!important;letter-spacing:.12em!important}
+.pcard .pc-body{font-size:12.5px!important;line-height:1.5!important;margin-top:8px!important}
+.pcard .pc-foot{padding-top:10px!important}
+.pcard .pc-foot .go{font-size:9.5px!important}
+.pcard .pc-n{font-size:9px!important}
+@media (max-width:1080px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media (max-width:760px){
+  .pgrid{grid-template-columns:minmax(0,1fr)!important;row-gap:8px!important}
+  .pcard{padding:12px 14px!important}
+  .pcard:nth-child(2){border-top:1px solid rgba(255,255,255,.055)!important}
+  .pcard .pc-body{font-size:12px!important}
+}
+/* the page heads sit in the flow again, not pinned to the window */
+body .phead{position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;
+  height:auto!important;min-height:0!important;transform:none!important}
+
+/* ===== picking a plant: the site steps back, the name arrives, the note shows ===== */
+html.gl-focus .reel,html.gl-focus header,html.gl-focus .pind,html.gl-focus .secindex{
+  filter:blur(7px) saturate(.85);transition:filter .45s ease;pointer-events:none}
+html.gl-focus .gl-cv{opacity:1!important}
+html.gl-focus .gl-pop{
+  width:min(420px,calc(100vw - 40px))!important;padding:22px 24px 20px!important;border-radius:16px!important;
+  background:rgba(10,14,12,.72)!important;border:1px solid rgba(255,255,255,.12)!important;
+  box-shadow:0 24px 60px rgba(0,0,0,.55)!important;
+}
+html.gl-focus .gl-pop .gl-pn{font-size:26px!important;letter-spacing:-.01em!important;color:#F4F7F5!important;
+  animation:glName .75s cubic-bezier(.2,.9,.2,1) both}
+html.gl-focus .gl-pop .gl-pw{font-size:10px!important;letter-spacing:.18em!important;margin-top:6px!important;
+  animation:glName .75s .08s cubic-bezier(.2,.9,.2,1) both}
+html.gl-focus .gl-pop .gl-pm{font-size:15px!important;line-height:1.6!important;margin-top:14px!important;color:rgba(240,246,242,.86)!important;
+  animation:glMsg .6s .22s ease both}
+@keyframes glName{from{opacity:0;transform:translateY(12px);letter-spacing:.22em;filter:blur(7px)}to{opacity:1;transform:none;letter-spacing:-.01em;filter:blur(0)}}
+@keyframes glMsg{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (max-width:760px){
+  html.gl-focus .gl-pop{width:calc(100vw - 24px)!important;left:12px!important;padding:18px 18px 16px!important}
+  html.gl-focus .gl-pop .gl-pn{font-size:21px!important}
+}
+/* phone: the plain nav folds into the menu button */
+@media (max-width:760px){
+  body header .navbar{display:none!important}
+  body header .menubtn{display:flex!important;margin-left:auto!important;padding:6px 0!important}
+}
+/* the about column reads better centred now that the facts are gone */
+@media (min-width:761px){
+  body #about .aboutgrid{max-width:900px!important;margin:0 auto!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important}
+  body #about .aboutcol{max-width:900px}
+  body #about .prose{max-width:78ch}
+}
+
+/* ===== skills: a dynamic mosaic with two dominant cells. Technical & Security
+   and Software Testing take the top band across both axes; the rest sit smaller
+   below, and Development closes it as a wide short bar. Every band tiles a
+   perfect rectangle, and each list is split into as many columns as its cell is
+   wide so the cell hugs its content instead of leaving dead space. ===== */
+body #skills .skills.skills--tiles{grid-template-columns:repeat(8,minmax(0,1fr))!important;
+  grid-auto-rows:auto!important;align-items:stretch!important;align-content:stretch!important}
+body #skills .skills.skills--tiles .sk{height:auto!important;min-height:0!important}
+body #skills .skills.skills--tiles .sk ul.plain{display:block!important;column-gap:30px!important}
+body #skills .skills.skills--tiles .sk ul.plain li{break-inside:avoid}
+body #skills .skills.skills--tiles .sk:nth-child(1){grid-column:1/5!important;grid-row:1/3!important}
+body #skills .skills.skills--tiles .sk:nth-child(5){grid-column:5/9!important;grid-row:1/3!important}
+body #skills .skills.skills--tiles .sk:nth-child(2){grid-column:1/4!important;grid-row:3!important}
+body #skills .skills.skills--tiles .sk:nth-child(3){grid-column:4/6!important;grid-row:3!important}
+body #skills .skills.skills--tiles .sk:nth-child(4){grid-column:6/9!important;grid-row:3!important}
+body #skills .skills.skills--tiles .sk:nth-child(6){grid-column:1/9!important;grid-row:4!important}
+/* the two dominant cells run their lists in two columns; the small ones follow their width */
+body #skills .skills.skills--tiles .sk:nth-child(1) ul.plain,
+body #skills .skills.skills--tiles .sk:nth-child(5) ul.plain,
+body #skills .skills.skills--tiles .sk:nth-child(2) ul.plain,
+body #skills .skills.skills--tiles .sk:nth-child(4) ul.plain{column-count:2!important;column-width:auto!important}
+body #skills .skills.skills--tiles .sk:nth-child(6) ul.plain{column-count:4!important;column-width:auto!important}
+@media (max-width:1080px){
+  body #skills .skills.skills--tiles .sk:nth-child(1){grid-column:1/9!important;grid-row:1/3!important}
+  body #skills .skills.skills--tiles .sk:nth-child(5){grid-column:1/9!important;grid-row:3/5!important}
+  body #skills .skills.skills--tiles .sk:nth-child(2){grid-column:1/4!important;grid-row:5!important}
+  body #skills .skills.skills--tiles .sk:nth-child(3){grid-column:4/6!important;grid-row:5!important}
+  body #skills .skills.skills--tiles .sk:nth-child(4){grid-column:6/9!important;grid-row:5!important}
+  body #skills .skills.skills--tiles .sk:nth-child(6){grid-column:1/9!important;grid-row:6!important}
+  body #skills .skills.skills--tiles .sk:nth-child(1) ul.plain,
+  body #skills .skills.skills--tiles .sk:nth-child(5) ul.plain{column-count:3!important}
+}
+@media (max-width:760px){
+  body #skills .skills.skills--tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body #skills .skills.skills--tiles .sk:nth-child(1){grid-column:1/3!important;grid-row:1!important}
+  body #skills .skills.skills--tiles .sk:nth-child(2){grid-column:1/3!important;grid-row:2!important}
+  body #skills .skills.skills--tiles .sk:nth-child(3){grid-column:1/2!important;grid-row:3!important}
+  body #skills .skills.skills--tiles .sk:nth-child(4){grid-column:2/3!important;grid-row:3!important}
+  body #skills .skills.skills--tiles .sk:nth-child(5){grid-column:1/3!important;grid-row:4!important}
+  body #skills .skills.skills--tiles .sk:nth-child(6){grid-column:1/3!important;grid-row:5!important}
+  body #skills .skills.skills--tiles .sk:nth-child(1) ul.plain,
+  body #skills .skills.skills--tiles .sk:nth-child(2) ul.plain,
+  body #skills .skills.skills--tiles .sk:nth-child(4) ul.plain,
+  body #skills .skills.skills--tiles .sk:nth-child(5) ul.plain,
+  body #skills .skills.skills--tiles .sk:nth-child(6) ul.plain{column-count:1!important;column-width:auto!important}
+}
+
+/* ===== polish batch: bigger, warmer type in skills and projects; a calmer
+   blur behind the note card; a blacker field with the light gathered top-right ===== */
+body #skills .skills.skills--tiles .sk h3{font-family:var(--font-text)!important;font-weight:600!important;
+  font-size:16px!important;letter-spacing:-.012em!important;color:#F2F3F1!important;margin:0 0 12px!important}
+body #skills .skills.skills--tiles .sk ul.plain,
+body #skills .skills.skills--tiles .sk ul.plain li{font-family:var(--font-text)!important;
+  font-size:13.5px!important;line-height:1.62!important;color:rgba(255,255,255,.68)!important}
+body #skills .skills.skills--tiles .sk ul.plain li{padding-left:14px!important}
+body #skills .skills.skills--tiles .sk ul.plain li::before{width:5px!important;top:.82em!important;background:rgba(255,255,255,.42)!important}
+/* projects: the card copy was 9px mono, unreadable at any size */
+body .pcard .pc-body,body .pcard p,body .pcard .pc-desc{font-family:var(--font-text)!important;
+  font-size:13px!important;line-height:1.62!important;color:rgba(255,255,255,.66)!important}
+body .pcard .pc-meta,body .pcard .pc-tags,body .pcard .pc-n,body .pcard .tags,body .pcard .tag{
+  font-family:var(--font-text)!important;font-size:11px!important;letter-spacing:.06em!important}
+body .pcard h3{font-family:var(--font-text)!important;font-weight:600!important;font-size:19px!important;
+  letter-spacing:-.012em!important}
+/* the blur steps back: softer radius, slower curve, nothing snaps */
+html.gl-focus .reel,html.gl-focus header,html.gl-focus .pind,html.gl-focus .secindex{
+  filter:blur(3.5px) saturate(.96)!important;transition:filter .5s cubic-bezier(.33,0,.2,1)!important}
+html.gl-closing .reel,html.gl-closing header,html.gl-closing .pind,html.gl-closing .secindex{
+  filter:blur(0) saturate(1)!important}
+html.gl-closing .gl-pop{animation:glPopOut .26s cubic-bezier(.4,0,.7,1) both!important}
+html.gl-closing .gl-pop .gl-pn{animation:glNameOut .26s cubic-bezier(.4,0,.7,1) both!important}
+html.gl-closing .gl-pop .gl-pm{animation:glMsgOut .22s ease both!important}
+@keyframes glPopOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(6px) scale(.985)}}
+@keyframes glNameOut{from{opacity:1;transform:none;letter-spacing:-.01em}to{opacity:0;transform:translateY(6px);letter-spacing:.14em;filter:blur(4px)}}
+@keyframes glMsgOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(4px)}}
+/* the plus and the form have to sit above the page, not behind it */
+body.page-home .gl{z-index:50!important}
+/* blacker field, the white gathered in the top right behind the type, smaller clouds */
+body .bokeh{background:#020203!important}
+body .bokeh i{transform:translate(24vw,-1vh) scale(.68)!important;opacity:.92}
+body{background:#030304}
+/* the + belongs to the garden: it only shows there, so it never sits over a card */
+body.page-home .gl.ready .gl-plus{opacity:0!important;pointer-events:none!important;transition:opacity .3s ease}
+body.page-home.on-garden .gl.ready .gl-plus{opacity:1!important;pointer-events:auto!important}
+/* a section that is scrolled to lands clear of the fixed bar instead of under it */
+body .panel,body .panel--sec,body .panel--head{scroll-margin-top:calc(var(--nav-h,64px) + 18px)!important}
+
+/* ===== the certifications move into the About panel: the words on the left,
+   the certifications and courses on the right, in the same style as the column
+   beside them. The meta table loses its CERTIFIED line, gains a garden line,
+   and the clock sits centred above the rows, hours and minutes only. ===== */
+@media (min-width:900px){
+  body #about .aboutgrid{max-width:1180px!important;margin:44px auto 0!important;
+    grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)!important;gap:64px!important;align-items:start!important}
+  body #about .aboutcol{max-width:none}
+}
+@media (max-width:899px){
+  body #about .aboutcol--certs{margin-top:34px}
+}
+body #about .aboutcol--certs .lister{margin-bottom:0}
+body #about .aboutcol--certs .colh{margin:0 0 12px}
+body #about .aboutcol--certs .colh--second{margin-top:26px}
+/* the clock above the table, centred, no seconds */
+body .meta .row--clock{justify-content:center!important;text-align:center!important;gap:10px!important;
+  padding:0 0 18px!important;border-top:0!important}
+body .meta .row--clock b{font-size:15px!important;letter-spacing:.14em!important}
+body .meta .row--clock .tz{font-size:10px!important;letter-spacing:.18em!important;opacity:.5!important}
+/* a third darker step for the field and the page */
+body{background:#000!important}
+body .bokeh{background:#010102!important}
+body .bokeh i{opacity:.57!important}
+body .panel .sk,body .skills--tiles .sk{background:#050506!important}
+/* ordinary scrolling on every browser and width: no snap, no stopping at a panel */
+html:root{scroll-snap-type:y proximity!important;scroll-snap-stop:normal!important}
+html:root body.page-home,html:root body.page-home .reel{scroll-snap-type:none!important}
+html:root .reel>*,html:root body.page-home .reel>.panel,html:root .panel{scroll-snap-align:start!important;scroll-snap-stop:normal!important}
+/* the certifications list reads as a stack inside the About column, not a squeezed grid */
+body #about .aboutcol--certs .lister{display:block!important;grid-template-columns:none!important;column-count:1!important}
+body #about .aboutcol--certs .lister .it{display:block!important;padding:11px 0!important;border-top:1px solid rgba(255,255,255,.07)!important}
+body #about .aboutcol--certs .lister .it .nm{display:block!important;font-size:13px!important;line-height:1.45!important;color:rgba(255,255,255,.86)!important}
+body #about .aboutcol--certs .lister .it .mt{display:block!important;margin-top:4px!important;text-align:left!important;
+  font-family:var(--font-text)!important;font-size:10.5px!important;letter-spacing:.14em!important;text-transform:uppercase!important;color:rgba(255,255,255,.42)!important}
+/* the About head keeps its own space above the two columns */
+body #about .phead--centre{display:block!important;height:auto!important;min-height:0!important;
+  padding:calc(var(--nav-h,64px) + 54px) 0 6px!important;margin:0 auto 30px!important;overflow:visible!important}
+body #about .phead--centre h2{margin:0!important}
+body #about .phead--centre .lede{margin:16px auto 0!important}
+/* the head box is a flex item that collapses; give it a floor so the columns start under it */
+body #about .phead--centre{min-height:230px!important}
+@media (max-width:899px){body #about .phead--centre{min-height:190px!important}}
+@media (max-width:760px){body #about .phead--centre{min-height:150px!important}}
+
+/* the name that floats over a tree when you point at it: a label, not a light */
+.gl-tip{position:fixed;z-index:70;pointer-events:none;font:500 11.5px/1.25 Inter,system-ui,sans-serif;
+  letter-spacing:.06em;color:#EAF2EE;background:rgba(6,9,8,.9);
+  border:1px solid rgba(190,220,255,.20);border-radius:3px;padding:5px 9px;
+  box-shadow:0 10px 28px rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+
+/* the table on the home panel stays where it is while the page moves under it */
+body .meta{position:absolute!important;right:var(--page-pad)!important;left:auto!important;bottom:auto!important}
+@media (max-width:760px){body .meta{display:none!important}}
+
+/* the About panel carries the certifications now, so it grows with them instead of clipping them */
+body #about{height:auto!important;min-height:100vh!important;overflow:visible!important;justify-content:flex-start!important;
+  padding-top:calc(var(--nav-h,64px) + 44px)!important;padding-bottom:84px!important}
+body #about .phead--centre{min-height:0!important;height:auto!important;padding:0!important;margin:0 auto 30px!important}
+
+/* the + and the form it opens */
+body .gl-plus{right:26px!important;bottom:26px!important;left:auto!important;width:auto!important;height:42px!important;
+  border-radius:3px!important;padding:0 15px 0 13px!important;display:inline-flex!important;align-items:center!important;gap:9px!important;
+  background:rgba(9,12,11,.88)!important;border:1px solid rgba(190,220,255,.22)!important;color:#E9F1ED!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.55)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;
+  font:500 10.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace!important;letter-spacing:.16em!important;text-transform:uppercase!important}
+body .gl-plus .gl-plus-g{font-size:16px!important;line-height:1!important;color:#CFE9DC!important;transform:translateY(-1px)}
+body .gl-plus:hover{border-color:rgba(190,220,255,.42)!important;background:rgba(16,22,20,.94)!important}
+body .gl-form{right:20px!important;bottom:82px!important;left:auto!important;width:min(330px,calc(100% - 40px))!important;
+  background:rgba(8,11,10,.95)!important;border:1px solid rgba(190,220,255,.16)!important;border-radius:4px!important;
+  padding:15px 16px 14px!important;box-shadow:0 22px 54px rgba(0,0,0,.62)!important;
+  -webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important}
+body .gl-form .gl-fhead{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;
+  font:500 10.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace!important;letter-spacing:.18em!important;text-transform:uppercase!important;color:rgba(234,242,238,.62)!important}
+body .gl-form .gl-f{display:block!important;margin:11px 0 0!important}
+body .gl-form .gl-f>span{display:block!important;font:500 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace!important;
+  letter-spacing:.18em!important;text-transform:uppercase!important;color:rgba(234,242,238,.5)!important}
+body .gl-form .gl-f>span em{font-style:normal!important;opacity:.6!important;letter-spacing:.1em!important}
+body .gl-form .gl-f input{margin-top:6px!important;width:100%!important;box-sizing:border-box!important;
+  background:rgba(255,255,255,.04)!important;border:1px solid rgba(190,220,255,.16)!important;border-radius:3px!important;
+  color:#EAF2EE!important;padding:9px 10px!important;font:400 13px/1.3 Inter,system-ui,sans-serif!important}
+body .gl-form .gl-f input:focus{outline:none!important;border-color:rgba(190,220,255,.45)!important;background:rgba(255,255,255,.06)!important}
+body .gl-form .gl-f input::placeholder{color:rgba(234,242,238,.32)!important}
+body .gl-form .gl-priv{font-size:10.5px!important;line-height:1.4!important;color:rgba(234,242,238,.38)!important;margin:11px 0 0!important}
+body .gl-form .gl-frow{display:flex!important;align-items:center!important;gap:10px!important;margin-top:12px!important}
+body .gl-form .gl-send{border:0!important;border-radius:3px!important;padding:9px 15px!important;cursor:pointer!important;
+  background:#2F6B52!important;color:#EAF6EF!important;font:500 10.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace!important;letter-spacing:.16em!important;text-transform:uppercase!important}
+body .gl-form .gl-send:hover{background:#3A8163!important}
+body .gl-form .gl-say{font-size:10.5px!important;color:rgba(234,242,238,.6)!important}
+
+/* the About panel grows with its certifications: the head keeps its height, nothing gets clipped */
+html body #about{flex:0 0 auto!important;height:auto!important;min-height:100vh!important;overflow:visible!important}
+html body #about .phead.phead--centre{display:block!important;height:auto!important;min-height:172px!important;
+  padding:0!important;margin:0 auto 30px!important;overflow:visible!important}
+@media (max-width:899px){html body #about .phead.phead--centre{min-height:150px!important}}
+
+/* the About panel grows with its certifications and nothing is clipped */
+html body.page-home .reel > section#about.panel{height:auto!important;min-height:100svh!important;max-height:none!important;overflow:visible!important}
+html body.page-home .reel > section#about.panel .phead.phead--centre{display:block!important;height:auto!important;min-height:172px!important;padding:0!important;margin:0 auto 30px!important;overflow:visible!important}
+@media (max-width:899px){html body.page-home .reel > section#about.panel .phead.phead--centre{min-height:150px!important}}
+
+/* the table stays put and stays visible: the hero's scroll fade must not take it away */
+
+
+/* the table stays where it is and stays visible, whatever the page is doing underneath */
+
+
+/* certifications read in two columns */
+body #about .aboutcol--certs .lister{display:grid!important;grid-template-columns:1fr 1fr!important;column-gap:26px!important;row-gap:0!important;align-content:start!important}
+body #about .aboutcol--certs .lister .it{min-width:0!important}
+@media (max-width:760px){body #about .aboutcol--certs .lister{grid-template-columns:1fr!important}}
+
+/* the About panel keeps one padding in every state, so the copy never slides sideways */
+html body.page-home .reel > section#about.panel{padding-right:114px!important}
+
+/* the clock and its table sit at the far right of the panel */
+html body.page-home .meta{right:26px!important;left:auto!important}
+
+/* the section heading's glyphs are taller than its box, so at small widths the copy
+   under it ran into it. give the heading room below its own line box. */
+@media (max-width:760px){
+  body .sechead{padding-bottom:10px!important}
+  body .sechead h2{line-height:1.12!important}
+}
