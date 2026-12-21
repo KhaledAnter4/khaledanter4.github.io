@@ -150,7 +150,7 @@
     if (!c) return;
     var clock = function () {
       var d = new Date();
-      var s = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true, timeZone: 'Africa/Cairo' });
+      var s = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Africa/Cairo' });
       c.textContent = s.replace(/\s?(AM|PM)$/i, function (m, p) { return ' ' + p.toUpperCase(); });
     };
     clock(); setInterval(clock, 1000);
@@ -631,7 +631,7 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
     var items = [].slice.call(nav.querySelectorAll('.nbi'));
     var GROUPS = {
       '#top':      { ids: ['top'],                 label: 'Home' },
-      '#about':    { ids: ['about', 'skills', 'certs'], label: 'About' },
+      '#about':    { ids: ['about', 'skills'], label: 'About' },
       '#projects': { ids: ['pdev'],                label: 'Projects' },
       '#contact':  { ids: ['links', 'garden-panel'], label: 'Contact' }
     };
