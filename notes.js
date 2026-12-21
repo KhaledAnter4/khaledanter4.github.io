@@ -1,16 +1,27 @@
 /* The wall's store: where a name and a note live.
 
-   One small module, two halves that are promises. It talks to an n:point bin,
-   a public JSON document that answers with CORS from any origin and needs no
-   key. To move to Firestore, replace read/write with the same two promises and
-   nothing else in the site changes.
+   Firestore, read and written straight from the page with the modular SDK,
+   which is fetched on demand so nothing here delays the page. The rules are
+   the real guard: anyone may read a note and add one, and nobody may change
+   or delete one from the browser. This file does not try to get around that.
+   When the store refuses something, the refusal is turned into a sentence a
+   person can read, so a failed write never looks like a silent one.
 
    Everything that comes back is treated as hostile: trimmed, capped, and only
    ever written into the page as text. */
 (function () {
   'use strict';
 
-  var ENDPOINT = 'https://api.npoint.io/607147c8ab8e95d050dd';
+  var CONFIG = {
+    apiKey: 'AIzaSyAr14xXgYIb3FLUz04dcSYxZMtPMziKD0I',
+    authDomain: 'portfolio-25e9a.firebaseapp.com',
+    projectId: 'portfolio-25e9a',
+    storageBucket: 'portfolio-25e9a.firebasestorage.app',
+    messagingSenderId: '428918890663',
+    appId: '1:428918890663:web:8b8b8f98948dc273c5fb82'
+  };
+  var SDK = 'https://www.gstatic.com/firebasejs/12.0.0/';
+  var COLLECTION = 'notes';
   var MAX_NAME = 24, MAX_MSG = 140, MAX_STORED = 400;
 
   function clean(s, n) {
@@ -22,39 +33,107 @@
   }
   function makeId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
-  function shape(raw) {
-    var list = raw && Array.isArray(raw.notes) ? raw.notes : [];
-    return list.map(function (n) {
-      if (!n || typeof n !== 'object') return null;
-      return { id: String(n.id || ''), n: clean(n.n, MAX_NAME), m: clean(n.m, MAX_MSG), t: Number(n.t) || 0 };
-    }).filter(function (n) { return n && (n.n || n.m); });
+  /* one sentence for every way the store can say no */
+  function refuse(err, what) {
+    var code = String((err && err.code) || '');
+    var out = new Error();
+    out.code = code;
+    out.cause = err;
+    if (what === 'delete') {
+      out.reason = 'the store does not let the page delete a note';
+    } else if (code === 'permission-denied') {
+      out.reason = 'the store refused it';
+    } else if (code === 'unavailable' || code === 'deadline-exceeded' || code === 'network-request-failed') {
+      out.reason = 'the store could not be reached';
+    } else if (code === 'invalid-argument') {
+      out.reason = (err && err.message) ? String(err.message) : 'the note was not valid';
+    } else {
+      out.reason = (err && err.message) ? String(err.message) : 'the store refused it';
+    }
+    out.message = out.reason;
+    return out;
+  }
+
+  /* the same limits the rules check, said before anything is sent */
+  function check(entry) {
+    var e = entry || {};
+    var name = clean(e.n, 1000), msg = clean(e.m, 1000);
+    if (!name && !msg) return refuse({ code: 'invalid-argument', message: 'a note needs a name or a message' }, 'create');
+    if (name.length > MAX_NAME) return refuse({ code: 'invalid-argument', message: 'the name is ' + name.length + ' characters; the limit is ' + MAX_NAME }, 'create');
+    if (msg.length > MAX_MSG) return refuse({ code: 'invalid-argument', message: 'the message is ' + msg.length + ' characters; the limit is ' + MAX_MSG }, 'create');
+    return null;
+  }
+
+  var loaded = null;
+  function sdk() {
+    if (!loaded) {
+      loaded = Promise.all([
+        import(SDK + 'firebase-app.js'),
+        import(SDK + 'firebase-firestore.js')
+      ]).then(function (m) {
+        var app = m[0].getApps().length ? m[0].getApp() : m[0].initializeApp(CONFIG);
+        return { fs: m[1], db: m[1].getFirestore(app) };
+      });
+    }
+    return loaded;
+  }
+
+  function shape(id, v) {
+    v = v || {};
+    return { id: String(id), n: clean(v.name, MAX_NAME), m: clean(v.message, MAX_MSG), t: stamp(v.createdAt) };
+  }
+  function stamp(v) {
+    if (!v) return 0;
+    if (typeof v.toMillis === 'function') return v.toMillis();
+    if (typeof v.seconds === 'number') return v.seconds * 1000;
+    var n = Number(v);
+    return isFinite(n) ? n : 0;
   }
 
   var store = {
+    /* newest first, which is the order the garden expects */
     read: function () {
-      return fetch(ENDPOINT + '?t=' + Date.now(), { cache: 'no-store', headers: { Accept: 'application/json' } })
-        .then(function (r) { if (!r.ok) throw new Error('read ' + r.status); return r.json(); })
-        .then(shape);
+      return sdk().then(function (s) {
+        return s.fs.getDocs(s.fs.query(s.fs.collection(s.db, COLLECTION), s.fs.limit(MAX_STORED)))
+          .then(function (snap) {
+            var out = [];
+            snap.forEach(function (d) { out.push(shape(d.id, d.data())); });
+            out = out.filter(function (n) { return n.n || n.m; });
+            out.sort(function (a, b) { return b.t - a.t; });
+            return out;
+          })
+          .catch(function (err) { throw refuse(err, 'read'); });
+      }).catch(function (err) { throw (err && err.reason) ? err : refuse(err, 'read'); });
     },
-    write: function (list) {
-      return fetch(ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ v: 2, notes: list.slice(0, MAX_STORED) })
-      }).then(function (r) { if (!r.ok) throw new Error('write ' + r.status); return true; });
-    },
+
     add: function (entry) {
-      return store.read().then(function (list) {
-        return store.write([entry].concat(list)).then(store.read).then(function (after) {
-          if (after.some(function (n) { return n.id === entry.id; })) return after;
-          return store.write([entry].concat(after)).then(function () { return [entry].concat(after); });
+      var bad = check(entry);
+      if (bad) return Promise.reject(bad);
+      var e = entry || {};
+      var doc = { name: clean(e.n, MAX_NAME) || 'Visitor', message: clean(e.m, MAX_MSG), createdAt: null };
+      return sdk().then(function (s) {
+        doc.createdAt = s.fs.serverTimestamp();
+        return s.fs.addDoc(s.fs.collection(s.db, COLLECTION), doc).then(function (ref) {
+          return store.read().catch(function () {
+            /* the write landed but the read did not: show the note anyway */
+            return [{ id: ref.id, n: doc.name, m: doc.message, t: Date.now() }];
+          });
         });
-      });
+      }).catch(function (err) { throw (err && err.reason) ? err : refuse(err, 'create'); });
+    },
+
+    /* the rules refuse this; it exists so a refusal is a message, not silence */
+    remove: function (id) {
+      if (!id) return Promise.reject(refuse({ code: 'invalid-argument', message: 'no note was named' }, 'delete'));
+      return sdk().then(function (s) {
+        return s.fs.deleteDoc(s.fs.doc(s.db, COLLECTION, String(id))).then(function () { return true; });
+      }).catch(function (err) { throw refuse(err, 'delete'); });
     }
   };
 
   window.NotesStore = {
-    read: store.read, add: store.add, clean: clean, makeId: makeId,
+    read: store.read, add: store.add, remove: store.remove,
+    check: check, clean: clean, makeId: makeId,
     MAX_NAME: MAX_NAME, MAX_MSG: MAX_MSG
   };
 })();
