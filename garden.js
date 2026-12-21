@@ -17,10 +17,10 @@ var LIGHT={1:{halo:8,glow:110,spill:.35,pool:.5,approach:86,arc:0},
            2:{halo:17,glow:240,spill:1.0,pool:1.0,approach:120,arc:1},
            3:{halo:12,glow:165,spill:.7,pool:.75,approach:70,arc:0}}[V]||{halo:10,glow:120,spill:.5,pool:.6,approach:90,arc:0};
 var mouse={x:-9999,y:-9999,on:false};
-function track(e){ mouse.x=e.clientX; mouse.y=e.clientY; mouse.on=true; hover=starAt(mouse.x,mouse.y); }
+function track(e){ mouse.x=e.clientX; mouse.y=e.clientY; mouse.on=true; hover=starAt(mouse.x,mouse.y); tipAt(); }
 document.addEventListener('pointermove',track,{passive:true});
 document.addEventListener('mousemove',track,{passive:true});
-document.addEventListener('pointerleave',function(){ mouse.on=false; });
+document.addEventListener('pointerleave',function(){ mouse.on=false; if(tip) tip.hidden=true; });
 
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 var R=rng(SEED*7919+37);
@@ -64,8 +64,25 @@ form.innerHTML='<div class="gl-fhead"><span>Plant your name</span><button type="
  '<div class="gl-frow"><button type="submit" class="gl-send">Plant it</button><span class="gl-say" role="status" aria-live="polite"></span></div>';
 layer.appendChild(form);
 
+var tip=document.createElement('div'); tip.className='gl-tip'; tip.hidden=true; tip.setAttribute('aria-hidden','true');
+document.body.appendChild(tip);
+var tipPi=-1;
+var HOVER_OK=!!(window.matchMedia&&window.matchMedia('(hover:hover)').matches);
+function tipAt(){
+  if(!tip) return;
+  if(!HOVER_OK||formOpen||!pop||pop.hidden===false||!mouse.on){ tip.hidden=true; tipPi=-1; return; }
+  var pi=plantAt(mouse.x,mouse.y);
+  if(pi<0){ tip.hidden=true; tipPi=-1; return; }
+  var p=plants[pi];
+  if(pi!==tipPi){ tipPi=pi; tip.textContent=(p.e.n&&p.e.n.trim())?p.e.n:'Visitor'; }
+  tip.hidden=false;
+  var w=tip.offsetWidth||90,h=tip.offsetHeight||24;
+  var x=Math.min(Math.max(8,W-w-8),Math.max(8,p.x-w/2));
+  var y=Math.max(8,p.y-p.hgt-h-8);
+  tip.style.left=Math.round(x)+'px'; tip.style.top=Math.round(y)+'px';
+}
 var pop=document.createElement('div'); pop.className='gl-pop'; pop.hidden=true;
-pop.innerHTML='<button type="button" class="gl-x" aria-label="Close">Close</button><b class="gl-pn"></b><span class="gl-pw"></span><p class="gl-pm"></p>';
+pop.innerHTML='<button type="button" class="gl-x" aria-label="Close">Close</button><b class="gl-pn"></b><p class="gl-pm"></p>';
 layer.appendChild(pop);
 document.body.appendChild(layer);
 /* the note card lives on the page, not inside the fading garden layer, so the
@@ -173,6 +190,14 @@ function build(){
   var B=bands(),R2=textRects(),n=notes.length,ctrlRects=controlRects();
   var pad=W<600?22:56, span=W-pad*2;
   plants=[];stars=[];animals=[];
+  /* the garden's heading and copy hold the left of the sky: no star may sit there */
+  var leftGuard=(function(){
+    var t=document.querySelector('#garden-panel .twoL');
+    if(!t) return 0;
+    var r=t.getBoundingClientRect();
+    if(!r.width) return 0;
+    return Math.min(r.right+16,W*0.62);
+  })();
   var shown=Math.min(n,MAXP), MAXS=36, extra=0;
   overflowN=Math.max(0,n-shown);
   for(var i=0;i<shown;i++){
@@ -217,7 +242,7 @@ function build(){
       var sx0=pad+span*fx, sy0=B.skyTop+8+fy*(bandH-16);
       if(V===3) sy0=B.skyTop+8+fy*(bandH-16)*(0.4+0.6*p.z);
       sx0=Math.max(pad*0.9,Math.min(W-pad*0.9,sx0)); sy0=Math.max(B.skyTop+10,Math.min(B.skyBottom-10,sy0));
-      if(!blocked(R2,sx0,sy0,12)){
+      if(sx0>leftGuard&&!blocked(R2,sx0,sy0,12)){
         stars.push({x:sx0,y:sy0,r:0.7+1.5*d,ph:d*6.28,e:e,pi:i,tint:TINTS[Math.floor(h('tn'+i)*TINTS.length)]});
         placed=true;
       }
@@ -230,7 +255,7 @@ function build(){
       var fx2=((k*0.6180339887+t2*0.271828)%1), fy2=((k*0.7548776662+t2*0.314159)%1);
       var sx1=pad+span*fx2, sy1=B.skyTop+8+fy2*(Math.max(40,B.skyBottom-B.skyTop)-16);
       sx1=Math.max(pad*0.9,Math.min(W-pad*0.9,sx1)); sy1=Math.max(B.skyTop+10,Math.min(B.skyBottom-10,sy1));
-      if(!blocked(R2,sx1,sy1,12)){ stars.push({x:sx1,y:sy1,r:0.7+1.3*dd,ph:dd*6.28,e:e2,pi:0,tint:TINTS[Math.floor(h('tx'+k)*TINTS.length)]}); done=true; }
+      if(sx1>leftGuard&&!blocked(R2,sx1,sy1,12)){ stars.push({x:sx1,y:sy1,r:0.7+1.3*dd,ph:dd*6.28,e:e2,pi:0,tint:TINTS[Math.floor(h('tx'+k)*TINTS.length)]}); done=true; }
     }
   }
   var na=V===3?0:(V===2?3:2);
@@ -381,8 +406,7 @@ function taper(x,y,h,wb,wt,sway,tone,litTone,alpha){
 
 function plant(p,t){
   var x=p.x,y=p.y,hh=p.hgt*0.66,s=p.s;      /* the whole ground band sits smaller */
-  var near=mouse.on?Math.max(0,1-Math.hypot(mouse.x-x,mouse.y-(y-hh*0.4))/LIGHT.glow):0;
-  near=near*near*(3-2*near);
+  var near=0;   /* a tree never lights up because a cursor is near it */
   var lit=0.16+2.1*near;
   var A=Math.min(1,0.40+0.60*lit);
   var A2=Math.min(1,A*1.18);
@@ -486,8 +510,7 @@ function blockPlant(p,t){
   var s=p.s, u=Math.max(3,Math.round(4*s));
   var x=Math.round(p.x/u)*u, y=Math.round(p.y/u)*u;
   var H=Math.max(u*4, Math.round(p.hgt/u)*u);
-  var near=mouse.on?Math.max(0,1-Math.hypot(mouse.x-x,mouse.y-(y-H*0.4))/LIGHT.glow):0;
-  near=near*near*(3-2*near);
+  var near=0;   /* a tree never lights up because a cursor is near it */
   var lit=0.16+2.1*near;
   var A=Math.min(1,0.42+0.58*lit);
   if(near>0.02){
@@ -739,8 +762,8 @@ function draw(t){
     }
   }
   /* beams from plant to star */
-  for(var j=0;j<plants.length;j++){
-    var p=plants[j], s2=stars[j]; if(!s2) continue;
+  for(var j=0;j<stars.length;j++){
+    var s2=stars[j], bpi=(s2.pi!=null?s2.pi:j), p=plants[bpi]; if(!p) continue;
     if(j!==sel&&j!==hover) continue;   /* the line only lights when you touch the star */
     var topY=p.y-p.hgt;
     var bg2=cvs.createLinearGradient(p.x,topY,s2.x,s2.y);
@@ -909,6 +932,7 @@ function leaveFocus(){
   document.documentElement.classList.remove('gl-focus');
 }
 document.addEventListener('click',function(e){
+  if(e.target&&e.target.closest&&e.target.closest('.gl-pop')) return;   /* inside the card: not a backdrop click */
   if(e.target&&e.target.closest&&e.target.closest('a,button,input,label,form')) return;
   var pi=plantAt(e.clientX,e.clientY);
   if(pi>=0){
@@ -919,7 +943,7 @@ document.addEventListener('click',function(e){
     return;
   }
   var i=starAt(e.clientX,e.clientY);
-  if(i<0){ if(focus) closePop(); return; }
+  if(i<0){ closePop(); return; }   /* a click anywhere on the sky closes the card */
   sel=i;
   var pi2=-1;
   for(var q2=0;q2<plants.length;q2++){ if(plants[q2].e===stars[i].e){ pi2=q2; break; } }
@@ -927,9 +951,8 @@ document.addEventListener('click',function(e){
   openPop(stars[i]);
 });
 function openPop(s){
-  var n=document.querySelector('.gl-pn'), w=document.querySelector('.gl-pw'), m=document.querySelector('.gl-pm');
+  var n=document.querySelector('.gl-pn'), m=document.querySelector('.gl-pm');
   n.textContent=(s.e.n&&s.e.n.trim())?s.e.n:'Visitor';
-  w.textContent='left '+Math.max(1,Math.round((Date.now()-s.e.t)/60000))+'m ago';
   m.textContent=s.e.m||'';
   pop.hidden=false;
   /* measure the card after it has content, then keep it inside the window */
@@ -939,18 +962,20 @@ function openPop(s){
   pop.style.left=px+'px'; pop.style.top=py+'px';
 }
 function closePop(){
-  sel=-1; leaveFocus();
-  if(pop.hidden) return;
+  sel=-1;
+  if(pop.hidden){ leaveFocus(); return; }
   var root=document.documentElement;
+  /* gl-focus carries the card's own design: it stays until the card is gone,
+     so the old look can never flash back on the way out */
   root.classList.add('gl-closing');
-  setTimeout(function(){ root.classList.remove('gl-closing'); pop.hidden=true; },250);
+  setTimeout(function(){ root.classList.remove('gl-closing'); pop.hidden=true; leaveFocus(); },250);
 }
 pop.addEventListener('click',function(e){ if(e.target.closest('.gl-x')) closePop(); });
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ closePop(); setForm(false); } });
 
 function setForm(v){
   formOpen=v; plus.setAttribute('aria-expanded',v?'true':'false');
-  form.classList.toggle('on',v); layer.classList.toggle('editing',v);
+  form.classList.toggle('on',v); layer.classList.toggle('editing',v); if(v&&tip) tip.hidden=true;
   if(v){ var f=form.querySelector('input'); if(f) setTimeout(function(){f.focus();},60); }
 }
 plus.addEventListener('click',function(){ setForm(!formOpen); });
