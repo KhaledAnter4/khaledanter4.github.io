@@ -1252,6 +1252,13 @@ html body .gl-form.on{visibility:visible;opacity:1;pointer-events:auto;transform
   box-shadow:0 0 0 3px rgba(76,143,107,.16),0 0 12px rgba(76,143,107,.55)}
 @media (max-width:760px){.phead .avail{font-size:9.5px;letter-spacing:.10em;gap:8px;margin-top:12px}}
 
+/* the availability line: it now sits under the green rule, centred on the
+   heading's axis, at every width */
+html body #links .avail{display:flex!important;align-items:center!important;justify-content:center!important;
+  text-align:center!important;font-family:var(--font-mono)!important;letter-spacing:.14em!important;
+  text-transform:uppercase!important;color:#c9c9d2!important;line-height:1.5}
+html body #links .avail .avail-dot{flex:0 0 auto;width:6px;height:6px;border-radius:50%;margin-right:10px;
+  background:var(--accent);box-shadow:0 0 0 3px rgba(76,143,107,.16),0 0 12px rgba(76,143,107,.55)}
 /* ---- 7:11pm batch ---------------------------------------------------- */
 /* the hero sentence: two balanced lines at desktop, and it stays its own block */
 @media (min-width:900px){
@@ -1264,16 +1271,15 @@ html body .gl-form.on{visibility:visible;opacity:1;pointer-events:auto;transform
   html body #links .phead--inline h2{max-width:none!important;white-space:nowrap!important}
   html body #links .phead--inline .lede{margin:16px 0 0!important;max-width:54ch!important}
   html body #links .phead--inline{margin-bottom:0!important}
-  html body #links .phead--inline .avail{justify-content:center!important;text-align:center!important;
-    margin:24px 0 12px!important;font-size:14px!important;letter-spacing:.14em!important;color:#c9c9d2!important}
+  html body #links .avail{margin:20px 0 0!important;font-size:14px!important}
 }
 /* a section subtitle, in the same mono register as the section labels */
 .secsub{margin:14px 0 0;font-family:var(--font-mono);font-size:var(--type-label);
   letter-spacing:var(--track-label);text-transform:uppercase;color:var(--ink-3)}
 /* a monochrome mark on each contact row, in the row's own register */
 .links .k{display:flex!important;align-items:center!important;gap:8px!important}
-.links .ico{width:14px;height:14px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.4;
-  stroke-linecap:round;stroke-linejoin:round;opacity:.7;transition:opacity .18s ease}
+.links .ico{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.6;
+  stroke-linecap:round;stroke-linejoin:round;opacity:.92;transition:opacity .18s ease}
 .links a:hover .ico,.links .static:hover .ico{opacity:1}
 /* the rows that are not links still answer the cursor the way the links do */
 .links .static{border:var(--hairline) solid transparent;border-radius:6px;transition:background .18s ease,border-color .18s ease}
@@ -1302,8 +1308,9 @@ body #clock{display:block;min-width:10ch;white-space:nowrap;text-align:center;fo
 
 /* the availability line on a phone: same centred axis, a size that still reads */
 @media (max-width:900px){
-  html body #links .phead--inline .avail{justify-content:center!important;text-align:center!important;
-    margin:20px 0 12px!important;font-size:10.5px!important;letter-spacing:.08em!important;color:#c9c9d2!important}
+  html body #links .avail{display:block!important;margin:16px 0 0!important;font-size:10.5px!important;
+    letter-spacing:.08em!important}
+  html body #links .avail .avail-dot{display:inline-block;vertical-align:middle;margin:0 7px 2px 0}
 }
 
 /* the two-pass sentence: the second line starts at "nobody". The measure is
@@ -1314,3 +1321,4 @@ body #clock{display:block;min-width:10ch;white-space:nowrap;text-align:center;fo
   .brk{display:inline}
 }
 @media (max-width:899px){ .brk{display:none} }
+@media (min-width:901px){ .links .k{margin-left:-8px!important} }
