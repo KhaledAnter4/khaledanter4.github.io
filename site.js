@@ -327,13 +327,8 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
       var it = LN[i];
       if (!it) return;
       it.grp.style.opacity = o;
-      var sp = split || 0;
-      /* the smear is the point of the move, so the copies are not a whisper:
-         they hold most of the word's weight while the text itself is dimmed */
-      var copy = sp ? Math.min(0.95, 0.52 + sp * 0.06) * Math.max(o, 0.6) : 0;
-      var off = sp * 2.6;
-      if (it.r) { it.r.style.marginLeft = (-off).toFixed(2) + 'px'; it.r.style.opacity = copy.toFixed(3); }
-      if (it.b) { it.b.style.marginLeft = off.toFixed(2) + 'px'; it.b.style.opacity = copy.toFixed(3); }
+      if (it.r) it.r.style.opacity = 0;
+      if (it.b) it.b.style.opacity = 0;
     }
     function clearAll() { LN.forEach(function (it) { it.grp.style.opacity = 0; }); }
 
@@ -436,15 +431,14 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
         var t = t0 + n * step; n++;
         if (t >= t1) { holdAt(to); return; }
         var p = Math.min(1, Math.max(0, (t - t0) / span));
-        var k = Math.max(0, Math.min(NSTEP - 1, Math.round(p * NSTEP)));
-        paint(from, 1, SEQ[k].s, SEQ[k].sl);
-        paint(to, 1, SEQ[k].s, SEQ[k].sl);
-        slide(from, p, -1); slide(to, p, 1);
+        /* out then in: the word fades away and the next one fades up in place */
+        var out = Math.max(0, 1 - p * 2.1), inn = Math.max(0, (p - 0.42) / 0.58);
+        paint(from, out, 0);
+        paint(to, inn, 0);
       };
       var myRun = ++runId;
       reset();
-      paint(from, 1, 0, null); paint(to, 1, 0, null);
-      slide(from, 0, -1); slide(to, 0, 1);
+      paint(from, 1, 0); paint(to, 0, 0);
       tick(); timer = setInterval(tick, step);
       setTimeout(function () { if (busy && myRun === runId) holdAt(to); }, (t1 - t0) + 400);
     }
@@ -628,7 +622,10 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
         subLinks[pair[0]] = a;
       });
     });
-    nav.parentNode.insertBefore(sub, nav.nextSibling);
+    /* the sub-pages ride inside the bar itself, between Projects and Contact */
+    var anchor = null;
+    items.forEach(function (a) { if (a.getAttribute('href') === '#contact') anchor = a; });
+    if (anchor) nav.insertBefore(sub, anchor); else nav.appendChild(sub);
 
     function jump(id) {
       var ids = window.__reel ? window.__reel.ids() : [];
@@ -716,6 +713,7 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
   function markActive(){
     for(var j=0;j<panels.length;j++) panels[j].classList.toggle('is-active', j===idx);
     document.body.classList.toggle('on-garden', panels[idx].id==='garden-panel');
+    document.body.classList.toggle('on-foot', panels[idx].id==='foot');
     var lbl=document.getElementById('proglabel');
     if(lbl){
       var nm=panels[idx].getAttribute('data-label')||panels[idx].id||'';
