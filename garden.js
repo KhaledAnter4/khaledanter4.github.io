@@ -116,7 +116,7 @@ function bands(){
   var cs=getComputedStyle(document.documentElement);
   var B=parseFloat(cs.getPropertyValue('--band'))||150;
   var navH=parseFloat(cs.getPropertyValue('--nav-h'))||88;
-  var skyTop=Math.max(46,navH-30);
+  var skyTop=Math.max(navH+26,Math.round(H*0.12));   /* an invisible ceiling: no star above the bar */
   var skyBottom=Math.min(H*0.36, skyTop+Math.max(96,H*0.22));
   var maxH=Math.max(72,Math.round(B*1.6));
   /* nothing may touch the hairline above the band: leave a clear gap */
@@ -216,6 +216,7 @@ function build(){
       var fx=((i*0.6180339887+t*0.381966)%1), fy=((i*0.7548776662+t*0.236068)%1);
       var sx0=pad+span*fx, sy0=B.skyTop+8+fy*(bandH-16);
       if(V===3) sy0=B.skyTop+8+fy*(bandH-16)*(0.4+0.6*p.z);
+      sx0=Math.max(pad*0.9,Math.min(W-pad*0.9,sx0)); sy0=Math.max(B.skyTop+10,Math.min(B.skyBottom-10,sy0));
       if(!blocked(R2,sx0,sy0,12)){
         stars.push({x:sx0,y:sy0,r:0.7+1.5*d,ph:d*6.28,e:e,pi:i,tint:TINTS[Math.floor(h('tn'+i)*TINTS.length)]});
         placed=true;
@@ -228,6 +229,7 @@ function build(){
     for(var t2=0;t2<12&&!done;t2++){
       var fx2=((k*0.6180339887+t2*0.271828)%1), fy2=((k*0.7548776662+t2*0.314159)%1);
       var sx1=pad+span*fx2, sy1=B.skyTop+8+fy2*(Math.max(40,B.skyBottom-B.skyTop)-16);
+      sx1=Math.max(pad*0.9,Math.min(W-pad*0.9,sx1)); sy1=Math.max(B.skyTop+10,Math.min(B.skyBottom-10,sy1));
       if(!blocked(R2,sx1,sy1,12)){ stars.push({x:sx1,y:sy1,r:0.7+1.3*dd,ph:dd*6.28,e:e2,pi:0,tint:TINTS[Math.floor(h('tx'+k)*TINTS.length)]}); done=true; }
     }
   }
@@ -936,7 +938,13 @@ function openPop(s){
   var py=s.above?Math.max(12,s.y-ph-14):Math.min(Math.max(12,H-ph-12),Math.max(12,s.y+18));
   pop.style.left=px+'px'; pop.style.top=py+'px';
 }
-function closePop(){ pop.hidden=true; sel=-1; leaveFocus(); }
+function closePop(){
+  sel=-1; leaveFocus();
+  if(pop.hidden) return;
+  var root=document.documentElement;
+  root.classList.add('gl-closing');
+  setTimeout(function(){ root.classList.remove('gl-closing'); pop.hidden=true; },250);
+}
 pop.addEventListener('click',function(e){ if(e.target.closest('.gl-x')) closePop(); });
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ closePop(); setForm(false); } });
 
