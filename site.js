@@ -1105,7 +1105,6 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
       var pad=parseFloat(getComputedStyle(panel).paddingRight)||0;
       m.style.setProperty('right',(26-pad)+'px','important');
     }
-    place();
     window.addEventListener('resize',place);
     setTimeout(place,600);
   }catch(e){}
