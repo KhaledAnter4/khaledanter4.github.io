@@ -33,11 +33,11 @@
 
 <style>html.js,html.js *{cursor:none!important}html.js input,html.js textarea,html.js select,html.js [contenteditable]{cursor:auto!important}@media (hover:none),(pointer:coarse){html.js,html.js *{cursor:auto!important}}</style>
 <link rel="stylesheet" href="tokens.css?v=ac6ca545">
-<link rel="stylesheet" href="site.css?v=b4a6745e">
+<link rel="stylesheet" href="site.css?v=8527297d">
 <script src="notes.js" defer></script>
-<script src="site.js?v=cae1a50d" defer></script>
+<script src="site.js?v=22471bee" defer></script>
 <link rel="stylesheet" href="variant.css?v=0b83a322">
-<script src="garden.js?v=961a57b0" defer></script>
+<script src="garden.js?v=5504ad5d" defer></script>
 </head>
 <body class="page-home">
 <div class="bokeh" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -95,7 +95,7 @@
   </div>
 </section>
 <section class="panel panel--head" id="about" data-group="About" data-label="About"><header class="phead phead--centre">
-  <h2>Build it. Hack it.</h2>
+  <h2><span class="nw">Build it.</span> <span class="nw">Hack it.</span></h2>
   <p class="lede">Two passes, every time. I build it clean, then I go hunting. If I can&rsquo;t break it, nobody else gets a turn.</p>
 </header>
 <div class="aboutgrid">
@@ -175,26 +175,20 @@
 <div class="links links--grid">  <a href="mailto:khaledanter1080@gmail.com" style="--tint:rgba(107,164,255,.055)" data-t="Email"><span class="n">01</span><span class="k">Email</span><span class="v">khaledanter1080@gmail.com</span><span class="go">Go<i></i></span></a>  <a href="https://linkedin.com/in/khaled-anter-0x" target="_blank" rel="noopener noreferrer" style="--tint:rgba(78,127,191,.05)" data-t="LinkedIn"><span class="n">02</span><span class="k">LinkedIn</span><span class="v">linkedin.com/in/khaled-anter-0x</span><span class="go">Open<i></i></span></a>  <a href="https://github.com/KhaledAnter4" target="_blank" rel="noopener noreferrer" style="--tint:rgba(160,140,255,.05)" data-t="GitHub"><span class="n">03</span><span class="k">GitHub</span><span class="v">github.com/KhaledAnter4</span><span class="go">Open<i></i></span></a>  <a href="https://medium.com/@khaledanter" target="_blank" rel="noopener noreferrer" style="--tint:rgba(255,255,255,.032)" data-t="Medium"><span class="n">04</span><span class="k">Medium</span><span class="v">medium.com/@khaledanter</span><span class="go">Open<i></i></span></a>  <a href="https://tryhackme.com/p/KhaledAnter" target="_blank" rel="noopener noreferrer" style="--tint:rgba(229,72,77,.045)" data-t="TryHackMe"><span class="n">05</span><span class="k">TryHackMe</span><span class="v">AKA 0xTed</span><span class="go">Open<i></i></span></a>  <div class="static" style="--tint:rgba(120,140,170,.045)" data-t="Discord"><span class="n">06</span><span class="k">Discord</span><span class="v">khaled_3nter</span></div></div><div class="cvrow" style="--tint:rgba(212,164,74,.06)" data-t="CV">
   <div><h3>Looking for my CV?</h3><p>View the detailed offline resume document.</p></div>
   <a class="go" href="assets/Khaled-Anter-CV.pdf" target="_blank" rel="noopener noreferrer">View CV<i></i></a>
-</div></section><section class="panel panel--sec" id="garden-panel" data-group="Contact" data-label="Life Note"><div class="sechead"><span class="n">006</span><h2>Leave your name</h2><span class="r"></span></div>
-<p class="prose nlede">A name plants something on the ground, and it stays there. A note becomes a star in the sky above it: click the star and the line between them lights up again.</p><div class="garden" id="garden">
+</div></section><section class="panel panel--sec page--both" id="garden-panel" data-group="Contact" data-label="Life Note"><div class="two"><div class="twoL"><div class="sechead"><span class="n">006</span><h2>Leave your name</h2><span class="r"></span></div>
+<p class="prose nlede">A name plants something on the ground, and it stays there. A note becomes a star in the sky above it: click the star and the line between them lights up again.</p>
+<div class="garden" id="garden">
   <button class="pbtn" id="openName" type="button">Plant your name</button>
-</div>
-</div></section>
-<section class="panel panel--sec" id="ask" data-group="Contact" data-label="Ask">
+</div></div><div class="twoR"><div class="askblock" id="ask">
 <div class="sechead"><span class="n">007</span><h2>Ask</h2><span class="r"></span></div>
-<p class="prose nlede">Ask me anything. The question comes to me, I answer it, and the answer is published here for whoever comes next.</p>
 <form class="askform" id="askForm" novalidate>
-  <label class="askl" for="askQ">Your question</label>
   <textarea id="askQ" name="q" maxlength="500" placeholder="Ask me anything..." required></textarea>
-  <div class="askrow">
-    <label class="askl" for="askN">Your name <span>&middot; optional, only I see it</span></label>
-    <input id="askN" name="n" type="text" maxlength="60" placeholder="Name (optional)">
-  </div>
-  <div class="askfoot"><span class="askcount" id="askCount">500</span><button class="pbtn" type="submit">Send</button></div>
-  <p class="asknote" id="askNote">Answers are published on this page without your name.</p>
+  <div class="askfoot"><button class="pbtn" type="submit">Send</button></div>
+  <p class="asknote" id="askNote">Answers are published here without your name.</p>
 </form>
 <div class="asklist" id="askList" aria-live="polite"></div>
-</section>
+</div></div></div></section>
+
 <section class="panel panel--foot" id="foot" data-group="Contact" data-label="Contact"><div class="footin">
     <nav class="srow" aria-label="Sections">
     <a href="#pdev" class="on">01 &mdash; Work</a>
