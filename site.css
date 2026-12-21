@@ -334,3 +334,121 @@ body.page-home .gl{z-index:1!important}
 .srow{bottom:230px!important}
 .scount,.sdate{bottom:206px!important}
 @media (max-width:760px){.srow{bottom:230px!important}.scount,.sdate{bottom:206px!important}}
+/* the forest keeps its own colour */
+body.page-home .gl-cv{filter:brightness(1.45) saturate(2.6) contrast(1.05)!important}
+
+/* ===== cards: one hovered, the rest recede, and a preview panel on the card =====
+   the reference's numbers: siblings dim to .35 over .14s, the panel fades in over
+   .15s and scales from .96 with a 4.8px drop over .2s on an ease-out curve. */
+.pcard,.sk,.links--grid a,.links--grid .static{transition:opacity .14s var(--ease)}
+.pcard{position:relative}
+.pcard:hover{z-index:6}
+@media (hover:hover) and (pointer:fine){
+  .pgrid:has(.pcard:hover) .pcard:not(:hover),
+  .skills--tiles:has(.sk:hover) .sk:not(:hover),
+  .links--grid:has(a:hover) a:not(:hover),
+  .links--grid:has(a:hover) .static:not(:hover){opacity:.35}
+}
+.pcard .pv{position:absolute;left:0;bottom:calc(100% + 10px);z-index:20;
+  width:400px;max-width:min(400px,calc(100vw - (var(--page-pad) * 2)));
+  border:1px solid rgba(255,255,255,.16);background:#0a0a0c;
+  box-shadow:0 24px 64px rgba(0,0,0,.66),0 2px 10px rgba(0,0,0,.45);
+  overflow:hidden;pointer-events:none;
+  opacity:0;transform:translateY(4.8px) scale(.96);transform-origin:0 100%;
+  transition:opacity .15s var(--ease),transform .2s cubic-bezier(.21,.47,0,.98)}
+.pcard.pv-below .pv{bottom:auto;top:calc(100% + 10px);transform-origin:0 0}
+@media (hover:hover) and (pointer:fine) and (min-width:40rem){
+  .pcard:hover .pv{opacity:1;transform:translateY(0) scale(1)}
+}
+.pcard:focus-within .pv{opacity:1;transform:translateY(0) scale(1)}
+.pcard .pv-bar{display:flex;align-items:center;gap:8px;padding:8px 10px;
+  border-bottom:1px solid rgba(255,255,255,.09);background:#0e0e11}
+.pcard .pv-dots{width:26px;height:7px;flex:0 0 auto;
+  background:radial-gradient(circle at 3px 3.5px,rgba(255,255,255,.34) 0 3px,transparent 3.5px),
+             radial-gradient(circle at 13px 3.5px,rgba(255,255,255,.24) 0 3px,transparent 3.5px),
+             radial-gradient(circle at 23px 3.5px,rgba(255,255,255,.18) 0 3px,transparent 3.5px)}
+.pcard .pv-host{font-family:var(--font-mono);font-size:11px;letter-spacing:.02em;color:rgba(255,255,255,.52);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard .pv img{display:block;width:100%;height:auto}
+.pcard .pv-body{padding:16px 18px 18px}
+.pcard .pv-body b{display:block;font-size:19px;letter-spacing:-.01em}
+.pcard .pv-body em{display:block;margin-top:4px;font-style:normal;font-size:12px;letter-spacing:.1em;
+  text-transform:uppercase;color:rgba(255,255,255,.45)}
+.pcard .pv-body p{margin-top:10px;font-size:13.5px;line-height:1.55;color:rgba(255,255,255,.72)}
+
+/* ===== ask: the form, and the published answers ===== */
+#ask .askform{margin-top:var(--s-8);max-width:760px}
+#ask .askl{display:block;margin-bottom:8px;font-family:var(--font-mono);font-size:11px;
+  letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+#ask .askl span{letter-spacing:.04em;text-transform:none;color:rgba(255,255,255,.34)}
+#ask textarea,#ask input[type=text]{display:block;width:100%;background:rgba(255,255,255,.035);
+  border:1px solid rgba(255,255,255,.13);color:inherit;font:inherit;font-size:15px;
+  padding:14px 16px;border-radius:0;outline:none;transition:border-color .18s var(--ease),background .18s var(--ease)}
+#ask textarea{min-height:132px;resize:vertical}
+#ask textarea:focus,#ask input[type=text]:focus{border-color:rgba(255,255,255,.34);background:rgba(255,255,255,.05)}
+#ask .askrow{margin-top:var(--s-6)}
+#ask .askfoot{display:flex;align-items:center;justify-content:flex-end;gap:18px;margin-top:14px}
+#ask .askcount{font-family:var(--font-mono);font-size:12px;color:rgba(255,255,255,.4)}
+#ask .asknote{margin-top:12px;font-size:13px;line-height:1.6;color:rgba(255,255,255,.45)}
+#ask .asklist{margin-top:var(--s-7);max-height:36vh;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+#ask .ask-entry{padding:var(--s-7) 0;border-top:1px solid rgba(255,255,255,.09);
+  transition:opacity .14s var(--ease)}
+#ask .ask-q{font-size:17px;font-weight:600;line-height:1.45;color:#f2f2f0}
+#ask .ask-a{margin-top:8px;font-size:15px;line-height:1.65;color:rgba(255,255,255,.74)}
+#ask .ask-meta{margin-top:10px;font-family:var(--font-mono);font-size:11.5px;
+  letter-spacing:.04em;color:rgba(255,255,255,.38)}
+#ask .askempty{padding:var(--s-7) 0;border-top:1px solid rgba(255,255,255,.09);
+  font-size:14px;color:rgba(255,255,255,.42)}
+@media (hover:hover) and (pointer:fine){
+  #ask .asklist:has(.ask-entry:hover) .ask-entry:not(:hover){opacity:.35}
+}
+@media (max-width:760px){
+  .pcard .pv{width:min(320px,calc(100vw - 32px))}
+  #ask .askform{margin-top:var(--s-6)}
+  #ask textarea{min-height:72px;font-size:14px;padding:10px 12px}
+  #ask input[type=text]{font-size:14px;padding:11px 12px}
+  #ask .askrow{margin-top:12px}
+  #ask .askfoot{margin-top:10px;justify-content:space-between}
+  #ask .pbtn{width:auto!important;padding:0 20px!important;min-width:0!important}
+  #ask .asknote{margin-top:8px;font-size:12px;line-height:1.5}
+  #ask .asklist{margin-top:12px;max-height:26vh}
+  #ask .ask-entry{padding:14px 0}
+}
+
+/* ===== skills: the reference's feature grid — joined cells, one shared border,
+   no gaps, no radius, icon and title on one line, rows sized to their content.
+   The selectors are deliberately specific: variant.css pins #skills with its own
+   !important grid, and this has to land after it. ===== */
+body #skills .skills.skills--tiles{display:grid!important;column-count:unset!important;
+  grid-template-columns:repeat(auto-fit,minmax(320px,1fr))!important;gap:0!important;
+  background:transparent!important;border:1px solid rgba(255,255,255,.13)!important;
+  border-right:0!important;border-bottom:0!important;
+  grid-auto-rows:min-content!important;align-items:stretch!important;align-content:start!important}
+body #skills .skills.skills--tiles .sk{background:#08080a!important;border:0!important;
+  border-right:1px solid rgba(255,255,255,.13)!important;border-bottom:1px solid rgba(255,255,255,.13)!important;
+  border-radius:0!important;
+  margin:0!important;padding:17px 22px 18px!important;height:100%;min-height:0!important;
+  display:flex!important;flex-direction:column;justify-content:flex-start;gap:0!important}
+body #skills .skills.skills--tiles .sk:hover{background:#0b0b0e!important;border-right:1px solid rgba(255,255,255,.13)!important;border-bottom:1px solid rgba(255,255,255,.13)!important;border-top:0!important;border-left:0!important}
+body #skills .skills.skills--tiles .sk .n{display:none!important}
+body #skills .skills.skills--tiles .sk h3{display:flex;align-items:center;gap:9px;margin:0 0 10px!important;
+  font-family:var(--font-mono)!important;font-size:14.5px!important;font-weight:600!important;
+  letter-spacing:-.005em!important;line-height:1.2!important;min-height:0;color:#f1f1ef}
+body #skills .skills.skills--tiles .sk h3 .sk-i{display:inline-flex;flex:0 0 auto;opacity:.8}
+body #skills .skills.skills--tiles .sk ul.plain{margin:0!important;padding:0!important;list-style:none;
+  font-family:var(--font-mono)!important;font-size:12px!important;line-height:1.62!important;
+  color:rgba(255,255,255,.6)!important;column-gap:0!important;row-gap:0!important}
+body #skills .skills.skills--tiles .sk ul.plain li{padding:0 0 0 12px!important;margin:0!important;
+  position:relative;font-size:12px!important;line-height:1.62!important;color:rgba(255,255,255,.6)!important}
+body #skills .skills.skills--tiles .sk ul.plain li::before{content:"";position:absolute;left:0;top:.78em;
+  width:4px;height:1px;background:rgba(255,255,255,.34)}
+@media (max-width:760px){
+  /* the reel gives every panel one screen and nothing scrolls, so the grid keeps
+     two columns on a phone and tightens the type to stay inside it */
+  body #skills .skills.skills--tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body #skills .skills.skills--tiles .sk{padding:6px 9px 7px!important}
+  body #skills .skills.skills--tiles .sk h3{font-size:11px!important;margin:0 0 4px!important;gap:5px;line-height:1.2!important}
+  body #skills .skills.skills--tiles .sk h3 .sk-i svg{width:11px;height:11px}
+  body #skills .skills.skills--tiles .sk ul.plain li{font-size:9.8px!important;line-height:1.26!important;padding-left:8px!important}
+  body #skills .skills.skills--tiles .sk ul.plain li::before{top:.62em;width:3px}
+}

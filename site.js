@@ -287,9 +287,10 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
         n.innerHTML = inner; g.insertBefore(n, el); return n;
       };
       var r = mk('ca r', el.innerHTML), b = mk('ca b', el.innerHTML);
-      var sl = BANDS.map(function (bd) {
+      var sl = BANDS.map(function (bd, bi) {
         var n = document.createElement('span'); n.className = 'slice'; n.setAttribute('aria-hidden', 'true'); n.innerHTML = el.innerHTML;
         n.style.clipPath = 'inset(' + bd[0] + '% 0 ' + (100 - bd[1]) + '% 0)';
+        n.style.color = bi % 2 ? 'var(--split-b)' : 'var(--split-r)';
         g.appendChild(n); return n;
       });
       return { grp: g, base: el, r: r, b: b, sl: sl };
@@ -325,13 +326,21 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
     }
 
     function paint(i, o, split, sl) {
-      /* the role fades out and in; nothing slides, nothing splits */
+      /* the role arrives chromatically: red and blue copies split away from the
+         text and the clipped bands slide, then everything settles as it lands.
+         offsets are margins, because the centred hero pins transform. */
       var it = LN[i];
       if (!it) return;
       it.grp.style.opacity = o;
-      if (it.r) { it.r.style.transform = ''; it.r.style.opacity = 0; }
-      if (it.b) { it.b.style.transform = ''; it.b.style.opacity = 0; }
-      it.sl.forEach(function (n) { n.style.transform = ''; n.style.opacity = 0; });
+      var sp = split || 0;
+      if (it.r) { it.r.style.marginLeft = (-sp).toFixed(2) + 'px'; it.r.style.opacity = sp ? (0.55 * o) : 0; }
+      if (it.b) { it.b.style.marginLeft = sp.toFixed(2) + 'px'; it.b.style.opacity = sp ? (0.55 * o) : 0; }
+      it.sl.forEach(function (n, k) {
+        var d = (sl && sl[k]) ? sl[k] : 0;
+        n.style.marginLeft = d.toFixed(2) + 'px';
+        n.style.marginTop = (-d * 0.3).toFixed(2) + 'px';
+        n.style.opacity = d ? (0.8 * o) : 0;
+      });
     }
     function clearAll() { LN.forEach(function (it) { it.grp.style.opacity = 0; }); }
 
@@ -378,7 +387,8 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
       LN.forEach(function (it) {
         it.grp.style.opacity = 0;
         it.r.style.transform = ''; it.b.style.transform = '';
-        it.sl.forEach(function (n) { n.style.transform = ''; n.style.opacity = 0; });
+        it.r.style.marginLeft = ''; it.b.style.marginLeft = '';
+        it.sl.forEach(function (n) { n.style.transform = ''; n.style.opacity = 0; n.style.marginLeft = ''; n.style.marginTop = ''; });
       });
       lineEl.style.transform = '';
       unslide();
@@ -768,4 +778,129 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
   window.addEventListener('scrollend', dedupe);
   window.addEventListener('resize', dedupe);
   document.addEventListener('DOMContentLoaded', dedupe);
+})();
+
+/* ---------- project cards: a preview panel pinned to the hovered card ----------
+   geometry and timing follow the reference: 400px panel, 0.15s fade, 0.2s
+   ease-out scale from .96 with a 4.8px drop, and every other card in the grid
+   dims to .35 while one is hovered. */
+(function () {
+  var cards = [].slice.call(document.querySelectorAll('.pcard'));
+  if (!cards.length) return;
+  cards.forEach(function (c) {
+    var shot = c.getAttribute('data-shot');
+    var h3 = c.querySelector('h3');
+    var note = c.querySelector('.note');
+    var body = c.querySelector('.pc-body');
+    var go = c.querySelector('.go');
+    var href = go ? go.getAttribute('href') : '';
+    var pv = document.createElement('div');
+    pv.className = 'pv';
+    pv.setAttribute('aria-hidden', 'true');
+
+    var bar = document.createElement('div');
+    bar.className = 'pv-bar';
+    var host = href ? href.replace(/^https?:\/\//, '').replace(/\/$/, '') : 'case study';
+    var dots = document.createElement('span'); dots.className = 'pv-dots';
+    var lab = document.createElement('span'); lab.className = 'pv-host'; lab.textContent = host;
+    bar.appendChild(dots); bar.appendChild(lab);
+    pv.appendChild(bar);
+
+    if (shot) {
+      var im = document.createElement('img');
+      im.src = shot; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
+      pv.appendChild(im);
+    } else {
+      var bd = document.createElement('div');
+      bd.className = 'pv-body';
+      var t = document.createElement('b'); t.textContent = h3 ? h3.textContent : '';
+      bd.appendChild(t);
+      if (note) { var e = document.createElement('em'); e.textContent = note.textContent; bd.appendChild(e); }
+      if (body) { var p = document.createElement('p'); p.textContent = body.textContent; bd.appendChild(p); }
+      pv.appendChild(bd);
+    }
+    c.appendChild(pv);
+
+    c.addEventListener('pointerenter', function () {
+      var r = c.getBoundingClientRect();
+      c.classList.toggle('pv-below', r.top < 360);
+    });
+  });
+})();
+
+/* ---------- the ask section: the form opens a prefilled mail, the answers
+   are published from answers.json in the repo ---------- */
+(function () {
+  var f = document.getElementById('askForm');
+  if (!f) return;
+  var q = document.getElementById('askQ');
+  var nm = document.getElementById('askN');
+  var count = document.getElementById('askCount');
+  var note = document.getElementById('askNote');
+  var list = document.getElementById('askList');
+  var MAX = 500;
+  var TO = 'khaledanter1080@gmail.com';
+
+  function sync() { if (count) count.textContent = Math.max(0, MAX - q.value.length); }
+  q.addEventListener('input', sync);
+  sync();
+
+  f.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var text = (q.value || '').trim();
+    if (!text) { q.focus(); return; }
+    var who = (nm && nm.value ? nm.value : '').trim();
+    var body = text + (who ? '\n\n- ' + who : '');
+    window.location.href = 'mailto:' + TO +
+      '?subject=' + encodeURIComponent('Question from the site') +
+      '&body=' + encodeURIComponent(body);
+    if (note) note.textContent = 'Your mail app opens with the question filled in. Send it and I will answer it here.';
+  });
+
+  function empty() {
+    list.innerHTML = '';
+    var p = document.createElement('p');
+    p.className = 'askempty';
+    p.textContent = 'No questions yet. Yours can be the first.';
+    list.appendChild(p);
+  }
+  fetch('answers.json', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (items) {
+      if (!Array.isArray(items) || !items.length) { empty(); return; }
+      items.slice().reverse().forEach(function (it) {
+        var d = document.createElement('div'); d.className = 'ask-entry';
+        var qp = document.createElement('p'); qp.className = 'ask-q'; qp.textContent = it.q || '';
+        var ap = document.createElement('p'); ap.className = 'ask-a'; ap.textContent = it.a || '';
+        d.appendChild(qp); d.appendChild(ap);
+        if (it.date) { var m = document.createElement('p'); m.className = 'ask-meta'; m.textContent = it.date; d.appendChild(m); }
+        list.appendChild(d);
+      });
+    })
+    .catch(empty);
+})();
+
+/* ---------- skills: a small line icon beside each title, as in the reference ---------- */
+(function () {
+  var ICONS = {
+    'Software Testing': '<circle cx="7.5" cy="7.5" r="5.6"/><path d="M5.1 7.6l1.7 1.7 3.2-3.4"/>',
+    'Web and Mobile Testing': '<rect x="1.6" y="2.6" width="8.4" height="6"/><rect x="8.6" y="5.6" width="4.8" height="7.8" rx="1"/>',
+    'API Testing': '<path d="M5.6 3.2c-1.4 0-1.6.7-1.6 2s-.5 2.3-2 2.3c1.5 0 2 .9 2 2.3s.2 2 1.6 2"/><path d="M9.4 3.2c1.4 0 1.6.7 1.6 2s.5 2.3 2 2.3c-1.5 0-2 .9-2 2.3s-.2 2-1.6 2"/>',
+    'Test Management and Tools': '<rect x="1.8" y="2.4" width="11.4" height="3.2"/><rect x="1.8" y="9.4" width="11.4" height="3.2"/><path d="M4.2 4h.01M4.2 11h.01"/>',
+    'Technical and Security': '<path d="M7.5 1.8l4.7 1.7v3.7c0 2.6-1.9 4.6-4.7 5.9-2.8-1.3-4.7-3.3-4.7-5.9V3.5z"/><path d="M5.4 7.5l1.5 1.5 2.8-2.9"/>',
+    'Client Side': '<path d="M4.6 4.4L1.9 7.5l2.7 3.1"/><path d="M10.4 4.4l2.7 3.1-2.7 3.1"/><path d="M8.7 2.6l-2.4 9.8"/>',
+    'Server Side': '<rect x="1.8" y="2.6" width="11.4" height="4"/><rect x="1.8" y="8.4" width="11.4" height="4"/><path d="M4.1 4.6h.01M4.1 10.4h.01"/>'
+  };
+  var FALLBACK = '<circle cx="7.5" cy="7.5" r="5.4"/>';
+  [].slice.call(document.querySelectorAll('.skills--tiles .sk')).forEach(function (sk) {
+    var h = sk.querySelector('h3');
+    if (!h || h.querySelector('.sk-i')) return;
+    var d = ICONS[sk.getAttribute('data-t')] || FALLBACK;
+    var sp = document.createElement('span');
+    sp.className = 'sk-i';
+    sp.setAttribute('aria-hidden', 'true');
+    sp.innerHTML = '<svg viewBox="0 0 15 15" width="15" height="15" fill="none" stroke="currentColor" ' +
+      'stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+    h.insertBefore(sp, h.firstChild);
+  });
 })();
