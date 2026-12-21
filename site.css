@@ -838,3 +838,56 @@ html.flip body #garden-panel{overflow:hidden!important}
   .pind b{width:3px;height:12px}
   .pind b.on{height:21px}
 }
+
+/* ===== one page for the garden and the ask ===== */
+.page--both .two{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-12)}
+@media (min-width:1081px){
+  .page--both .two{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:var(--s-14);align-items:start}
+}
+.page--both .twoL,.page--both .twoR{min-width:0}
+.page--both .askblock{min-width:0}
+@media (min-width:1081px){.page--both .askblock{border-left:1px solid rgba(255,255,255,.08);padding-left:var(--s-14)}}
+@media (max-width:1080px){
+  .page--both .askblock{margin-top:var(--s-12);padding-top:var(--s-12);border-top:1px solid rgba(255,255,255,.08)}
+}
+/* the merged page is taller than one screen on a phone, so it scrolls inside itself */
+html.flip body #garden-panel{overflow-y:auto!important}
+
+/* two words that must stay together */
+.nw{white-space:nowrap;display:inline-block}
+
+/* ===== the ask: one small box, no name, nothing else ===== */
+#ask .askform{margin-top:var(--s-5)!important;max-width:440px!important}
+#ask textarea{min-height:64px!important;height:64px!important;font-size:14px!important;padding:10px 12px!important;border-radius:10px!important}
+#ask .askfoot{margin-top:10px!important;justify-content:flex-start!important}
+#ask .askfoot .pbtn{padding:0 20px!important;min-width:0!important}
+#ask .asknote{margin-top:8px!important;font-size:12px!important;line-height:1.5!important}
+#ask .asklist{margin-top:var(--s-6)!important;max-height:22vh!important}
+@media (max-width:760px){
+  #ask textarea{min-height:56px!important;height:56px!important}
+  #ask .asklist{max-height:none!important}
+}
+
+/* ===== phone: the page head stacks, and its title never breaks badly ===== */
+@media (max-width:760px){
+  body .phead{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:12px!important}
+  body .phead h1,body .phead h2{width:100%!important;max-width:none!important;margin:0!important}
+  body .phead .lede{width:100%!important;max-width:none!important;margin:0!important;text-align:left!important}
+  body #about .phead--centre{text-align:left!important;align-items:flex-start!important}
+  body #about .phead--centre .lede{text-align:left!important}
+  body #links .phead .lede{width:100%!important}
+  body .sechead h2{font-size:clamp(22px,7vw,30px)!important;letter-spacing:-.01em!important;line-height:1.15!important}
+  body .sechead{gap:10px!important}
+}
+
+/* ===== the about head: the box sizes itself, the heading gets its room ===== */
+@media (min-width:761px){
+  body #about .phead--centre{height:auto!important;min-height:0!important;display:block!important;
+    padding:0!important;border:0!important;margin:0 auto var(--s-12)!important;max-width:1100px!important}
+  body #about .phead--centre h2{max-width:none!important;width:auto!important;margin:0 0 16px!important;
+    font-size:clamp(40px,5.4vw,78px)!important;line-height:1.02!important;text-align:center!important}
+  body #about .phead--centre .lede{width:auto!important;max-width:56ch!important;margin:0 auto!important;text-align:center!important}
+}
+@media (max-width:760px){
+  body .sechead h2{font-size:clamp(18px,5.6vw,30px)!important;white-space:normal!important;max-width:100%!important;overflow-wrap:break-word!important}
+}

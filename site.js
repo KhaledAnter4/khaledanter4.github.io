@@ -633,7 +633,7 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
       '#top':      { ids: ['top'],                 label: 'Home' },
       '#about':    { ids: ['about', 'skills', 'certs'], label: 'About' },
       '#projects': { ids: ['pdev', 'ptest'],       label: 'Projects' },
-      '#contact':  { ids: ['links', 'garden-panel', 'ask', 'foot'], label: 'Contact' }
+      '#contact':  { ids: ['links', 'garden-panel', 'foot'], label: 'Contact' }
     };
     var SUBS = {
       '#projects': [['pdev', 'Development'], ['ptest', 'Testing']]

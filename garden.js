@@ -63,8 +63,7 @@ form.innerHTML='<div class="gl-fhead"><span>Plant your name</span><button type="
 layer.appendChild(form);
 
 var pop=document.createElement('div'); pop.className='gl-pop'; pop.hidden=true;
-pop.innerHTML='<button type="button" class="gl-x" aria-label="Close">Close</button><b class="gl-pn"></b><span class="gl-pw"></span><p class="gl-pm"></p>'+
- '<div class="gl-pact"><button type="button">Edit</button><button type="button">Remove</button></div>';
+pop.innerHTML='<button type="button" class="gl-x" aria-label="Close">Close</button><b class="gl-pn"></b><span class="gl-pw"></span><p class="gl-pm"></p>';
 layer.appendChild(pop);
 document.body.appendChild(layer);
 /* the note card lives on the page, not inside the fading garden layer, so the
@@ -816,7 +815,7 @@ function bird(t,B){
 }
 /* a click on the field sends the perched bird on to the next tree */
 document.addEventListener('pointerdown',function(e){
-  if(e.target.closest('a,button,input,label,form')) return;
+  if(e.target&&e.target.closest&&e.target.closest('a,button,input,label,form')) return;
   if(!BIRD.flying){ BIRD.flying=true; BIRD.t0=performance.now(); }
 },true);
 
@@ -867,18 +866,34 @@ function starAt(x,y){
   }
   return best;
 }
+/* a plant is a hit target too: tap the tree or the flower and it says who put it there */
+function plantAt(x,y){
+  var best=-1,bd=1e9;
+  for(var i=0;i<plants.length;i++){
+    var p=plants[i], halfW=Math.max(18,p.hgt*0.45), top=p.y-p.hgt-6, bot=p.y+10;
+    if(y>=top&&y<=bot&&Math.abs(p.x-x)<=halfW){
+      var d=Math.hypot(p.x-x,(p.y-p.hgt*0.5)-y);
+      if(d<bd){ bd=d; best=i; }
+    }
+  }
+  return best;
+}
 document.addEventListener('click',function(e){
-  if(e.target.closest('a,button,input,label,form')) return;
+  if(e.target&&e.target.closest&&e.target.closest('a,button,input,label,form')) return;
+  var pi=plantAt(e.clientX,e.clientY);
+  if(pi>=0){ var pl=plants[pi]; sel=-1; openPop({e:pl.e,x:pl.x,y:pl.y-pl.hgt,above:true}); return; }
   var i=starAt(e.clientX,e.clientY);
   if(i<0){ return; }
   sel=i; openPop(stars[i]);
 });
 function openPop(s){
   var n=document.querySelector('.gl-pn'), w=document.querySelector('.gl-pw'), m=document.querySelector('.gl-pm');
-  n.textContent=(s.e.n&&s.e.n.trim())?s.e.n:'Visitor'; w.textContent='left '+Math.max(1,Math.round((Date.now()-s.e.t)/60000))+'m ago';
+  n.textContent=(s.e.n&&s.e.n.trim())?s.e.n:'Visitor';
+  w.textContent='left '+Math.max(1,Math.round((Date.now()-s.e.t)/60000))+'m ago';
   m.textContent=s.e.m||'';
   pop.hidden=false;
-  var px=Math.min(W-320,Math.max(12,s.x-140)), py=Math.min(H-160,Math.max(12,s.y+18));
+  var px=Math.min(W-320,Math.max(12,s.x-140));
+  var py=s.above?Math.max(12,s.y-140):Math.min(H-160,Math.max(12,s.y+18));
   pop.style.left=px+'px'; pop.style.top=py+'px';
 }
 function closePop(){ pop.hidden=true; sel=-1; }
