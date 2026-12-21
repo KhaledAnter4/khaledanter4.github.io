@@ -892,8 +892,10 @@ function openPop(s){
   w.textContent='left '+Math.max(1,Math.round((Date.now()-s.e.t)/60000))+'m ago';
   m.textContent=s.e.m||'';
   pop.hidden=false;
-  var px=Math.min(W-320,Math.max(12,s.x-140));
-  var py=s.above?Math.max(12,s.y-140):Math.min(H-160,Math.max(12,s.y+18));
+  /* measure the card after it has content, then keep it inside the window */
+  var pw=pop.offsetWidth||320, ph=pop.offsetHeight||160;
+  var px=Math.min(Math.max(12,W-pw-12),Math.max(12,s.x-pw/2));
+  var py=s.above?Math.max(12,s.y-ph-14):Math.min(Math.max(12,H-ph-12),Math.max(12,s.y+18));
   pop.style.left=px+'px'; pop.style.top=py+'px';
 }
 function closePop(){ pop.hidden=true; sel=-1; }

@@ -891,3 +891,9 @@ html.flip body #garden-panel{overflow-y:auto!important}
 @media (max-width:760px){
   body .sechead h2{font-size:clamp(18px,5.6vw,30px)!important;white-space:normal!important;max-width:100%!important;overflow-wrap:break-word!important}
 }
+
+/* the plant card: padding counted inside its width, and never wider than the phone */
+.gl-pop{box-sizing:border-box!important}
+@media (max-width:760px){
+  .gl-pop{width:calc(100vw - 24px)!important;max-width:calc(100vw - 24px)!important;left:12px!important;box-sizing:border-box!important}
+}
