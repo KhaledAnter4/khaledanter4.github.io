@@ -56,7 +56,7 @@ layer.appendChild(plus);
 
 var form=document.createElement('form'); form.className='gl-form'; form.id='gl-form'; form.noValidate=true;
 form.innerHTML='<div class="gl-fhead"><span>Plant your name</span><button type="button" class="gl-x" aria-label="Close">Close</button></div>'+
- '<label class="gl-f"><span>Your name</span><input name="name" type="text" maxlength="24" autocomplete="nickname" placeholder="who you are" required></label>'+
+ '<label class="gl-f"><span>Your name <em>optional</em></span><input name="name" type="text" maxlength="24" autocomplete="nickname" placeholder="leave it blank and you show as Visitor"></label>'+
  '<label class="gl-f"><span>A note <em>optional</em></span><input name="note" type="text" maxlength="140" placeholder="something to leave in the sky"></label>'+
  '<p class="gl-priv">Your name and note appear on this page for everyone who visits.</p>'+
  '<div class="gl-frow"><button type="submit" class="gl-send">Plant it</button><span class="gl-say" role="status" aria-live="polite"></span></div>';
@@ -118,7 +118,7 @@ function bands(){
   /* nothing may touch the hairline above the band: leave a clear gap */
   var clear=Math.max(14,Math.round(B*0.14));
   var capH=Math.max(48,Math.min(maxH,Math.round(B-clear)));
-  return {band:B,groundY:H-6,skyTop:skyTop,skyBottom:skyBottom,maxH:Math.min(capH,Math.round(H*0.20)),capH:capH};
+  return {band:B,groundY:H-6,skyTop:skyTop,skyBottom:skyBottom,maxH:Math.min(capH,Math.round(H*0.16)),capH:capH};
 }
 
 function textRects(){
@@ -179,7 +179,7 @@ function build(){
       /* flat 2D: one row, one baseline, one scale. no depth rows, no back row. */
       p.z=1; p.s=1;
       p.x=pad+span*slot+(b-0.5)*(span/Math.max(10,shown*1.6));
-      p.hgt=Math.min(B.maxH,(78+96*c));
+      p.hgt=Math.min(B.maxH,Math.max(H*0.07,Math.min(H*0.16,78+96*c)));
       p.tint=Math.floor(h('gr'+c)*3);
     }else{
       p.x=pad+span*slot+(b-0.5)*(span/Math.max(8,shown*1.7));
@@ -765,6 +765,30 @@ function draw(t){
   /* plants, far to near */
   var order=plants.slice().sort(function(a,b){return (a.z||1)-(b.z||1);});
   for(var k2=0;k2<order.length;k2++){ if(V===3) blockPlant(order[k2],t); else plant(order[k2],t); }
+  bird(t,B);
+}
+
+/* the bird: it crosses from one tree top to the next, wings working */
+function bird(t,B){
+  if(!plants.length) return;
+  var n=plants.length, span=4600;
+  var i0=Math.floor(t/span)%n, i1=(i0+1)%n;
+  var p0=plants[i0], p1=plants[i1]||plants[i0];
+  var f=(t%span)/span;
+  var e=f<0.5?2*f*f:1-Math.pow(-2*f+2,2)/2;
+  var y0=p0.y-p0.hgt*0.94, y1=p1.y-p1.hgt*0.94;
+  var x=p0.x+(p1.x-p0.x)*e;
+  var y=y0+(y1-y0)*e-Math.sin(f*Math.PI)*34;
+  var dir=(p1.x>=p0.x)?1:-1, flap=Math.sin(t*0.014);
+  cvs.save(); cvs.translate(x,y); cvs.scale(dir,1);
+  cvs.globalAlpha=0.92; cvs.fillStyle=C.trunk;
+  cvs.beginPath(); cvs.ellipse(0,0,3.4,2.1,0,0,6.28318); cvs.fill();
+  cvs.beginPath(); cvs.moveTo(3.2,-0.4); cvs.lineTo(5.8,0.3); cvs.lineTo(3.2,1.0); cvs.closePath(); cvs.fill();
+  cvs.strokeStyle=C.trunk; cvs.lineWidth=1.15; cvs.lineCap='round';
+  var wy=-1.4-flap*3.4;
+  cvs.beginPath(); cvs.moveTo(-0.6,-0.6); cvs.quadraticCurveTo(-3.4,wy-2.2,-6.4,wy); cvs.stroke();
+  cvs.beginPath(); cvs.moveTo(0.6,-0.6); cvs.quadraticCurveTo(2.6,wy-1.6,4.8,wy-0.4); cvs.stroke();
+  cvs.globalAlpha=1; cvs.restore();
 }
 
 function step(){
@@ -822,7 +846,7 @@ document.addEventListener('click',function(e){
 });
 function openPop(s){
   var n=document.querySelector('.gl-pn'), w=document.querySelector('.gl-pw'), m=document.querySelector('.gl-pm');
-  n.textContent=s.e.n; w.textContent='left '+Math.max(1,Math.round((Date.now()-s.e.t)/60000))+'m ago';
+  n.textContent=(s.e.n&&s.e.n.trim())?s.e.n:'Visitor'; w.textContent='left '+Math.max(1,Math.round((Date.now()-s.e.t)/60000))+'m ago';
   m.textContent=s.e.m||'';
   pop.hidden=false;
   var px=Math.min(W-320,Math.max(12,s.x-140)), py=Math.min(H-160,Math.max(12,s.y+18));
@@ -842,8 +866,7 @@ form.querySelector('.gl-x').addEventListener('click',function(){ setForm(false);
 form.addEventListener('submit',function(e){
   e.preventDefault();
   var ni=form.querySelector('input[name=name]'), mi=form.querySelector('input[name=note]'), say=form.querySelector('.gl-say');
-  var nm=(ni.value||'').trim().slice(0,24);
-  if(!nm){ say.textContent='a name, so the garden knows who you are'; say.classList.add('bad'); ni.focus(); return; }
+  var nm=(ni.value||'').trim().slice(0,24) || 'Visitor';
   var msg=(mi.value||'').trim().slice(0,140);
   say.classList.remove('bad'); say.textContent='planting\u2026';
   var entry={id:(window.NotesStore&&window.NotesStore.makeId)?window.NotesStore.makeId():(Date.now().toString(36)+Math.random().toString(36).slice(2,6)),
