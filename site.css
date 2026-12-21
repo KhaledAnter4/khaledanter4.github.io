@@ -1251,3 +1251,49 @@ html body .gl-form.on{visibility:visible;opacity:1;pointer-events:auto;transform
 .phead .avail .avail-dot{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:var(--accent);
   box-shadow:0 0 0 3px rgba(76,143,107,.16),0 0 12px rgba(76,143,107,.55)}
 @media (max-width:760px){.phead .avail{font-size:9.5px;letter-spacing:.10em;gap:8px;margin-top:12px}}
+
+/* ---- 7:11pm batch ---------------------------------------------------- */
+/* the hero sentence: two balanced lines at desktop, and it stays its own block */
+@media (min-width:900px){
+  body.page-home #top .hero .sub{max-width:530px!important;width:530px!important;text-wrap:balance;font-size:var(--type-lead)}
+}
+/* the contact header: the heading on one line, its sentence directly under it,
+   the availability line on its own row above the rule */
+@media (min-width:900px){
+  html body #links .phead--inline{display:block!important}
+  html body #links .phead--inline h2{max-width:none!important;white-space:nowrap!important}
+  html body #links .phead--inline .lede{margin:16px 0 0!important;max-width:54ch!important}
+  html body #links .phead--inline .avail{margin:0 0 18px!important}
+}
+/* a section subtitle, in the same mono register as the section labels */
+.secsub{margin:14px 0 0;font-family:var(--font-mono);font-size:var(--type-label);
+  letter-spacing:var(--track-label);text-transform:uppercase;color:var(--ink-3)}
+/* a monochrome mark on each contact row, in the row's own register */
+.links .k{display:flex!important;align-items:center!important;gap:8px!important}
+.links .ico{width:14px;height:14px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.4;
+  stroke-linecap:round;stroke-linejoin:round;opacity:.7;transition:opacity .18s ease}
+.links a:hover .ico,.links .static:hover .ico{opacity:1}
+/* the rows that are not links still answer the cursor the way the links do */
+.links .static{border:var(--hairline) solid transparent;border-radius:6px;transition:background .18s ease,border-color .18s ease}
+.links .static:hover{background:var(--tint,rgba(255,255,255,.05));border-color:rgba(255,255,255,.16)}
+.cvrow{transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
+.cvrow:hover{background:rgba(212,164,74,.10);border-color:rgba(212,164,74,.28);
+  box-shadow:0 10px 26px rgba(0,0,0,.35)}
+/* the clock keeps its box: the digits change but the table never moves */
+body .meta .row--clock{min-height:1.5em;flex-wrap:nowrap}
+body #clock{display:block;min-width:10ch;white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}
+.links .static:hover .v{color:var(--ink)}
+.cvrow:hover .go{color:var(--ink)}
+.cvrow:hover .go i{background:var(--accent)}
+/* the home table's resting offset, set from the first painted frame: the script
+   that pins it to 26px from the window edge re-read the panel padding after 600ms
+   and moved the table 114px sideways when it settled. This is that same resting
+   value (26px minus the 200px padding the wide layout locks in), so nothing moves. */
+@media (min-width:901px){
+  /* the wide layout locks a 200px right padding on the home panel from a script
+     that runs after the first paint; the table then moves 86px left and a second
+     script moves it back. Both are set here instead, so the first painted frame
+     already has the resting layout. */
+  body.page-home #top{padding-right:200px!important}
+  body.page-home #top .meta{right:-174px!important}
+}
