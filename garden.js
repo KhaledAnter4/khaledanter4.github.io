@@ -1133,31 +1133,44 @@ function nextPerch(){
   return plantAnchor(T[i]);
 }
 
-/* the bird has three states.
-   travel: from one plant to the next, 2.2-4.0s, on an arc;
-   perch:  sits on a tree for 3.2-5.2s, then travels again;
-   orbit:  when the cursor comes within 180px of a tree's crown it flies to the
-           cursor and circles it at 46px radius, 1.55 rad/s, and only leaves when
-           the cursor is more than 250px from every tree (the gap is hysteresis,
-           so it does not flicker at the edge). */
+/* the bird has five states.
+   perch:      sits on a tree for 3.2-5.2s, then travels again;
+   travel:     from one plant to the next, 2.2-4.0s, on an arc;
+   toCursor:   the cursor came into the zone, so it flies from wherever it is to
+               the cursor, 0.95-2.0s scaled by the distance, and lands in orbit;
+   orbit:      circles the cursor at 46px radius, 1.55 rad/s, and stays with it
+               while the cursor moves or rests inside the zone;
+   fromCursor: the cursor left the zone, so it flies back to a tree, 1.5-2.2s,
+               spiralling as it goes, and perches. */
 function bird(t,B){
   if(!plants.length) return;
   var dt=Math.min(64,Math.max(0,t-(BIRD.last||t))); BIRD.last=t;
   if(!BIRD.x){ var a0=plantAnchor(plants[plants.length-1]); BIRD.x=a0.x; BIRD.y=a0.y; BIRD.dest=plants[plants.length-1]; }
 
-  /* the bird lives in the trees at the bottom. It only comes to the cursor when
-     the cursor comes down toward the ground, and it goes back up into the trees
-     as soon as the cursor rises away. */
-  var lowEnter=B.groundY-240, lowLeave=B.groundY-330;
-  var cursorLow=mouse.on&&!touchPointer&&mouse.y>=lowEnter;
-  var cursorGone=!mouse.on||touchPointer||mouse.y<lowLeave;
-  if(cursorLow&&BIRD.state!=='orbit'){
-    BIRD.state='orbit'; BIRD.t0=t;
-    BIRD.ang=Math.atan2(BIRD.y-mouse.y,BIRD.x-mouse.x);
+  /* the bird's zone is the band its own trees occupy: from just above the
+     tallest crown down to the ground, right across the garden. The top edge has
+     a gap so the bird does not flicker when the cursor sits on the boundary. */
+  var zTop=B.groundY-240;
+  for(var zi=0;zi<plants.length;zi++){
+    if(plants[zi].kind===0){ var ct=plants[zi].y-plants[zi].hgt; if(ct<zTop) zTop=ct; }
   }
-  if(BIRD.state==='orbit'&&cursorGone){
-    BIRD.state='travel'; BIRD.t0=t; BIRD.from={x:BIRD.x,y:BIRD.y};
-    BIRD.dur=1600+Math.random()*800; BIRD.dest0=nextPerch();
+  zTop-=40;
+  var zBot=B.groundY+60;
+  var inZone=mouse.on&&!touchPointer&&mouse.x>=0&&mouse.x<=W&&mouse.y>=zTop&&mouse.y<=zBot;
+  var outZone=!mouse.on||touchPointer||mouse.x<0||mouse.x>W||mouse.y<zTop-90||mouse.y>zBot+90;
+
+  /* the cursor comes into the zone: fly to it from wherever the bird is, its tree
+     included, over a distance-scaled arc. It is a real flight, never a jump. */
+  if(inZone&&BIRD.state!=='toCursor'&&BIRD.state!=='orbit'){
+    BIRD.state='toCursor'; BIRD.t0=t; BIRD.from={x:BIRD.x,y:BIRD.y};
+    BIRD.ang=Math.atan2(BIRD.y-mouse.y,BIRD.x-mouse.x);
+    var d0=Math.hypot(mouse.x-BIRD.x,mouse.y-BIRD.y);
+    BIRD.dur=Math.max(1200,Math.min(2200,700+d0*1.55));
+  }
+  /* the cursor leaves the zone: fly back to a tree, circling as it goes. */
+  if(outZone&&(BIRD.state==='orbit'||BIRD.state==='toCursor')){
+    BIRD.state='fromCursor'; BIRD.t0=t; BIRD.from={x:BIRD.x,y:BIRD.y};
+    BIRD.dur=1500+Math.random()*700; BIRD.dest0=nextPerch(); BIRD.ang0=BIRD.ang||0;
   }
 
   if(BIRD.state==='orbit'){
@@ -1167,6 +1180,31 @@ function bird(t,B){
     BIRD.y=mouse.y+Math.sin(BIRD.ang)*r*0.60-6;
     BIRD.dir=Math.cos(BIRD.ang)>=0?1:-1;
     BIRD.flap=Math.sin(t*0.013);
+  } else if(BIRD.state==='toCursor'){
+    var fT=Math.min(1,(t-BIRD.t0)/BIRD.dur);
+    var eT=fT<0.5?2*fT*fT:1-Math.pow(-2*fT+2,2)/2;
+    BIRD.ang+=dt*0.001*BIRD.SPIN*1.35;
+    var rT=BIRD.ORBIT_R*(0.86+0.14*Math.sin(t*0.0016));
+    var tx=mouse.x+Math.cos(BIRD.ang)*rT, ty=mouse.y+Math.sin(BIRD.ang)*rT*0.60-6;
+    BIRD.x=BIRD.from.x+(tx-BIRD.from.x)*eT;
+    BIRD.y=BIRD.from.y+(ty-BIRD.from.y)*eT-Math.sin(fT*Math.PI)*(28+Math.hypot(tx-BIRD.from.x,ty-BIRD.from.y)*0.10);
+    BIRD.dir=(tx>=BIRD.x)?1:-1;
+    BIRD.flap=Math.sin(t*0.012);
+    if(fT>=1){ BIRD.state='orbit'; BIRD.t0=t; }
+  } else if(BIRD.state==='fromCursor'){
+    var fB=Math.min(1,(t-BIRD.t0)/BIRD.dur);
+    var eB=fB<0.5?2*fB*fB:1-Math.pow(-2*fB+2,2)/2;
+    var B0=BIRD.from, B1=BIRD.dest0||nextPerch();
+    var ph=fB*Math.PI*2.4+(BIRD.ang0||0);
+    BIRD.x=B0.x+(B1.x-B0.x)*eB+Math.cos(ph)*30*(1-fB);
+    BIRD.y=B0.y+(B1.y-B0.y)*eB-Math.sin(fB*Math.PI)*(46+Math.abs(B1.x-B0.x)*0.05)+Math.sin(ph)*14*(1-fB);
+    BIRD.dir=(B1.x>=B0.x)?1:-1;
+    BIRD.flap=Math.sin(t*0.013);
+    if(fB>=1){
+      BIRD.state='perch'; BIRD.t0=t; BIRD.x=B1.x; BIRD.y=B1.y; BIRD.from=null; BIRD.dest0=null;
+      BIRD.perchFor=BIRD.PERCH_MIN+Math.random()*(BIRD.PERCH_MAX-BIRD.PERCH_MIN);
+      BIRD.shape=Math.floor(Math.random()*3);
+    }
   } else if(BIRD.state==='travel'){
     if(!BIRD.from) BIRD.from={x:BIRD.x,y:BIRD.y};
     if(!BIRD.dest0) BIRD.dest0=nextPerch();
