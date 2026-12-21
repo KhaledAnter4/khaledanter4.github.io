@@ -287,8 +287,13 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
         n.innerHTML = inner; g.insertBefore(n, el); return n;
       };
       var r = mk('ca r', el.innerHTML), b = mk('ca b', el.innerHTML);
-      /* no sliced bands: the whole word carries the smear, the way the reference does */
-      return { grp: g, base: el, r: r, b: b, sl: [] };
+      var sl = BANDS.map(function (bd, bi) {
+        var n = document.createElement('span'); n.className = 'slice'; n.setAttribute('aria-hidden', 'true'); n.innerHTML = el.innerHTML;
+        n.style.clipPath = 'inset(' + bd[0] + '% 0 ' + (100 - bd[1]) + '% 0)';
+        n.style.color = bi % 2 ? 'var(--split-b)' : 'var(--split-r)';
+        g.appendChild(n); return n;
+      });
+      return { grp: g, base: el, r: r, b: b, sl: sl };
     }
     var LN = LINES.map(build);
     /* the first role is on screen before any timer runs */
@@ -320,15 +325,22 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
       if (rh > 0) { lineEl.style.height = Math.ceil(rh) + 'px'; lineEl.style.minHeight = Math.ceil(rh) + 'px'; }
     }
 
-    function paint(i, o, split) {
+    function paint(i, o, split, sl) {
       /* the whole word is copied twice, once red and once cyan. The copies sit a
          few pixels out from the text, smeared and half faded, then close on it as
          the word arrives. Whole word, never sliced bands. */
       var it = LN[i];
       if (!it) return;
       it.grp.style.opacity = o;
-      if (it.r) it.r.style.opacity = 0;
-      if (it.b) it.b.style.opacity = 0;
+      var sp = split || 0;
+      if (it.r) { it.r.style.marginLeft = (-sp).toFixed(2) + 'px'; it.r.style.opacity = sp ? (0.55 * o) : 0; }
+      if (it.b) { it.b.style.marginLeft = sp.toFixed(2) + 'px'; it.b.style.opacity = sp ? (0.55 * o) : 0; }
+      (it.sl || []).forEach(function (n, k) {
+        var d = (sl && sl[k]) ? sl[k] : 0;
+        n.style.marginLeft = d.toFixed(2) + 'px';
+        n.style.marginTop = (-d * 0.3).toFixed(2) + 'px';
+        n.style.opacity = d ? (0.8 * o) : 0;
+      });
     }
     function clearAll() { LN.forEach(function (it) { it.grp.style.opacity = 0; }); }
 
@@ -431,14 +443,22 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
         var t = t0 + n * step; n++;
         if (t >= t1) { holdAt(to); return; }
         var p = Math.min(1, Math.max(0, (t - t0) / span));
-        /* out then in: the word fades away and the next one fades up in place */
-        var out = Math.max(0, 1 - p * 2.1), inn = Math.max(0, (p - 0.42) / 0.58);
-        paint(from, out, 0);
-        paint(to, inn, 0);
+        var k = Math.max(0, Math.min(NSTEP - 1, Math.round(p * NSTEP)));
+        var st = SEQ[k];
+        /* the hacker glitch: the word tears itself into red and blue slices, stutters,
+           disappears for a beat, then the next one snaps in the same way and settles */
+        if (p < 0.52) {
+          var flick = (n % 3 === 0) ? 0.25 : 1;
+          paint(from, st.o * flick, st.s, st.sl);
+          paint(to, 0, 0, null);
+        } else {
+          paint(from, 0, 0, null);
+          paint(to, Math.min(1, st.o * 1.15), st.s, st.sl);
+        }
       };
       var myRun = ++runId;
       reset();
-      paint(from, 1, 0); paint(to, 0, 0);
+      paint(from, 1, 0, null); paint(to, 0, 0, null);
       tick(); timer = setInterval(tick, step);
       setTimeout(function () { if (busy && myRun === runId) holdAt(to); }, (t1 - t0) + 400);
     }
@@ -622,6 +642,33 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
         subLinks[pair[0]] = a;
       });
     });
+    /* the same two rectangles inside the phone menu, between Projects and Contact */
+    var sheet = document.getElementById('sheet');
+    var subM = null;
+    if (sheet) {
+      var pLink = sheet.querySelector('a[href="#projects"]');
+      if (pLink) {
+        subM = document.createElement('div');
+        subM.className = 'navsub navsub--sheet';
+        subM.id = 'navsubSheet';
+        Object.keys(SUBS).forEach(function (owner) {
+          SUBS[owner].forEach(function (pair) {
+            var a = document.createElement('a');
+            a.className = 'nsi';
+            a.href = '#' + pair[0];
+            a.textContent = pair[1];
+            a.addEventListener('click', function (e) {
+              e.preventDefault();
+              if (sheet) sheet.classList.remove('open');
+              jump(pair[0]);
+            });
+            subM.appendChild(a);
+          });
+        });
+        pLink.parentNode.insertBefore(subM, pLink.nextSibling);
+      }
+    }
+
     /* the sub-pages ride inside the bar itself, between Projects and Contact */
     var anchor = null;
     items.forEach(function (a) { if (a.getAttribute('href') === '#contact') anchor = a; });
@@ -653,6 +700,7 @@ d.textContent=('0'+n.getDate()).slice(-2)+' '+M[n.getMonth()]+' '+n.getFullYear(
       });
       var open = !!(owner && SUBS[owner]);
       sub.classList.toggle('on', open);
+      if (subM) subM.classList.toggle('on', open);
       Object.keys(subLinks).forEach(function (id) {
         var on = id === panelId;
         subLinks[id].classList.toggle('on', on);
