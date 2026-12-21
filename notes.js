@@ -94,7 +94,8 @@
     /* newest first, which is the order the garden expects */
     read: function () {
       return sdk().then(function (s) {
-        return s.fs.getDocs(s.fs.query(s.fs.collection(s.db, COLLECTION), s.fs.limit(MAX_STORED)))
+        return s.fs.getDocs(s.fs.query(s.fs.collection(s.db, COLLECTION),
+            s.fs.orderBy('createdAt', 'desc'), s.fs.limit(MAX_STORED)))
           .then(function (snap) {
             var out = [];
             snap.forEach(function (d) { out.push(shape(d.id, d.data())); });
