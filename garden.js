@@ -1,0 +1,883 @@
+/* site-wide garden layer: stars are the only light */
+(function(){
+'use strict';
+var html=document.documentElement;
+var V=parseInt(html.getAttribute('data-variant')||'1',10);
+var P=new URLSearchParams(location.search);
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var SEED=Math.max(0,parseInt(P.get('seed')||'0',10));
+var FORCE_OPEN=P.get('plus')==='open';
+var OPEN_NOTE=P.get('note');
+var MAXP=V===3?44:(V===2?52:60);
+/* how the light behaves, per variant */
+/* sky: no glow, a plain darker field. points:false takes the last dots away too. */
+var SKY={glow:false,points:true};
+
+var LIGHT={1:{halo:8,glow:110,spill:.35,pool:.5,approach:86,arc:0},
+           2:{halo:17,glow:240,spill:1.0,pool:1.0,approach:120,arc:1},
+           3:{halo:12,glow:165,spill:.7,pool:.75,approach:70,arc:0}}[V]||{halo:10,glow:120,spill:.5,pool:.6,approach:90,arc:0};
+var mouse={x:-9999,y:-9999,on:false};
+function track(e){ mouse.x=e.clientX; mouse.y=e.clientY; mouse.on=true; hover=starAt(mouse.x,mouse.y); }
+document.addEventListener('pointermove',track,{passive:true});
+document.addEventListener('mousemove',track,{passive:true});
+document.addEventListener('pointerleave',function(){ mouse.on=false; });
+
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+var R=rng(SEED*7919+37);
+function h(s){var x=2166136261;for(var i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619);}return ((x>>>0)%100000)/100000;}
+
+/* the wall's own store. nothing is invented here: the garden plants the notes
+   that already exist on the site and writes new ones back through the same store. */
+var notes=[];
+function loadNotes(){
+  if(!(window.NotesStore&&window.NotesStore.read)){ sayLive(); return; }
+  window.NotesStore.read().then(function(list){
+    notes=list.slice().reverse();          /* the store is newest first; plants read oldest first */
+    build(); draw(performance.now()); sayLive();
+  }).catch(function(){ sayLive(); });
+}
+
+/* ---------- DOM ---------- */
+var layer=document.createElement('div'); layer.className='gl';
+var cv=document.createElement('canvas'); cv.className='gl-cv'; cv.setAttribute('aria-hidden','true');
+/* the drawn garden sits UNDER the page type, so a beam or a stem can never cross a headline */
+document.body.appendChild(cv);
+var wash=document.createElement('div'); wash.className='gl-wash'; wash.setAttribute('aria-hidden','true');
+document.body.appendChild(wash);
+
+var empty=document.createElement('p'); empty.className='gl-empty';
+empty.textContent='Nobody has planted yet. The first name becomes the first tree.';
+layer.appendChild(empty);
+
+var plus=document.createElement('button'); plus.type='button'; plus.className='gl-plus';
+plus.setAttribute('aria-expanded','false'); plus.setAttribute('aria-controls','gl-form');
+plus.innerHTML='<span class="gl-plus-g" aria-hidden="true">+</span><span class="gl-plus-l">Leave a name</span>';
+layer.appendChild(plus);
+
+var form=document.createElement('form'); form.className='gl-form'; form.id='gl-form'; form.noValidate=true;
+form.innerHTML='<div class="gl-fhead"><span>Plant your name</span><button type="button" class="gl-x" aria-label="Close">Close</button></div>'+
+ '<label class="gl-f"><span>Your name</span><input name="name" type="text" maxlength="24" autocomplete="nickname" placeholder="who you are" required></label>'+
+ '<label class="gl-f"><span>A note <em>optional</em></span><input name="note" type="text" maxlength="140" placeholder="something to leave in the sky"></label>'+
+ '<p class="gl-priv">Your name and note appear on this page for everyone who visits.</p>'+
+ '<div class="gl-frow"><button type="submit" class="gl-send">Plant it</button><span class="gl-say" role="status" aria-live="polite"></span></div>';
+layer.appendChild(form);
+
+var pop=document.createElement('div'); pop.className='gl-pop'; pop.hidden=true;
+pop.innerHTML='<button type="button" class="gl-x" aria-label="Close">Close</button><b class="gl-pn"></b><span class="gl-pw"></span><p class="gl-pm"></p>'+
+ '<div class="gl-pact"><button type="button">Edit</button><button type="button">Remove</button></div>';
+layer.appendChild(pop);
+document.body.appendChild(layer);
+/* ---------- what the empty space carries, one per variant ---------- */
+var side=document.createElement('aside'); side.className='gl-side';
+side.innerHTML='<span class="gl-k">Open to</span>'+
+ '<p class="gl-v">Software testing, automation and security roles.</p>'+
+ '<p class="gl-m">Cairo, Egypt \u00b7 remote</p>'+
+ '<a href="mailto:khaledanter1080@gmail.com">Say hello</a>';
+layer.appendChild(side);
+
+var live=document.createElement('p'); live.className='gl-live';
+layer.appendChild(live);
+
+
+function sayLive(){
+  if(!notes.length){
+    live.innerHTML='<span class="gl-k">Nobody has planted yet</span>';
+    empty.hidden=false; empty.textContent='Nobody has planted yet. The first name becomes the first tree.';
+    return;
+  }
+  if(overflowN>0){
+    empty.hidden=false;
+    empty.textContent=MAXP+' plants are on the ground, and '+(overflowN-MAXS>0?overflowN-MAXS:0)+' more notes are in the wall';
+  } else { empty.hidden=true; }
+  var last=notes[notes.length-1], m=Math.max(1,Math.round((Date.now()-last.t)/60000));
+  live.innerHTML='<span class="gl-k">Last planted</span><b>'+last.n.replace(/[<>&]/g,'')+'</b> '+(m<60?m+'m ago':Math.round(m/60)+'h ago');
+}
+sayLive();
+
+
+/* ---------- geometry ---------- */
+var overflowN=0,W=0,H=0,DPR=1,g=null,stars=[],plants=[],animals=[],spots=[],dust=[],ground=[],hover=-1,sel=-1,t0=performance.now(),revealed=false,formOpen=false;
+var cvs=cv.getContext('2d');
+
+function measure(){
+  DPR=Math.min(3,window.devicePixelRatio||1);
+  W=window.innerWidth; H=window.innerHeight;
+  cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+  cv.style.width=W+'px'; cv.style.height=H+'px';
+  cvs.setTransform(DPR,0,0,DPR,0,0); cvs.imageSmoothingEnabled=false;
+  build();
+}
+
+function bands(){
+  var cs=getComputedStyle(document.documentElement);
+  var B=parseFloat(cs.getPropertyValue('--band'))||150;
+  var navH=parseFloat(cs.getPropertyValue('--nav-h'))||88;
+  var skyTop=Math.max(46,navH-30);
+  var skyBottom=Math.min(H*0.36, skyTop+Math.max(96,H*0.22));
+  var maxH=Math.max(72,Math.round(B*1.6));
+  /* nothing may touch the hairline above the band: leave a clear gap */
+  var clear=Math.max(14,Math.round(B*0.14));
+  var capH=Math.max(48,Math.min(maxH,Math.round(B-clear)));
+  /* the plants stand on a ground line above the footer band, not under it */
+  var footEl=document.querySelector('.foot');
+  var footH=footEl?Math.round(footEl.getBoundingClientRect().height):B;
+  return {band:B,groundY:Math.max(140,Math.round(H-footH-6)),skyTop:skyTop,skyBottom:skyBottom,maxH:capH,capH:capH};
+}
+
+function textRects(){
+  var sel='h1,h2,h3,p,a,button,label,input,.kick,.meta,.sechead,.foot .in,.lab,.gl-side,.gl-live,.gl-index,.gl-plus,.gl-form';
+  var out=[],els=document.querySelectorAll(sel);
+  for(var i=0;i<els.length;i++){
+    var e=els[i];
+    if(e.closest('.gl')&&!e.closest('.gl-side,.gl-live,.gl-index,.gl-plus,.gl-form')) continue;
+    if(e.closest('[aria-hidden="true"]')) continue;
+    if(e.closest('.sheet')) continue;
+    if(getComputedStyle(e).visibility==='hidden'||getComputedStyle(e).opacity==='0') continue;
+    if(!e.textContent.replace(/\s+/g,'').length&&!/^(INPUT|BUTTON|A|LABEL)$/.test(e.tagName)) continue;
+    var r=e.getBoundingClientRect();
+    if(r.width<2||r.height<2) continue;
+    out.push({x0:r.left-8,y0:r.top-6,x1:r.right+8,y1:r.bottom+6});
+  }
+  return out;
+}
+function blocked(rects,x,y,pad){
+  pad=pad||0;
+  for(var i=0;i<rects.length;i++){
+    var r=rects[i];
+    if(x>r.x0-pad&&x<r.x1+pad&&y>r.y0-pad&&y<r.y1+pad) return true;
+  }
+  return false;
+}
+function controlRects(){
+  var out=[],sel=['.gl-plus','.gl-form','header','.nav','.bar','.corner','.gl-dock'];
+  for(var i=0;i<sel.length;i++){
+    var els=document.querySelectorAll(sel[i]);
+    for(var j=0;j<els.length;j++){
+      var r=els[j].getBoundingClientRect();
+      if(r.width&&r.height) out.push({x0:r.left,y0:r.top,x1:r.right,y1:r.bottom});
+    }
+  }
+  return out;
+}
+function build(){
+  var B=bands(),R2=textRects(),n=notes.length,ctrlRects=controlRects();
+  var pad=W<600?34:56, span=W-pad*2;
+  plants=[];stars=[];animals=[];
+  var shown=Math.min(n,MAXP), MAXS=36, extra=0;
+  overflowN=Math.max(0,n-shown);
+  for(var i=0;i<shown;i++){
+    var e=notes[n-shown+i], id=e.n+i, a=h(id+'p'), b=h(id+'k'), c=h(id+'s'), d=h(id+'d');
+    var slot=shown<=1?0.5:i/(shown-1);
+    var p={e:e,x:0,y:B.groundY,s:1,kind:Math.floor(a*3),hgt:0,ph:c*6.28,z:1,tone:(Math.floor(h('t'+c)*2))%2};
+    if(V===3){
+      /* flat 2D: one row, one baseline, one scale. no depth rows, no back row. */
+      p.z=1; p.s=1;
+      p.x=pad+span*slot+(b-0.5)*(span/Math.max(10,shown*1.6));
+      p.hgt=Math.min(B.maxH,(78+96*c));
+      p.tint=Math.floor(h('gr'+c)*3);
+    }else{
+      p.x=pad+span*slot+(b-0.5)*(span/Math.max(8,shown*1.7));
+      p.hgt=Math.min(B.maxH,(V===2?62:44)+(V===2?50:34)*c);
+    }
+    p.x=Math.min(W-pad-18,Math.max(pad+18,p.x));
+    /* never let a plant cross a line of type */
+    var cap=B.maxH;
+    for(var q=0;q<R2.length;q++){
+      var rr=R2[q];
+      if(p.x>rr.x0-6&&p.x<rr.x1+6&&rr.y1<=B.groundY&&rr.y1>B.groundY-cap) cap=Math.min(cap,B.groundY-rr.y1-8);
+    }
+    p.hgt=Math.max(16,Math.min(p.hgt,cap));
+    /* a plant never grows into a fixed control: slide it along the ground instead */
+    var CR=ctrlRects, cw=26;
+    for(var q2=0;q2<CR.length;q2++){
+      var cr=CR[q2];
+      if(p.x>cr.x0-cw&&p.x<cr.x1+cw&&cr.y1>p.y-p.hgt-10&&cr.y0<p.y+8){
+        var right=cr.x1+cw+6, left=cr.x0-cw-6;
+        p.x = (right<W-pad*0.5) ? right : (left>pad*0.5 ? left : p.x);
+      }
+    }
+    plants.push(p);
+    var placed=false, bandH=Math.max(40,B.skyBottom-B.skyTop);
+    for(var t=0;t<16&&!placed;t++){
+      var fx=((i*0.6180339887+t*0.381966)%1), fy=((i*0.7548776662+t*0.236068)%1);
+      var sx0=pad+span*fx, sy0=B.skyTop+8+fy*(bandH-16);
+      if(V===3) sy0=B.skyTop+8+fy*(bandH-16)*(0.4+0.6*p.z);
+      if(!blocked(R2,sx0,sy0,12)){
+        stars.push({x:sx0,y:sy0,r:0.7+1.5*d,ph:d*6.28,e:e,pi:i});
+        placed=true;
+      }
+    }
+  }
+  for(var k=shown;k<n&&extra<MAXS;k++){
+    extra++;
+    var e2=notes[n-1-k+shown]||notes[k], dd=h('x'+k), done=false;
+    for(var t2=0;t2<12&&!done;t2++){
+      var fx2=((k*0.6180339887+t2*0.271828)%1), fy2=((k*0.7548776662+t2*0.314159)%1);
+      var sx1=pad+span*fx2, sy1=B.skyTop+8+fy2*(Math.max(40,B.skyBottom-B.skyTop)-16);
+      if(!blocked(R2,sx1,sy1,12)){ stars.push({x:sx1,y:sy1,r:0.7+1.3*dd,ph:dd*6.28,e:e2,pi:0}); done=true; }
+    }
+  }
+  var na=V===3?0:(V===2?3:2);
+  for(var m=0;m<na;m++){
+    var dz=h('a'+m), ds=h('b'+m);
+    var ax=pad+span*(0.1+0.8*dz);
+    /* an animal never walks through a fixed control */
+    for(var q3=0;q3<ctrlRects.length;q3++){
+      var cr3=ctrlRects[q3];
+      if(ax>cr3.x0-34&&ax<cr3.x1+34){
+        var r3=cr3.x1+40, l3=cr3.x0-40;
+        ax = (r3<W-pad*0.4) ? r3 : (l3>pad*0.4 ? l3 : ax);
+      }
+    }
+    animals.push({x:ax,dir:ds>0.5?1:-1,sp:(V===3?7:5)+dz*7,ph:dz*6.28,
+      z:1,kind:Math.floor(h('k'+m)*3)});
+  }
+  /* dust: the field is lit unevenly, mixed sizes, a few coloured, some out of focus,
+     spread in loose clusters rather than a grid */
+  dust=[];
+  if(V===3){
+    var ND=Math.round(Math.min(24,(W*H)/56000)), NCL=4, cc=[];
+    for(var ci=0;ci<NCL;ci++) cc.push([W*h('dc'+ci), H*h('dy'+ci)]);
+    var PAL=['233,233,233','205,205,205','255,255,255','176,176,176','226,226,226','150,150,150','196,196,196','136,136,136','170,170,170'];
+    for(var di=0;di<ND;di++){
+      var h1=h('dx'+di), h2=h('dy2'+di), h3=h('dr'+di), h4=h('da'+di), h5=h('dk'+di);
+      var dxp,dyp;
+      if(h5<0.55){ var c0=cc[Math.floor(h('cc'+di)*NCL)]; dxp=c0[0]+(h1-0.5)*W*0.44; dyp=c0[1]+(h2-0.5)*H*0.44; }
+      else { dxp=W*h1; dyp=H*h2; }
+      dxp=(dxp+W)%W; dyp=(dyp+H)%H;
+      /* a mote never lands on a line of type */
+      var tries=0;
+      while(blocked(R2,dxp,dyp,16)&&tries<4){ dxp=(dxp+W*0.37)%W; dyp=(dyp+H*0.29)%H; tries++; }
+      if(blocked(R2,dxp,dyp,16)) continue;
+      /* patchy focus: a slow field decides which patches are out of focus */
+      var zone=Math.sin(dxp*0.0019+2.1)*Math.cos(dyp*0.0015+0.7)+0.35*Math.sin((dxp+dyp)*0.0007);
+      var kind=zone>0.12?0:(h3<0.30?2:1);
+      dust.push({
+        x:dxp, y:dyp,
+        r:kind===0?(0.40+0.55*h4):(kind===1?((h('dz'+di)<0.30?1.9:0.55)+1.0*h4):(5.5+9.0*h4)),
+        a:kind===0?(0.20+0.34*h4):(kind===1?(0.08+0.12*h4):(0.026+0.038*h4)),
+        c:PAL[Math.floor(h('dc3'+di)*PAL.length)],
+        soft:kind>0, ph:h3*6.28,
+        ch:kind===1&&h('dch'+di)<0.14
+      });
+    }
+  }
+
+  /* the floor: ground cover that is not a note. It keeps the band reading as a garden
+     when the wall is nearly empty, so the page never looks broken. */
+  ground=[];
+  if(V===3){
+    var NG=Math.max(8,Math.round(W/190));
+    for(var gi=0;gi<NG;gi++){
+      var gx=pad+span*((gi+0.35+h('gx'+gi)*0.3)/NG), gh=8+12*h('gh'+gi);
+      if(blocked(ctrlRects,gx,B.groundY-6,26)) continue;
+      ground.push({x:gx,h:gh,s:0.8+0.5*h('gs'+gi),tone:h('gt'+gi)});
+    }
+  }
+
+  /* colour and light, scattered: a few soft pools of tinted light */
+  spots=[];
+  if(V===3){
+    var HUES=['255,255,255','240,242,246','222,225,231','250,250,252','232,234,239','255,255,255'];
+    for(var sm=0;sm<7;sm++){
+      var hs=h('sp'+sm), hs2=h('sq'+sm), hs3=h('sr'+sm), hs4=h('st'+sm);
+      var px2=W*(0.06+0.88*hs), py2=H*(0.10+0.72*hs2);
+      if(blocked(R2,px2,py2,70)){ px2=W*(0.10+0.80*hs3); py2=H*(0.16+0.60*hs4); }
+      spots.push({x:px2,y:py2,r:(110+150*hs3)*(W<600?0.55:1),c:HUES[sm%HUES.length],
+        a:0.035+0.040*hs4,ph:hs*6.28});
+    }
+  }
+  empty.hidden = n>0;
+  layer.classList.toggle('is-empty', n===0);
+}
+
+/* ---------- drawing ---------- */
+
+/* ---- rounded-block forms: the Minecraft silhouette, with the corners taken off ---- */
+function rr(x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);
+  cvs.beginPath();
+  cvs.moveTo(x+r,y); cvs.lineTo(x+w-r,y); cvs.quadraticCurveTo(x+w,y,x+w,y+r);
+  cvs.lineTo(x+w,y+h-r); cvs.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  cvs.lineTo(x+r,y+h); cvs.quadraticCurveTo(x,y+h,x,y+h-r);
+  cvs.lineTo(x,y+r); cvs.quadraticCurveTo(x,y,x+r,y); cvs.closePath();
+}
+function box(x,y,w,h,r,fill,alpha){
+  cvs.globalAlpha=alpha; rr(x,y,w,h,r); cvs.fillStyle=fill; cvs.fill(); cvs.globalAlpha=1;
+}
+var C={
+  trunk:'#5E3E29', trunkLit:'#82583A',
+  leaf:'#86D4BA', leafLit:'#9BE0C8', leafDeep:'#5AA88A', leafDeepest:'#4A8C73',
+  stem:'#5AA88A',
+  red:'#8E1F2A', redDark:'#6B1520', redLit:'#B8404B',
+  white:'#E6DED2', whiteDark:'#C3B9AB', whiteLit:'#FBF7F0',
+  centre:'#3A1016', stamen:'#E3C169',
+  core:'#E3C169',
+  bear:'#6B4A32', bearLit:'#8A6344', muzzle:'#A98157'
+};
+
+/* ---------- one design system for the whole garden ----------
+   two primitives, used by every form on the ground:
+     taper()  a stem or a trunk: quadratic sides, filled, with a lit strip down one side
+     tier()   a soft blade: quadratic sides and a sagging hem, with the same lit edge
+   a tree is a taper carrying four tiers, a flower is a taper carrying two leaf
+   tiers and a rosette of petal tiers, grass is three thin tiers. same curves,
+   same lit edge, same palette ramp and the same alpha response to the cursor,
+   so the trees and the flowers read as one family and not two drawings. */
+function tierPath(hw,h){
+  cvs.beginPath();
+  cvs.moveTo(-hw,0);
+  cvs.quadraticCurveTo(-hw*0.54,-h*0.50,-hw*0.22,-h*0.93);
+  cvs.quadraticCurveTo(0,-h*1.07,hw*0.22,-h*0.93);
+  cvs.quadraticCurveTo(hw*0.54,-h*0.50,hw,0);
+  cvs.quadraticCurveTo(0,h*0.13,-hw,0);
+  cvs.closePath();
+}
+function tier(cx,cy,hw,h,rot,tone,alpha,litA){
+  cvs.save(); cvs.translate(cx,cy); if(rot) cvs.rotate(rot);
+  tierPath(hw,h);
+  cvs.globalAlpha=alpha; cvs.fillStyle=tone; cvs.fill();
+  if(litA>0){
+    cvs.globalAlpha=litA; cvs.strokeStyle=C.leafLit; cvs.lineWidth=Math.max(0.8,1.0);
+    cvs.beginPath();
+    cvs.moveTo(-hw*0.88,-0.8);
+    cvs.quadraticCurveTo(-hw*0.46,-h*0.46,0,-h+1.0);
+    cvs.stroke();
+  }
+  cvs.globalAlpha=1; cvs.restore();
+}
+function taper(x,y,h,wb,wt,sway,tone,litTone,alpha){
+  cvs.beginPath();
+  cvs.moveTo(x-wb/2,y);
+  cvs.quadraticCurveTo(x-wt*0.8+sway*0.3,y-h*0.55,x-wt/2+sway,y-h);
+  cvs.lineTo(x+wt/2+sway,y-h);
+  cvs.quadraticCurveTo(x+wt*0.8+sway*0.3,y-h*0.55,x+wb/2,y);
+  cvs.closePath();
+  cvs.globalAlpha=alpha; cvs.fillStyle=tone; cvs.fill();
+  cvs.globalAlpha=alpha*0.5; cvs.fillStyle=litTone;
+  cvs.beginPath();
+  cvs.moveTo(x+wb*0.10,y);
+  cvs.quadraticCurveTo(x+wt*0.30+sway*0.3,y-h*0.55,x+wt*0.20+sway,y-h);
+  cvs.lineTo(x+wt/2+sway,y-h);
+  cvs.quadraticCurveTo(x+wt*0.75+sway*0.3,y-h*0.55,x+wb/2,y);
+  cvs.closePath(); cvs.fill(); cvs.globalAlpha=1;
+}
+
+function plant(p,t){
+  var x=p.x,y=p.y,hh=p.hgt*0.66,s=p.s;      /* the whole ground band sits smaller */
+  var near=mouse.on?Math.max(0,1-Math.hypot(mouse.x-x,mouse.y-(y-hh*0.4))/LIGHT.glow):0;
+  near=near*near*(3-2*near);
+  var lit=0.16+2.1*near;
+  var A=Math.min(1,0.40+0.60*lit);
+  var A2=Math.min(1,A*1.18);
+  var G=Math.min(1,0.10+1.35*near);
+  if(near>0.02){
+    var pool=cvs.createRadialGradient(x,y,0,x,y,(30+near*LIGHT.glow*0.85)*s);
+    pool.addColorStop(0,'rgba(198,226,255,'+(0.10*near*LIGHT.pool)+')');
+    pool.addColorStop(1,'rgba(150,190,240,0)');
+    cvs.fillStyle=pool; cvs.beginPath(); cvs.arc(x,y,(30+near*LIGHT.glow*0.85)*s,0,6.28318); cvs.fill();
+  }
+  var sway=Math.sin(t*0.0007+p.ph)*1.9*s;
+
+  if(p.kind===0){
+    /* conifer: a full-height trunk with bare lower branches, carrying four tiers */
+    var th=hh*1.04;
+    taper(x,y,th,Math.max(3.2,5.0*s),Math.max(1.4,1.9*s),sway,C.trunk,C.trunkLit,A2);
+    cvs.globalAlpha=A2*0.9; cvs.strokeStyle=C.trunk; cvs.lineCap='round';
+    for(var bi=0;bi<2;bi++){
+      var by2=y-th*(0.11+bi*0.14), bl=(11-bi*3)*s;
+      cvs.lineWidth=Math.max(1,1.5*s);
+      cvs.beginPath(); cvs.moveTo(x+sway*0.4,by2); cvs.quadraticCurveTo(x-bl*0.55,by2-bl*0.12,x-bl,by2-bl*0.34); cvs.stroke();
+      cvs.beginPath(); cvs.moveTo(x+sway*0.4,by2); cvs.quadraticCurveTo(x+bl*0.55,by2-bl*0.10,x+bl*0.92,by2-bl*0.30); cvs.stroke();
+    }
+    cvs.globalAlpha=1;
+    var GT=[['#5AA88A','#86D4BA','#9BE0C8'],['#4A8C73','#74BFA6','#8FD9C1'],['#54997F','#7FC9B0','#A2E4CE']][p.tint||0];
+    var R=Math.max(10,hh*0.33)*s, tiers=5;
+    for(var ti=0;ti<tiers;ti++){
+      var f=ti/(tiers-1);
+      var sy=y-th*(0.30+0.55*f);
+      var wob=0.90+0.20*h('tw'+ti+Math.round(p.x));
+      var hw=R*(1.0-0.60*f)*wob, tH=hh*0.34*(1.0-0.34*f)*(0.92+0.16*h('th'+ti+Math.round(p.x)));
+      var tone=f<0.30?GT[0]:(f<0.66?GT[1]:GT[2]);
+      tier(x+sway*(0.3+0.3*f),sy,hw,tH,0,tone,A2,A2*0.42);
+    }
+    if(G>0.12){
+      cvs.globalAlpha=0.30*G; cvs.fillStyle='#C2E8C8';
+      cvs.beginPath(); cvs.arc(x+sway*0.55,y-th*0.86,R*0.46,0,6.28318); cvs.fill(); cvs.globalAlpha=1;
+    }
+  } else if(p.kind===1){
+    /* flower: the same taper as a stem, the same blades as leaves, the bloom is a
+       rosette of the same blades in two rings around a rounded centre */
+    var stemH=hh*0.86, sw2=Math.max(1.6,2.4*s);
+    taper(x,y,stemH,sw2,sw2*0.52,sway,C.stem,C.leafLit,A2);
+    tier(x+sway*0.45,y-stemH*0.50,stemH*0.105,stemH*0.30,-1.02,C.leaf,A*0.95,0);
+    tier(x+sway*0.45,y-stemH*0.66,stemH*0.095,stemH*0.26,1.12,C.leafLit,A*0.9,0);
+    cvs.globalAlpha=A*0.30; cvs.strokeStyle=C.leafLit; cvs.lineWidth=Math.max(0.6,0.7*s); cvs.lineCap='round';
+    cvs.beginPath(); cvs.moveTo(x+sway*0.45,y-stemH*0.50);
+    cvs.lineTo(x+sway*0.45-Math.cos(1.02)*stemH*0.26,y-stemH*0.50+Math.sin(1.02)*stemH*0.26); cvs.stroke();
+    cvs.beginPath(); cvs.moveTo(x+sway*0.45,y-stemH*0.66);
+    cvs.lineTo(x+sway*0.45+Math.cos(1.12)*stemH*0.22,y-stemH*0.66-Math.sin(1.12)*stemH*0.22); cvs.stroke();
+    cvs.globalAlpha=1;
+    var isW=p.tone===1;
+    var bDark=isW?C.whiteDark:C.redDark, bMid=isW?C.white:C.red, bLit=isW?C.whiteLit:C.redLit;
+    var bx=x+sway, by=y-stemH, pr=Math.max(2.9,hh*0.215), RP=1.5708;
+    for(var q1=0;q1<6;q1++){
+      var v1=0.90+0.20*h('p1'+q1+Math.round(p.x));
+      tier(bx,by,pr*0.60*v1,pr*1.18*v1,q1/6*6.28318+0.62+RP,bDark,A*0.96,0);
+    }
+    for(var q2=0;q2<6;q2++){
+      var v2=0.90+0.20*h('p2'+q2+Math.round(p.x));
+      tier(bx,by,pr*0.46*v2,pr*0.96*v2,q2/6*6.28318+0.62+0.52+RP,bMid,A*0.98,0);
+    }
+    for(var q3=0;q3<6;q3++){
+      var v3=0.85+0.25*h('p3'+q3+Math.round(p.x));
+      tier(bx,by,pr*0.23*v3,pr*0.64*v3,q3/6*6.28318+0.62+0.52+RP,bLit,A*0.22,0);
+    }
+    box(bx-pr*0.52,by-pr*0.52,pr*1.04,pr*1.04,pr*0.52,C.centre,A);
+    cvs.globalAlpha=A*0.95; cvs.fillStyle=C.stamen;
+    for(var st2=0;st2<6;st2++){
+      var sa=st2/6*6.28318+0.4;
+      cvs.beginPath(); cvs.arc(bx+Math.cos(sa)*pr*0.28,by+Math.sin(sa)*pr*0.28,pr*0.10,0,6.28318); cvs.fill();
+    }
+    cvs.globalAlpha=1;
+    if(G>0.12){
+      cvs.globalAlpha=0.22*G; cvs.fillStyle=bLit;
+      cvs.beginPath(); cvs.arc(bx,by,pr*1.25,0,6.28318); cvs.fill(); cvs.globalAlpha=1;
+    }
+  } else {
+    for(var b=0;b<3;b++){
+      var bx3=x+(b-1)*3.6*s, bh3=hh*(0.30+0.24*h('g'+b+p.x));
+      tier(bx3,y,bh3*0.14,bh3,-0.26+(b-1)*0.24,C.leafDeep,A*0.85,0);
+    }
+  }
+  var rg=cvs.createRadialGradient(x,y,0,x,y,24*s);
+  rg.addColorStop(0,'rgba(190,214,232,'+(0.10*lit).toFixed(3)+')'); rg.addColorStop(1,'rgba(190,214,232,0)');
+  cvs.fillStyle=rg; cvs.beginPath(); cvs.arc(x,y,24*s,0,6.28318); cvs.fill();
+}
+
+
+/* the planting, block built: square chunks on a grid, stepped silhouettes,
+   no curves anywhere. same palette, same cursor response as the rest. */
+function snapD(v){ return Math.round(v*DPR)/DPR; }
+function blk(px,py,w,h,u,color,alpha){
+  if(w<=0||h<=0) return;
+  cvs.globalAlpha=alpha; cvs.fillStyle=color;
+  cvs.fillRect(snapD(Math.round(px/u)*u), snapD(Math.round(py/u)*u), Math.max(u,Math.round(w/u)*u), Math.max(u,Math.round(h/u)*u));
+  cvs.globalAlpha=1;
+}
+
+function blockPlant(p,t){
+  var s=p.s, u=Math.max(3,Math.round(4*s));
+  var x=Math.round(p.x/u)*u, y=Math.round(p.y/u)*u;
+  var H=Math.max(u*4, Math.round(p.hgt/u)*u);
+  var near=mouse.on?Math.max(0,1-Math.hypot(mouse.x-x,mouse.y-(y-H*0.4))/LIGHT.glow):0;
+  near=near*near*(3-2*near);
+  var lit=0.16+2.1*near;
+  var A=Math.min(1,0.42+0.58*lit);
+  if(near>0.02){
+    var pool=cvs.createRadialGradient(x,y,0,x,y,(30+near*LIGHT.glow*0.85)*s);
+    pool.addColorStop(0,'rgba(198,226,255,'+(0.10*near*LIGHT.pool)+')');
+    pool.addColorStop(1,'rgba(150,190,240,0)');
+    cvs.fillStyle=pool; cvs.beginPath(); cvs.arc(x,y,(30+near*LIGHT.glow*0.85)*s,0,6.28318); cvs.fill();
+  }
+  var GT=[['#5AA88A','#86D4BA','#9BE0C8'],['#4A8C73','#74BFA6','#8FD9C1'],['#54997F','#7FC9B0','#A2E4CE']][p.tint||0];
+
+  if(p.kind===0){
+    /* a conifer: a one-block trunk, then a stepped canopy, widest at the foot */
+    var Hc=Math.max(u*4,Math.round((H*0.85)/u)*u);
+    var th=Math.round(Hc*0.46/u)*u;
+    blk(x-u/2,y-th,u,th,u,C.trunk,A);
+    blk(x-u/2,y-th,u,th*0.5,u,C.trunkLit,A*0.45);
+    var rows=4, baseW=Math.round(Hc*0.46/u)*u;
+    for(var r=0;r<rows;r++){
+      var w=Math.round(baseW*(1-r*0.20)/u)*u;
+      var ry=y-th-r*Math.round(Hc*0.115/u)*u;
+      var tone=r===0?GT[0]:(r<3?GT[1]:GT[2]);
+      blk(x-w/2,ry-u,w,u,u,tone,A);
+      blk(x-w/2-u,ry-u,u,u,u,tone,A*0.8);
+      blk(x+w/2,ry-u,u,u,u,tone,A*0.8);
+      if(r<rows-1) blk(x-w/2+u,ry-2*u,w-2*u,u,u,tone,A*0.92);
+    }
+    blk(x-u/2,y-th-rows*Math.round(Hc*0.115/u)*u-u,u,u,u,GT[2],A*0.9);
+  } else if(p.kind===1){
+    /* a rose: a bloom built from stacked block rows, the way the rose emoji
+       reads. Dark at the rim and the base, lit across the top, one deep fold
+       down the middle, and a thin stem about one and a half times the bloom. */
+    /* a rose: a compact domed bloom, about as tall as it is wide, on a thin
+       stem one and a half times the bloom, with two small angled leaf blades
+       and nothing thick at the base. */
+    var Hf=Math.max(u*4,Math.round((H*0.85)/u)*u);
+    var n=Math.max(7,Math.round((Hf*0.26)/u)), maxHW=Math.max(2,Math.round(n*0.4375));
+    var bh=n*u, sh=Math.round((bh*1.5)/u)*u;
+    blk(x-u/2,y-sh,u,sh,u,C.stem,A);
+    var l1=y-Math.round(sh*0.50/u)*u, l2=y-Math.round(sh*0.68/u)*u;
+    blk(x-u*1.5,l1,u,u,u,C.leaf,A*0.92);  blk(x-u*2.5,l1-u,u,u,u,C.leaf,A*0.92);
+    blk(x+u*0.5,l2,u,u,u,C.leafLit,A*0.88); blk(x+u*1.5,l2-u,u,u,u,C.leafLit,A*0.88);
+    var isW=p.tone===1;
+    var bDk=isW?'#A79C8C':C.redDark,
+        bMd=isW?'#CFC8BB':C.red,
+        bLt=isW?'#D8D2C6':C.redLit,
+        bHi=isW?'#D8D2C6':'#E24B58',
+        bFd=isW?'#8A7E6E':C.centre;
+    var PA=Math.min(1,A*(isW?1.5:1.3));
+    var prof=[[0,0.30],[0.10,0.55],[0.22,0.85],[0.35,1.00],[0.55,1.00],[0.70,0.80],[0.85,0.60],[1,0.40]];
+    function hwAt(f){
+      for(var k=1;k<prof.length;k++){
+        if(f<=prof[k][0]){
+          var f0=prof[k-1][0],f1=prof[k][0],v0=prof[k-1][1],v1=prof[k][1];
+          var tt=(f-f0)/Math.max(0.0001,f1-f0);
+          return Math.max(1,Math.round(maxHW*(v0+(v1-v0)*tt)));
+        }
+      }
+      return Math.max(1,Math.round(maxHW*0.4));
+    }
+    var rtop=y-sh-bh, cx=x-u/2, fold=Math.max(1,Math.round(maxHW*0.34));
+    for(var r=0;r<n;r++){
+      var f=n>1?r/(n-1):0, hw=hwAt(f);
+      for(var i=-hw;i<=hw;i++){
+        var tone;
+        if(f>=0.80) tone=bDk;
+        else if(Math.abs(i)===hw) tone=bDk;
+        else if(i===fold) tone=bFd;
+        else if(f<0.30) tone=(i<fold?bLt:bMd);
+        else tone=bMd;
+        blk(cx+i*u,rtop+r*u,u,u,u,tone,PA);
+      }
+    }
+    if(n>4) blk(cx-fold*u,rtop+u,u,u,u,bHi,PA);
+  } else {
+    /* the tuft: the smallest form on the ground, three block blades.
+       variant 3 draws every plant through blockPlant, and this branch was
+       missing, so a note that hashed to kind 2 drew nothing at all. */
+    var Ht=Math.max(u*5,Math.round((H*0.60)/u)*u);
+    for(var b3=0;b3<3;b3++){
+      var bh3=Math.round(Ht*(0.62+0.38*h('g'+b3+p.x))/u)*u;
+      var bx3=Math.round(x/u)*u+(b3-1)*u*2;
+      blk(bx3-u/2,y-bh3,u,bh3,u,b3===1?C.leafDeep:C.leafDeepest,A);
+    }
+  }
+}
+
+/* one brown bear, drawn with the same curve language as the planting:
+   soft quadratic sides, one lit edge, no hard corners. It walks the ground band. */
+function animal(a,t,groundY,scale){
+  var s=scale*0.95, ph=t*0.004*a.sp+a.ph;
+  var step=Math.sin(ph)*1.8*s, step2=Math.sin(ph+3.14)*1.8*s;
+  var x=a.x,y=groundY,dir=a.dir,A=0.95;
+  cvs.save(); cvs.translate(x,y); cvs.scale(dir*s,s);
+
+  /* legs: tapered strokes with round caps */
+  function leg(lx,off,alpha){
+    cvs.globalAlpha=A*alpha; cvs.strokeStyle=C.bear; cvs.lineWidth=3.9; cvs.lineCap='round';
+    cvs.beginPath(); cvs.moveTo(lx,-9.4);
+    cvs.quadraticCurveTo(lx+off*0.6,-5.2,lx+off,-0.8); cvs.stroke();
+    cvs.globalAlpha=1;
+  }
+  leg(-10.6,step,0.70); leg(-5.6,step2,0.70); leg(6.4,step2,0.95); leg(10.4,step,0.95);
+
+  /* body: round rump, a hump over the shoulder, a deep chest */
+  cvs.beginPath();
+  cvs.moveTo(-13.6,-8.5);
+  cvs.bezierCurveTo(-16.4,-12.5,-15.8,-19.4,-9.4,-20.6);
+  cvs.bezierCurveTo(-4.4,-21.6,-0.6,-24.6,4.6,-23.8);
+  cvs.bezierCurveTo(8.6,-23.2,10.4,-21.0,11.0,-18.4);
+  cvs.bezierCurveTo(11.6,-15.6,11.2,-12.6,10.4,-10.8);
+  cvs.bezierCurveTo(7.6,-8.2,2.0,-7.6,-3.6,-7.8);
+  cvs.bezierCurveTo(-8.6,-8.0,-11.8,-7.6,-13.6,-8.5);
+  cvs.closePath();
+  cvs.globalAlpha=A; cvs.fillStyle=C.bear; cvs.fill(); cvs.globalAlpha=1;
+
+  /* the lit edge along the back, the same light the tiers carry */
+  cvs.globalAlpha=A*0.32; cvs.strokeStyle=C.bearLit; cvs.lineWidth=1.3; cvs.lineCap='round';
+  cvs.beginPath(); cvs.moveTo(-11.5,-17.6);
+  cvs.bezierCurveTo(-6.5,-19.6,-1.4,-22.6,4.6,-22.2);
+  cvs.stroke(); cvs.globalAlpha=1;
+
+  /* head, carried low and forward */
+  cvs.beginPath();
+  cvs.moveTo(9.6,-20.4);
+  cvs.bezierCurveTo(12.6,-22.8,17.2,-22.4,18.6,-19.2);
+  cvs.bezierCurveTo(19.8,-16.4,18.0,-13.4,15.0,-12.9);
+  cvs.bezierCurveTo(12.2,-12.4,9.9,-14.0,9.3,-16.4);
+  cvs.bezierCurveTo(8.9,-18.0,9.0,-19.2,9.6,-20.4);
+  cvs.closePath();
+  cvs.globalAlpha=A; cvs.fillStyle=C.bear; cvs.fill(); cvs.globalAlpha=1;
+
+  /* ears */
+  cvs.globalAlpha=A; cvs.fillStyle=C.bear;
+  cvs.beginPath(); cvs.arc(11.2,-23.0,2.9,0,6.28318); cvs.fill();
+  cvs.beginPath(); cvs.arc(15.6,-22.6,2.5,0,6.28318); cvs.fill();
+  cvs.globalAlpha=A*0.45; cvs.fillStyle=C.bearLit;
+  cvs.beginPath(); cvs.arc(11.2,-23.2,1.2,0,6.28318); cvs.fill();
+  cvs.beginPath(); cvs.arc(15.6,-22.8,1.0,0,6.28318); cvs.fill();
+
+  /* muzzle, nose, eye */
+  cvs.globalAlpha=A; cvs.fillStyle=C.muzzle;
+  cvs.beginPath(); cvs.ellipse(18.6,-15.9,4.1,3.0,0,0,6.28318); cvs.fill();
+  cvs.fillStyle='#241811';
+  cvs.beginPath(); cvs.ellipse(21.0,-16.4,1.6,1.25,0,0,6.28318); cvs.fill();
+  cvs.beginPath(); cvs.arc(14.7,-19.4,1.15,0,6.28318); cvs.fill();
+  cvs.globalAlpha=A*0.8; cvs.fillStyle='rgba(255,214,150,.9)';
+  cvs.beginPath(); cvs.arc(15.1,-19.8,0.55,0,6.28318); cvs.fill();
+
+  /* tail */
+  cvs.globalAlpha=A*0.9; cvs.fillStyle=C.bear;
+  cvs.beginPath(); cvs.arc(-14.4,-12.4,2.1,0,6.28318); cvs.fill();
+  cvs.globalAlpha=1;
+  cvs.restore();
+
+  var sg=cvs.createRadialGradient(x,y-2,0,x,y-2,28*s);
+  sg.addColorStop(0,'rgba(160,190,220,.08)'); sg.addColorStop(1,'rgba(160,190,220,0)');
+  cvs.fillStyle=sg; cvs.beginPath(); cvs.arc(x,y-2,28*s,0,6.28318); cvs.fill();
+}
+
+
+/* one soft sprite per colour, built once: a radial gradient per mote per frame
+   was the most expensive thing on the page */
+var SPRI={};
+function spriteFor(c){
+  if(SPRI[c]) return SPRI[c];
+  var s=document.createElement('canvas'); s.width=s.height=64;
+  var x2=s.getContext('2d'), gr=x2.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0,'rgba('+c+',1)');
+  gr.addColorStop(0.45,'rgba('+c+',0.35)');
+  gr.addColorStop(1,'rgba('+c+',0)');
+  x2.fillStyle=gr; x2.fillRect(0,0,64,64);
+  SPRI[c]=s; return s;
+}
+
+function draw(t){
+  var B=bands();
+  cvs.clearRect(0,0,W,H);
+  /* sky */
+  /* the page keeps its own surface: the field only adds light */
+  /* ground line */
+  cvs.strokeStyle='rgba(150,182,214,.18)';
+  cvs.lineWidth=1;
+  cvs.beginPath();
+  cvs.moveTo(0,B.groundY+0.5); cvs.lineTo(W,B.groundY+0.5); cvs.stroke();
+
+  /* stars, additive */
+  cvs.globalCompositeOperation='lighter';
+  for(var si2=0;si2<spots.length;si2++){
+    var sp3=spots[si2], pu=1;
+    var gg=cvs.createRadialGradient(sp3.x,sp3.y,0,sp3.x,sp3.y,sp3.r);
+    gg.addColorStop(0,'rgba('+sp3.c+','+(sp3.a*pu).toFixed(3)+')');
+    gg.addColorStop(0.55,'rgba('+sp3.c+','+(sp3.a*pu*0.34).toFixed(3)+')');
+    gg.addColorStop(1,'rgba('+sp3.c+',0)');
+    cvs.fillStyle=gg; cvs.beginPath(); cvs.arc(sp3.x,sp3.y,sp3.r,0,6.28318); cvs.fill();
+    for(var m2=0;m2<2;m2++){
+      var ma=t*0.00012+sp3.ph+m2*2.4, mr=sp3.r*0.42;
+      cvs.fillStyle='rgba('+sp3.c+','+(0.30*pu).toFixed(3)+')';
+      cvs.beginPath(); cvs.arc(sp3.x+Math.cos(ma)*mr,sp3.y+Math.sin(ma*1.3)*mr*0.6,1.4,0,6.28318); cvs.fill();
+    }
+  }
+  for(var du=0;du<dust.length;du++){
+    var d0=dust[du], tw0=1;
+    if(d0.soft){
+      /* no chromatic fringe in the field: on a soft mass it reads as colour, and
+         the sky is black and white only */
+      var sp0=spriteFor(d0.c), R0=d0.r*4.2;
+      cvs.globalAlpha=Math.min(1,d0.a*tw0);
+      cvs.drawImage(sp0,d0.x-R0,d0.y-R0,R0*2,R0*2);
+      cvs.globalAlpha=1;
+    } else if(d0.ch){
+      /* a few points carry the chromatic split: a hair of red left, cyan right */
+      var off1=Math.max(0.6,d0.r*0.7);
+      cvs.fillStyle='rgba(255,64,72,'+(d0.a*tw0*0.55).toFixed(3)+')';
+      cvs.beginPath(); cvs.arc(d0.x-off1,d0.y,d0.r,0,6.28318); cvs.fill();
+      cvs.fillStyle='rgba(64,190,255,'+(d0.a*tw0*0.55).toFixed(3)+')';
+      cvs.beginPath(); cvs.arc(d0.x+off1,d0.y,d0.r,0,6.28318); cvs.fill();
+      cvs.fillStyle='rgba('+d0.c+','+(d0.a*tw0).toFixed(3)+')';
+      cvs.beginPath(); cvs.arc(d0.x,d0.y,d0.r,0,6.28318); cvs.fill();
+    } else {
+      cvs.fillStyle='rgba('+d0.c+','+(d0.a*tw0).toFixed(3)+')';
+      cvs.beginPath(); cvs.arc(d0.x,d0.y,d0.r,0,6.28318); cvs.fill();
+    }
+  }
+  for(var i=0;i<stars.length;i++){
+    var st=stars[i], tw=0.72+0.28*Math.sin(t*0.0016+st.ph), r=st.r*(i===sel?1.9:1), HR=r*LIGHT.halo;
+    if(SKY.glow){
+      var halo=cvs.createRadialGradient(st.x,st.y,0,st.x,st.y,HR*1.6);
+      halo.addColorStop(0,'rgba(214,236,255,'+(0.42*tw)+')');
+      halo.addColorStop(0.22,'rgba(170,206,246,'+(0.13*tw)+')');
+      halo.addColorStop(1,'rgba(120,160,210,0)');
+      cvs.fillStyle=halo; cvs.beginPath(); cvs.arc(st.x,st.y,HR*1.6,0,6.28318); cvs.fill();
+      var sp=cvs.createRadialGradient(st.x,st.y,0,st.x,st.y,HR*5.2);
+      sp.addColorStop(0,'rgba(190,220,255,'+(0.05*LIGHT.spill*tw)+')');
+      sp.addColorStop(1,'rgba(120,160,210,0)');
+      cvs.fillStyle=sp; cvs.beginPath(); cvs.arc(st.x,st.y,HR*5.2,0,6.28318); cvs.fill();
+    }
+    if(SKY.points){
+      var ncore=Math.max(0.9,r*0.62), ng=cvs.createRadialGradient(st.x,st.y,0,st.x,st.y,ncore*3.0);
+      ng.addColorStop(0,'rgba(232,244,255,'+(0.72*tw)+')');
+      ng.addColorStop(0.35,'rgba(200,224,255,'+(0.20*tw)+')');
+      ng.addColorStop(1,'rgba(190,215,255,0)');
+      cvs.fillStyle=ng; cvs.beginPath(); cvs.arc(st.x,st.y,ncore*3.0,0,6.28318); cvs.fill();
+      cvs.fillStyle='rgba(244,250,255,'+(0.90*tw)+')';
+      cvs.beginPath(); cvs.arc(st.x,st.y,ncore,0,6.28318); cvs.fill();
+    }
+  }
+  /* beams from plant to star */
+  for(var j=0;j<plants.length;j++){
+    var p=plants[j], s2=stars[j]; if(!s2) continue;
+    if(j!==sel&&j!==hover) continue;   /* the line only lights when you touch the star */
+    var topY=p.y-p.hgt;
+    var bg2=cvs.createLinearGradient(p.x,topY,s2.x,s2.y);
+    var on=(j===sel||j===hover);
+    bg2.addColorStop(0,'rgba(150,196,240,'+(on?0.34:0.10)+')');
+    bg2.addColorStop(1,'rgba(190,220,255,'+(on?0.42:0.13)+')');
+    cvs.strokeStyle=bg2; cvs.lineWidth=on?1.1:0.7;
+    cvs.beginPath(); cvs.moveTo(p.x,topY); cvs.lineTo(s2.x,s2.y); cvs.stroke();
+  }
+  cvs.globalCompositeOperation='source-over';
+
+  /* ground cover, behind everything */
+  /* grass along the bottom edge: single short blades, one at a time, with
+     irregular bare gaps between them. Minecraft blocks, never in clumps. */
+  var gu=4;
+  for(var gx=gu*2; gx<W; gx+=gu*6){
+    var hsh=Math.abs(((gx*7.13+13)|0))%100;
+    if(hsh<24) continue;                        /* irregular bare gaps, no clumps */
+    var rows=hsh>82?2:1;                        /* short: one block, sometimes two */
+    var bx=Math.round(gx/gu)*gu;
+    for(var r2=0;r2<rows;r2++){
+      cvs.globalAlpha=r2===rows-1?0.34:0.24;
+      cvs.fillStyle=r2===rows-1?C.leafDeep:C.leafDeepest;
+      cvs.fillRect(bx, Math.round((B.groundY-r2*gu)/gu)*gu-gu, gu, gu);
+    }
+  }
+  cvs.globalAlpha=1;
+
+  /* animals behind the near plants, in front of the far ones */
+  for(var a2=0;a2<animals.length;a2++){
+    var an=animals[a2];
+    if(V===3) animal(an,t,B.groundY,0.85);
+    else animal(an,t,B.groundY+2,V===2?1.25:1.0);
+  }
+  /* plants, far to near */
+  var order=plants.slice().sort(function(a,b){return (a.z||1)-(b.z||1);});
+  for(var k2=0;k2<order.length;k2++){ if(V===3) blockPlant(order[k2],t); else plant(order[k2],t); }
+}
+
+function step(){
+  var now=performance.now(), BB=bands();
+  /* the band the animals live in: the ground strip at the bottom of the viewport */
+  var bandTop=BB.groundY-Math.max(110,BB.band*1.15);
+  var inBand=mouse.on&&mouse.y>=bandTop;
+  for(var i=0;i<animals.length;i++){
+    var a=animals[i];
+    var tx=a.x+a.dir*100, sp=a.sp*4*0.016;
+    if(V===3){
+      if(inBand){
+        /* it walks toward the cursor's x along the ground, and stops when it gets there */
+        var dd=Math.abs(mouse.x-a.x);
+        tx=mouse.x;
+        sp=(dd>110?82:(dd>24?34:0))*0.016;
+        if(dd<8) tx=a.x;
+      }
+      /* anywhere above the band it does not react at all: it keeps its own slow walk */
+    } else if(mouse.on){
+      var d=Math.hypot(mouse.x-a.x,mouse.y-a.y);
+      if(d<560){
+        tx=mouse.x+(LIGHT.arc?Math.cos(a.ph)*LIGHT.approach*1.4:a.dir*LIGHT.approach);
+        if(d<LIGHT.approach) tx=a.x;
+        sp=95*0.016;
+      }
+    }
+    var dx=tx-a.x;
+    if(Math.abs(dx)>1){ a.dir=dx>0?1:-1; a.x+=Math.sign(dx)*Math.min(Math.abs(dx),sp); }
+    else if(sp>0) a.x+=a.dir*sp*0.35;
+    if(a.x>W-40){a.dir=-1;} if(a.x<40){a.dir=1;}
+  }
+  /* the field is ambient: 30fps is invisible on dust, and it halves the work.
+     hover and selection still draw every frame. */
+  if(hover<0&&sel<0&&now-(step._last||0)<32){ if(!reduce&&!document.hidden) requestAnimationFrame(step); return; }
+  step._last=now;
+  draw(now);
+  if(!reduce&&!document.hidden) requestAnimationFrame(step);
+}
+
+/* ---------- interaction ---------- */
+function starAt(x,y){
+  var best=-1,bd=1e9;
+  for(var i=0;i<stars.length;i++){
+    var s=stars[i],d=Math.hypot(s.x-x,s.y-y);
+    if(d<Math.max(18,s.r*6)&&d<bd){bd=d;best=i;}
+  }
+  return best;
+}
+document.addEventListener('click',function(e){
+  if(e.target.closest('a,button,input,label,form')) return;
+  var i=starAt(e.clientX,e.clientY);
+  if(i<0){ return; }
+  sel=i; openPop(stars[i]);
+});
+function openPop(s){
+  var n=document.querySelector('.gl-pn'), w=document.querySelector('.gl-pw'), m=document.querySelector('.gl-pm');
+  n.textContent=s.e.n; w.textContent='left '+Math.max(1,Math.round((Date.now()-s.e.t)/60000))+'m ago';
+  m.textContent=s.e.m||'';
+  pop.hidden=false;
+  var px=Math.min(W-320,Math.max(12,s.x-140)), py=Math.min(H-160,Math.max(12,s.y+18));
+  pop.style.left=px+'px'; pop.style.top=py+'px';
+}
+function closePop(){ pop.hidden=true; sel=-1; }
+pop.addEventListener('click',function(e){ if(e.target.closest('.gl-x')) closePop(); });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ closePop(); setForm(false); } });
+
+function setForm(v){
+  formOpen=v; plus.setAttribute('aria-expanded',v?'true':'false');
+  form.classList.toggle('on',v); layer.classList.toggle('editing',v);
+  if(v){ var f=form.querySelector('input'); if(f) setTimeout(function(){f.focus();},60); }
+}
+plus.addEventListener('click',function(){ setForm(!formOpen); });
+form.querySelector('.gl-x').addEventListener('click',function(){ setForm(false); });
+form.addEventListener('submit',function(e){
+  e.preventDefault();
+  var ni=form.querySelector('input[name=name]'), mi=form.querySelector('input[name=note]'), say=form.querySelector('.gl-say');
+  var nm=(ni.value||'').trim().slice(0,24);
+  if(!nm){ say.textContent='a name, so the garden knows who you are'; say.classList.add('bad'); ni.focus(); return; }
+  var msg=(mi.value||'').trim().slice(0,140);
+  say.classList.remove('bad'); say.textContent='planting\u2026';
+  var entry={id:(window.NotesStore&&window.NotesStore.makeId)?window.NotesStore.makeId():(Date.now().toString(36)+Math.random().toString(36).slice(2,6)),
+             n:nm, m:msg, t:Date.now()};
+  function landed(list){
+    if(list&&list.length) notes=list.slice().reverse(); else notes=notes.concat([entry]);
+    build(); draw(performance.now()); sayLive();
+    say.textContent='you are in the ground'+(msg?', and your note is a star':'');
+    ni.value=''; mi.value='';
+    setTimeout(function(){ setForm(false); },900);
+  }
+  function lost(){
+    say.classList.add('bad');
+    say.textContent='that did not save, so nothing was planted. try again';
+  }
+  /* the plant is drawn only once the write resolves: nothing on screen that is not saved */
+  if(window.NotesStore&&window.NotesStore.add){ window.NotesStore.add(entry).then(landed).catch(lost); }
+  else landed(null);
+});
+
+/* reveal the + once the visitor scrolls, or once the fold settles on a page that cannot scroll */
+function reveal(){
+  if(revealed) return; revealed=true; layer.classList.add('ready');
+}
+if(document.documentElement.scrollHeight>window.innerHeight+40){
+  var onScroll=function(){ if(window.scrollY>40) reveal(); };
+  window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+} else setTimeout(reveal,1500);
+if(P.has('mx')&&P.has('my')){ mouse.x=Number(P.get('mx')); mouse.y=Number(P.get('my')); mouse.on=true; }
+if(FORCE_OPEN){ reveal(); setForm(true); }
+
+measure();
+document.addEventListener('visibilitychange',function(){ if(!document.hidden&&!reduce) requestAnimationFrame(step); });
+loadNotes();
+window.addEventListener('resize',function(){ measure(); draw(performance.now()); });
+addEventListener('load',function(){ measure(); draw(performance.now()); });
+if(OPEN_NOTE!==null&&OPEN_NOTE!==undefined&&OPEN_NOTE!==''){
+  var k=parseInt(OPEN_NOTE,10);
+  if(stars[k]){ reveal(); sel=k; openPop(stars[k]); }
+}
+draw(performance.now());
+window.__gl={get b(){return bands();},get rects(){return textRects();},get stars(){return stars;},get plants(){return plants;}};
+if(!reduce) requestAnimationFrame(step);
+})();
