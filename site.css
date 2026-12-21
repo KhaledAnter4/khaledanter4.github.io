@@ -1136,7 +1136,7 @@ body #about .phead--centre{min-height:230px!important}
   box-shadow:0 10px 28px rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 
 /* the table on the home panel stays where it is while the page moves under it */
-body .meta{position:fixed!important;top:calc(var(--nav-h,88px) + 118px)!important;right:var(--page-pad)!important;left:auto!important;bottom:auto!important;z-index:60!important}
+body .meta{position:absolute!important;right:var(--page-pad)!important;left:auto!important;bottom:auto!important}
 @media (max-width:760px){body .meta{display:none!important}}
 
 /* the About panel carries the certifications now, so it grows with them instead of clipping them */
@@ -1186,7 +1186,12 @@ html body.page-home .reel > section#about.panel .phead.phead--centre{display:blo
 @media (max-width:899px){html body.page-home .reel > section#about.panel .phead.phead--centre{min-height:150px!important}}
 
 /* the table stays put and stays visible: the hero's scroll fade must not take it away */
-body .meta{opacity:1!important;transform:none!important;visibility:visible!important;pointer-events:auto!important}
+
 
 /* the table stays where it is and stays visible, whatever the page is doing underneath */
-body .meta{opacity:1!important;transform:none!important}
+
+
+/* certifications read in two columns */
+body #about .aboutcol--certs .lister{display:grid!important;grid-template-columns:1fr 1fr!important;column-gap:26px!important;row-gap:0!important;align-content:start!important}
+body #about .aboutcol--certs .lister .it{min-width:0!important}
+@media (max-width:760px){body #about .aboutcol--certs .lister{grid-template-columns:1fr!important}}
