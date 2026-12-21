@@ -177,16 +177,19 @@ function build(){
   for(var i=0;i<shown;i++){
     var e=notes[n-shown+i], id=e.n+i, a=h(id+'p'), b=h(id+'k'), c=h(id+'s'), d=h(id+'d');
     var slot=shown<=1?0.5:i/(shown-1);
-    var p={e:e,x:0,y:B.groundY,s:1,kind:Math.floor(a*3),hgt:0,ph:c*6.28,z:1,tone:(Math.floor(h('t'+c)*2))%2};
+    /* every slot is a tree or a flower, never anything else, and its size is random inside a floor and a ceiling */
+    var p={e:e,x:0,y:B.groundY,s:1,kind:(a<0.5?0:1),hgt:0,ph:c*6.28,z:1,tone:(Math.floor(h('t'+c)*2))%2};
     if(V===3){
       /* flat 2D: one row, one baseline, one scale. no depth rows, no back row. */
       p.z=1; p.s=1;
       p.x=pad+span*slot+(b-0.5)*(span/Math.max(10,shown*1.6));
-      p.hgt=Math.min(B.maxH,Math.max(H*0.07,Math.min(H*0.16,78+96*c)));
+      var mn3=Math.max(18,H*0.05), mx3=Math.min(B.maxH*0.78,Math.min(H*0.13,64+78*c));
+      p.hgt=mn3+(mx3-mn3)*c;
       p.tint=Math.floor(h('gr'+c)*3);
     }else{
       p.x=pad+span*slot+(b-0.5)*(span/Math.max(8,shown*1.7));
-      p.hgt=Math.min(B.maxH,(V===2?62:44)+(V===2?50:34)*c);
+      var mn2=(V===2?44:32), mx2=Math.min(B.maxH*0.78,(V===2?96:74));
+      p.hgt=mn2+(mx2-mn2)*c;
     }
     /* never let a plant cross a line of type */
     var cap=B.maxH;
@@ -772,12 +775,19 @@ function draw(t){
 }
 
 /* the bird: it crosses from one tree top to the next, wings working */
-var BIRD={i:0,t0:0,flying:true,FLY:3800,PAUSE:0};
+var BIRD={i:0,t0:0,flying:true,FLY:3800,WAIT:5000};
+function birdTargets(){
+  var out=[];
+  for(var i=0;i<plants.length;i++) if(plants[i].kind===0) out.push(plants[i]);
+  if(!out.length) out=plants.slice();
+  return out;
+}
 function bird(t,B){
-  if(!plants.length) return;
-  var n=plants.length;
+  var T=birdTargets();
+  if(!T.length) return;
+  var n=T.length;
   if(!BIRD.t0) BIRD.t0=t;
-  var p0=plants[BIRD.i%n], p1=plants[(BIRD.i+1)%n]||p0;
+  var p0=T[BIRD.i%n], p1=T[(BIRD.i+1)%n]||p0;
   var x,y,dir,flap=0;
   if(BIRD.flying){
     var f=Math.min(1,(t-BIRD.t0)/BIRD.FLY);
@@ -789,7 +799,8 @@ function bird(t,B){
     flap=Math.sin(t*0.008);
     if(f>=1){ BIRD.flying=false; BIRD.i=(BIRD.i+1)%n; BIRD.t0=t; }
   } else {
-    /* perched on the tree until someone clicks: it waits, breathing */
+    /* it sits on a tree until a click, or five seconds, then goes on to the next one */
+    if(t-BIRD.t0>BIRD.WAIT){ BIRD.flying=true; BIRD.t0=t; }
     x=p0.x; y=p0.y-p0.hgt*0.94; dir=1;
     flap=Math.sin(t*0.0016)*0.25;
   }

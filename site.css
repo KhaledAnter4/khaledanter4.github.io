@@ -680,3 +680,77 @@ body #about .aboutfacts dd{margin:0;font-size:13px;color:var(--ink-2)}
   body #about .phead--centre .lede{position:static!important;height:auto!important;margin:0 0 18px!important;width:auto!important;font-size:13.5px!important;line-height:1.6!important}
   body #about .aboutgrid{margin-top:0!important}
 }
+
+/* ===== the phone: the menu carries the same two rectangles ===== */
+body #sheet .navsub--sheet{display:none;flex-direction:column;gap:8px;margin:8px 0 4px;padding-left:18px}
+body #sheet .navsub--sheet.on{display:flex}
+body #sheet .navsub--sheet .nsi{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;border-radius:10px;
+  border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);
+}
+body #sheet .navsub--sheet .nsi.on{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:var(--ink)}
+
+/* ===== the phone: one page fills the screen, and the headline fits it ===== */
+@media (max-width:760px){
+  html.flip body .reel > .panel{height:100svh!important;max-height:100svh!important;overflow:hidden}
+  html.flip #reel{touch-action:none;overscroll-behavior:none}
+  body .panel--hero .hero{justify-content:center!important;gap:0!important;padding-top:calc(var(--nav-h-sm) + 18px)!important;padding-bottom:26px!important}
+  body .panel--hero h1.line,
+  body .panel--hero h1.line .ln{font-size:clamp(24px,8.2vw,42px)!important;line-height:1.1!important;white-space:normal!important;letter-spacing:-.02em!important}
+  body .panel--hero .heroL{width:auto!important;max-width:100%!important}
+  body .panel--hero .sub{font-size:13px!important;line-height:1.6!important;margin-top:14px!important;max-width:100%!important}
+  body .panel--hero .kick .label{font-size:9px!important;letter-spacing:.1em!important}
+}
+
+/* the phone hero fills its screen instead of hanging from the top */
+@media (max-width:760px){
+  body .panel--hero{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:stretch!important}
+  body .panel--hero .hero{display:flex!important;flex-direction:column!important;justify-content:center!important;height:auto!important;padding-top:0!important;padding-bottom:0!important;margin-top:0!important}
+  body .panel--hero .heroL{margin-top:0!important}
+}
+
+/* ===== the whole top bar: one bordered sheet of liquid glass ===== */
+body header{
+  position:fixed!important;left:calc(var(--page-pad) - 6px)!important;right:calc(var(--page-pad) - 6px)!important;
+  top:10px!important;height:calc(var(--nav-h) - 4px)!important;
+  border-radius:16px!important;
+  background:rgba(10,14,12,.42)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(165%)!important;
+  backdrop-filter:blur(22px) saturate(165%)!important;
+  border:1px solid rgba(255,255,255,.13)!important;
+  box-shadow:0 1px 0 rgba(255,255,255,.15) inset, 0 -1px 0 rgba(0,0,0,.4) inset, 0 18px 50px rgba(0,0,0,.42)!important;
+  padding:0 14px!important;z-index:90!important;
+}
+body header::before{display:none!important}
+body header .navbar{
+  position:static!important;background:none!important;border:0!important;
+  box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  padding:0!important;right:auto!important;top:auto!important;
+}
+@media (max-width:760px){
+  body header{left:calc(var(--page-pad-sm) - 6px)!important;right:calc(var(--page-pad-sm) - 6px)!important;top:8px!important;height:calc(var(--nav-h-sm) - 2px)!important;border-radius:14px!important}
+  body .panel--hero .hero{margin-top:0!important}
+}
+
+/* every page clears the glass bar at the top */
+body .reel > .panel{padding-top:calc(var(--nav-h) + 20px)!important}
+@media (max-width:760px){body .reel > .panel{padding-top:calc(var(--nav-h-sm) + 18px)!important}}
+body .panel--hero{padding-top:calc(var(--nav-h) + 4px)!important}
+@media (max-width:760px){body .panel--hero{padding-top:calc(var(--nav-h-sm) + 6px)!important}}
+/* phone: hero sits below the glass bar */
+@media (max-width:760px){
+  body .panel--hero{padding-top:calc(var(--nav-h-sm) + 34px)!important;justify-content:flex-start!important}
+  body .panel--hero .hero{padding-top:0!important;justify-content:flex-start!important}
+  body .panel--hero .lab.tr{top:calc(var(--nav-h-sm) + 40px)!important}
+}
+@media (max-width:760px){
+  body.page-home .panel--hero{padding:calc(var(--nav-h-sm) + 40px) 0 0!important;justify-content:flex-start!important}
+  body.page-home .panel--hero .hero{padding-top:0!important}
+}
+@media (max-width:760px){body.page-home .panel--hero .kick{margin-top:24px!important}}@media (max-width:760px){
+  body.page-home .panel--hero .heroL{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;height:100%!important}
+  body.page-home .panel--hero .kick{margin-top:0!important}
+  body.page-home .panel--hero{padding:calc(var(--nav-h-sm) + 10px) 0 0!important}
+}
