@@ -139,7 +139,7 @@
   --z-glass:39;
   --z-nav:40;
   --z-ind:35;
-  --z-sheet:60;
+  --z-sheet:120;
 }/* ---------- fine offsets and the small-screen step ---------- */
 :root{
   --hairline:1px;

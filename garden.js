@@ -62,7 +62,7 @@ layer.appendChild(plus);
 
 var form=document.createElement('form'); form.className='gl-form'; form.id='gl-form'; form.noValidate=true;
 form.innerHTML='<div class="gl-fhead"><span>Plant your name</span><button type="button" class="gl-x" aria-label="Close">Close</button></div>'+
- '<label class="gl-f"><span>Your name <em>optional</em></span><input name="name" type="text" maxlength="24" autocomplete="nickname" placeholder="Your name" dir="auto"></label>'+
+ '<label class="gl-f"><span>Your name</span><input name="name" type="text" maxlength="24" autocomplete="name" required placeholder="Your name" dir="auto"></label>'+
  '<label class="gl-f"><span>A note <em>optional</em></span><input name="note" type="text" maxlength="140" placeholder="Say something" dir="auto"></label>'+
  '<p class="gl-priv">Your name and note appear on this page for everyone who visits.</p>'+
  '<div class="gl-frow"><button type="submit" class="gl-send">Plant it</button><span class="gl-say" role="status" aria-live="polite"></span></div>';
@@ -117,7 +117,11 @@ function sayLive(){
     empty.textContent=MAXP+' plants are on the ground, and '+(overflowN-MAXS>0?overflowN-MAXS:0)+' more notes are in the wall';
   } else { empty.hidden=true; }
   var last=notes[notes.length-1], m=Math.max(1,Math.round((Date.now()-last.t)/60000));
-  live.innerHTML='<span class="gl-k">Last planted</span><b dir="auto">'+last.n.replace(/[<>&]/g,'')+'</b> '+(m<60?m+'m ago':Math.round(m/60)+'h ago');
+  live.textContent='';
+  var lk=document.createElement('span'); lk.className='gl-k'; lk.textContent='Last planted';
+  var lb=document.createElement('b'); lb.setAttribute('dir','auto'); lb.textContent=last.n||'Visitor';
+  live.appendChild(lk); live.appendChild(lb);
+  live.appendChild(document.createTextNode(' '+(m<60?m+'m ago':Math.round(m/60)+'h ago')));
 }
 sayLive();
 
@@ -1418,8 +1422,25 @@ form.querySelector('.gl-x').addEventListener('click',function(){ setForm(false);
 form.addEventListener('submit',function(e){
   e.preventDefault();
   var ni=form.querySelector('input[name=name]'), mi=form.querySelector('input[name=note]'), say=form.querySelector('.gl-say');
-  var nm=(ni.value||'').trim().slice(0,24) || 'Visitor';
-  var msg=(mi.value||'').trim().slice(0,140);
+  var raw={n:ni.value, m:mi.value};
+  if(window.NotesStore&&window.NotesStore.check){
+    var bad=window.NotesStore.check(raw);
+    if(bad){
+      say.classList.add('bad');
+      say.textContent=bad.reason||bad.message||'please check your input';
+      (bad.field==='note'?mi:ni).focus();
+      return;
+    }
+  }
+  var clean=window.NotesStore&&window.NotesStore.clean;
+  var nm=clean?clean(ni.value,window.NotesStore.MAX_NAME):(ni.value||'').trim().slice(0,24);
+  var msg=clean?clean(mi.value,window.NotesStore.MAX_MSG):(mi.value||'').trim().slice(0,140);
+  if(!nm){
+    say.classList.add('bad');
+    say.textContent='please enter your name';
+    ni.focus();
+    return;
+  }
   say.classList.remove('bad'); say.textContent='planting\u2026';
   var entry={id:(window.NotesStore&&window.NotesStore.makeId)?window.NotesStore.makeId():(Date.now().toString(36)+Math.random().toString(36).slice(2,6)),
              n:nm, m:msg, t:Date.now()};

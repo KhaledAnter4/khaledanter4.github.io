@@ -24,8 +24,13 @@
   var COLLECTION = 'notes';
   var MAX_NAME = 24, MAX_MSG = 140, MAX_STORED = 400;
 
+  var NAME_OK = /^[\p{L}\p{M}\p{N} .'\u2019\-_&(),]+$/u;
+  var NAME_CORE = /[\p{L}\p{N}]/u;
+  var UNSAFE_TEXT = /[<>]|(?:javascript|vbscript)\s*:|data\s*:\s*text\/html/i;
+
   function clean(s, n) {
-    return String(s == null ? '' : s)
+    if (typeof s !== 'string') s = s == null ? '' : String(s);
+    return s
       .replace(/[\u0000-\u001F\u007F\u200B-\u200F\u2028\u2029]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim()
@@ -57,10 +62,21 @@
   /* the same limits the rules check, said before anything is sent */
   function check(entry) {
     var e = entry || {};
-    var name = clean(e.n, 1000), msg = clean(e.m, 1000);
-    if (!name && !msg) return refuse({ code: 'invalid-argument', message: 'a note needs a name or a message' }, 'create');
-    if (name.length > MAX_NAME) return refuse({ code: 'invalid-argument', message: 'the name is ' + name.length + ' characters; the limit is ' + MAX_NAME }, 'create');
-    if (msg.length > MAX_MSG) return refuse({ code: 'invalid-argument', message: 'the message is ' + msg.length + ' characters; the limit is ' + MAX_MSG }, 'create');
+    var fail = function (msg, field) {
+      var err = refuse({ code: 'invalid-argument', message: msg }, 'create');
+      if (field) err.field = field;
+      return err;
+    };
+    if (e.n != null && typeof e.n !== 'string') return fail('the name must be text', 'name');
+    if (e.m != null && typeof e.m !== 'string') return fail('the note must be text', 'note');
+    var name = clean(e.n || '', 1000), msg = clean(e.m || '', 1000);
+    if (!name) return fail('please enter your name', 'name');
+    if (name.length > MAX_NAME) return fail('the name is ' + name.length + ' characters; the limit is ' + MAX_NAME, 'name');
+    if (UNSAFE_TEXT.test(name) || !NAME_OK.test(name) || !NAME_CORE.test(name)) {
+      return fail('please use a valid name without HTML or special symbols', 'name');
+    }
+    if (msg.length > MAX_MSG) return fail('the message is ' + msg.length + ' characters; the limit is ' + MAX_MSG, 'note');
+    if (msg && UNSAFE_TEXT.test(msg)) return fail('HTML tags or script links are not allowed in a note', 'note');
     return null;
   }
 
@@ -111,7 +127,7 @@
       var bad = check(entry);
       if (bad) return Promise.reject(bad);
       var e = entry || {};
-      var doc = { name: clean(e.n, MAX_NAME) || 'Visitor', message: clean(e.m, MAX_MSG), createdAt: null };
+      var doc = { name: clean(e.n, MAX_NAME), message: clean(e.m || '', MAX_MSG), createdAt: null };
       return sdk().then(function (s) {
         doc.createdAt = s.fs.serverTimestamp();
         return s.fs.addDoc(s.fs.collection(s.db, COLLECTION), doc).then(function (ref) {

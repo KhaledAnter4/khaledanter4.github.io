@@ -1303,6 +1303,7 @@ body #clock{display:block;min-width:10ch;white-space:nowrap;text-align:center;fo
      script moves it back. Both are set here instead, so the first painted frame
      already has the resting layout. */
   body.page-home #top{padding-right:200px!important}
+  body.page-home #top .hero{overflow:visible!important}
   body.page-home #top .meta{right:-174px!important}
 }
 
@@ -1323,15 +1324,10 @@ body #clock{display:block;min-width:10ch;white-space:nowrap;text-align:center;fo
 @media (max-width:899px){ .brk{display:none} }
 @media (min-width:901px){ .links .k{margin-left:-8px!important} }
 
-/* ---- 10:21pm batch ---------------------------------------------------- */
-/* the status line under the hero table, wearing the same key-label treatment
-   as the Based, Contact and Flower rows */
-.meta .workstatus{display:flex!important;align-items:center!important;justify-content:center!important;gap:9px;
-  margin:14px 0 0!important;font-family:var(--font-mono)!important;font-size:var(--type-label)!important;
-  letter-spacing:var(--track-tag)!important;text-transform:uppercase!important;color:var(--ink-3)!important;line-height:1.2}
-.meta .workstatus .avail-dot{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:var(--accent);
+/* keep the mobile menu above the header and progress rail while open */
+body:has(#sheet.open) .pind{opacity:0;pointer-events:none}
+.meta .row--status .avail-dot{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:var(--accent);
   box-shadow:0 0 0 3px rgba(76,143,107,.16),0 0 12px rgba(76,143,107,.55)}
-
 /* the availability line: the three phrases carry a light wash of their own,
    the way a word looks when you have just selected it */
 html body #links .avail{display:block!important;text-align:center!important}
@@ -1345,27 +1341,72 @@ html body #links .avail .chip{background:rgba(112,20,38,.62);border-radius:3px;p
   html body #links .avail .chip{padding:1px 4px}
   html body #links .avail .avail-dot{margin-right:7px!important}
 }
-/* on the phone the contact rows lose their outline: the text moves in off the
-   edge, and a hairline between rows keeps them apart instead of a box */
+/* mobile contact: clean consistent cards, uniform value typography, and padded CV card */
 @media (max-width:760px){
-  html body #links .links a, html body #links .links .static{border:0!important;border-radius:0!important;
-    border-bottom:var(--hairline) solid rgba(255,255,255,.07)!important;
-    padding-left:14px!important;padding-right:14px!important;box-shadow:none!important}
-  html body #links .links a:last-child, html body #links .links .static:last-child{border-bottom:0!important}
+  html body #links .links{gap:8px!important}
+  html body #links .links a, html body #links .links .static{
+    border:var(--hairline) solid rgba(255,255,255,.08)!important;
+    border-radius:8px!important;
+    padding:12px 14px!important;
+    margin-bottom:0!important;
+    box-shadow:none!important;
+    align-items:center!important;
+  }
+  html body #links .links a .v, html body #links .links .static .v{
+    font-size:13px!important;
+    line-height:1.35!important;
+    color:var(--ink-2)!important;
+    word-break:break-word;
+  }
+  html body #links .links a .go{
+    align-self:center!important;
+    font-size:10px!important;
+  }
+  html body #links .cvrow{
+    margin-top:12px!important;
+    padding:14px 16px!important;
+    border:var(--hairline) solid rgba(212,164,74,.22)!important;
+    border-radius:8px!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:flex-start!important;
+    gap:10px!important;
+  }
+  html body #links .cvrow h3{font-size:15px!important;margin:0 0 4px!important}
+  html body #links .cvrow p{font-size:12px!important;margin:0!important;color:var(--ink-2)!important}
+  html body #links .cvrow .go{
+    font-family:var(--font-mono)!important;
+    font-size:var(--type-label)!important;
+    letter-spacing:var(--track-label)!important;
+    text-transform:uppercase!important;
+    text-decoration:none!important;
+    border-bottom:var(--hairline) solid rgba(212,164,74,.45)!important;
+    padding-bottom:2px!important;
+    color:var(--ink)!important;
+    display:inline-flex!important;
+    align-items:center!important;
+    gap:8px!important;
+  }
 }
-/* the phone has no table, so the status sits under the hero copy instead:
-   the block keeps only its status line and joins the hero's own column */
+/* the phone hides the other meta rows and keeps the status row under the hero copy */
 @media (max-width:760px){
   html body.page-home #top .meta{display:block!important;position:static!important;right:auto!important;top:auto!important;
     left:auto!important;width:auto!important;justify-self:center;margin-top:var(--s-6)}
   html body.page-home #top .meta .row{display:none!important}
-  .meta .workstatus{margin:0!important;justify-content:center!important;font-size:var(--type-label-sm)!important;
-    letter-spacing:var(--track-tag)!important}
+  html body.page-home #top .meta .row--status{display:flex!important;align-items:center;justify-content:center;gap:6px;
+    border-top:var(--hairline) solid var(--hair);border-bottom:var(--hairline) solid var(--hair);padding:var(--s-3) 0}
+  html body.page-home #top .meta .row--status .k,
+  html body.page-home #top .meta .row--status .v,
+  html body.page-home #top .meta .row--status .v a{
+    font-family:var(--font-mono)!important;
+    font-size:var(--type-label-sm)!important;
+    font-weight:500!important;
+    letter-spacing:var(--track-tag)!important;
+    text-transform:uppercase!important;
+    color:var(--ink-3)!important;
+    line-height:1.2!important;
+    white-space:nowrap;
+  }
+  html body.page-home #top .meta .row--status .v{display:inline-flex;align-items:center;gap:6px;text-align:left}
+  html body.page-home #top .meta .row--status .v::before{content:'-';color:var(--ink-3)}
 }
-
-/* the status line is a link to the contact section, and keeps the key-label look */
-.meta .workstatus a{color:inherit;text-decoration:none;border-bottom:0;
-  transition:color var(--dur-1) var(--ease)}
-.meta .workstatus a:hover{color:var(--ink-2)}
-.meta .workstatus a:focus-visible{outline:1px solid var(--accent);outline-offset:4px;border-radius:2px}
-@media (max-width:760px){ .meta .workstatus a{padding:4px 2px} }
